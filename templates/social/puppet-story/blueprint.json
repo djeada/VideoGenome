@@ -1,0 +1,393 @@
+{
+  "schema_version": "0.6.0",
+  "id": "social.puppet-story",
+  "version": "0.1.0",
+  "title": "Puppet theatre story: four craft materials (9:16)",
+  "category": "social",
+  "description": "An 18-second three-beat micro-story staged as craft: a jointed paper cut-out with brass pins, coloured shadow puppets on a backlit screen, a felt hand puppet in a curtained booth or a simulated clay figure on held frames. The character hopes, hits trouble, has an idea and holds the prize up, with one caption per beat and a sign-off. Code-rendered (scene.puppet-story) emulations with a procedural music bed and cued effects; not photographed puppetry or stop motion.",
+  "tags": [
+    "social",
+    "vertical",
+    "story",
+    "puppet",
+    "paper_cutout",
+    "shadow_puppetry",
+    "hand_puppet",
+    "clay",
+    "craft",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "Story title, under 36 characters, shown on the first frame"
+    },
+    "setup_line": {
+      "type": "string",
+      "required": true,
+      "description": "Beat 1, the setup: who wants what. One short sentence under 52 characters; add no fact, name or number the brief does not give"
+    },
+    "trouble_line": {
+      "type": "string",
+      "required": true,
+      "description": "Beat 2, what goes wrong. One short sentence under 52 characters, matching the 'trouble' picture"
+    },
+    "payoff_line": {
+      "type": "string",
+      "required": true,
+      "description": "Beat 3, how it works out. One short sentence under 52 characters; no promise or claim the brief does not make"
+    },
+    "signoff": {
+      "type": "string",
+      "required": true,
+      "description": "Who the story is from, or the approved closing line, exactly as the brief writes it; under 32 characters",
+      "fill": "verbatim"
+    },
+    "trouble": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "rain",
+        "wall",
+        "tangle",
+        "dark"
+      ],
+      "default": "rain",
+      "description": "What goes wrong on screen: rain (a rain cloud), wall (falling bricks), tangle (a knot of string) or dark (the lights go out)"
+    },
+    "prize": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "idea",
+        "trophy",
+        "sprout",
+        "heart"
+      ],
+      "default": "idea",
+      "description": "What the character wants and holds up at the end: idea (light bulb), trophy, sprout (potted plant) or heart"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "paper-cutout",
+        "shadow-puppet",
+        "hand-puppet",
+        "stop-motion-clay"
+      ],
+      "default": "paper-cutout",
+      "description": "Craft material: paper-cutout (jointed paper with brass pins), shadow-puppet (coloured silhouettes on a lit screen), hand-puppet (felt puppet in a booth) or stop-motion-clay (simulated clay on held frames)"
+    },
+    "score": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "hopeful",
+        "warm",
+        "reflective",
+        "dreamy"
+      ],
+      "default": "hopeful",
+      "description": "Music bed mood"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The puppet animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.puppet-story",
+          "preset": "{{look}}",
+          "params": {
+            "title": "{{title}}",
+            "captions": [
+              "{{setup_line}}",
+              "{{trouble_line}}",
+              "{{payoff_line}}"
+            ],
+            "signoff": "{{signoff}}",
+            "problem": "{{trouble}}",
+            "goal": "{{prize}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.ambient-pad",
+          "preset": "{{score}}"
+        }
+      }
+    },
+    "whoosh": {
+      "type": "audio",
+      "required": false,
+      "description": "Whoosh as the character sets off",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "whoosh"
+        }
+      }
+    },
+    "trouble_hit": {
+      "type": "audio",
+      "required": false,
+      "description": "Low whoosh as the trouble arrives",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "dark-whoosh"
+        }
+      }
+    },
+    "spark": {
+      "type": "audio",
+      "required": false,
+      "description": "Tick when the character has the idea",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "tick"
+        }
+      }
+    },
+    "chime": {
+      "type": "audio",
+      "required": false,
+      "description": "Chime on the leap that solves it",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    },
+    "swell": {
+      "type": "audio",
+      "required": false,
+      "description": "Swell into the sign-off",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "swell"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "A paper-theatre style short from Harbour Primary School: the class wanted to put on a play, the stage lights failed on the night, they lit it with thirty torches and got a standing ovation. Sign it Harbour Primary School.",
+      "inputs": {
+        "title": "The show by torchlight",
+        "setup_line": "Class 4 had rehearsed all term.",
+        "trouble_line": "Then the stage lights went out.",
+        "payoff_line": "Thirty torches saved the show.",
+        "signoff": "Harbour Primary School",
+        "trouble": "dark",
+        "prize": "trophy",
+        "look": "shadow-puppet",
+        "score": "warm"
+      },
+      "note": "The beats follow the brief's events; the number of torches is only stated if the brief states it, so check it; the sign-off is the school's name as written."
+    }
+  ],
+  "style": {
+    "mood": "handmade, warm, theatrical",
+    "palette": [
+      "#F2D9A8",
+      "#6F9A58",
+      "#D8543F"
+    ],
+    "typography": "Inter on paper, felt and clay cards; a serif on the shadow screen",
+    "pacing": "measured"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 20,
+    "review_frames": [
+      20,
+      160,
+      222,
+      300,
+      346,
+      395,
+      450,
+      520
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "story",
+      "role": "puppet_story",
+      "duration_frames": 540,
+      "shots": [
+        {
+          "id": "story_scene",
+          "kind": "animation",
+          "duration_frames": 540,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Title and wave; the character walks on and hopes; trouble arrives and they slump and struggle; an idea, a crouch, a leap; they hold the prize up under the sign-off"
+          },
+          "input_refs": [
+            "scene",
+            "title",
+            "setup_line",
+            "trouble_line",
+            "payoff_line",
+            "signoff"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 15,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 540,
+        "gain_db": -2,
+        "fade_in_frames": 15,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "set_off",
+        "input_ref": "whoosh",
+        "start_frame": 56,
+        "duration_frames": 24,
+        "gain_db": -12
+      },
+      {
+        "id": "trouble_in",
+        "input_ref": "trouble_hit",
+        "start_frame": 194,
+        "duration_frames": 30,
+        "gain_db": -8
+      },
+      {
+        "id": "idea",
+        "input_ref": "spark",
+        "start_frame": 346,
+        "duration_frames": 8,
+        "gain_db": -6
+      },
+      {
+        "id": "solved",
+        "input_ref": "chime",
+        "start_frame": 392,
+        "duration_frames": 45,
+        "gain_db": -6
+      },
+      {
+        "id": "to_signoff",
+        "input_ref": "swell",
+        "start_frame": 450,
+        "duration_frames": 48,
+        "gain_db": -9
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The animation is code (recipes/scene/puppet-story) rendered frame-exactly on a virtual clock; the content model supplies copy, the trouble, the prize, a material and a score mood.",
+      "At 18 s the beats start at 2.0, 6.5 and 11.1 s and the sign-off at 15.6 s; the leap is at 13.1 s (chime).",
+      "The sign-off is VERBATIM: without a name or approved line in the brief the job is incomplete.",
+      "Copy is fitted with measured glyphs and the recipe throws rather than shrink below legibility.",
+      "These materials are drawn by code. They are not photographed puppetry, paper craft or clay stop motion and must not be described as such."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "story_review",
+      "mode": "human",
+      "description": "A reviewer confirms the three beats read as one story, the trouble and prize pictures match the captions, and the character stays recognisable."
+    },
+    {
+      "id": "claims_review",
+      "mode": "human",
+      "description": "A reviewer confirms the captions add no fact, promise or claim the brief and its sources do not support."
+    },
+    {
+      "id": "craft_review",
+      "mode": "human",
+      "description": "A reviewer confirms layers sit in a believable order, joints stay connected, and the material reads as intended without being passed off as real craft footage."
+    }
+  ]
+}

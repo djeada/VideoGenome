@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "limited-animation",
+  "version": "0.1.0",
+  "title": "Limited Animation",
+  "aliases": [
+    "limited",
+    "cel cartoon"
+  ],
+  "summary": "Flat cel character animation on held drawings with a single hard shade and a camera that moves at full frame rate.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "A code-drawn look in the manner of limited cel animation; not hand-drawn or painted frames.",
+  "look": {
+    "palette": [
+      "#9fd3e8",
+      "#7bbf6a",
+      "#e4572e",
+      "#2d6cdf",
+      "#1d1a22"
+    ],
+    "materials": "flat cel colour with ink outline and one hard shade",
+    "texture": "light paper grain",
+    "lighting": "one fixed key from the upper left",
+    "typography": "bold sans caption cards",
+    "framing": "side-on stage with parallax scenery"
+  },
+  "motion": {
+    "cadence": "8 drawings per second",
+    "interpolation": "none between drawings",
+    "easing": "ease between key poses, sampled on the cadence",
+    "poses": "squash, anticipation, held effort",
+    "camera": "smooth pan and push at output rate"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "limited"
+    }
+  ],
+  "fallbacks": [
+    "stick-figure-story",
+    "pixel-art"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

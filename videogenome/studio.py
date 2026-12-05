@@ -119,6 +119,11 @@ class Studio:
         return {"video": self.file_url(video) if video.is_file() else None,
                 "poster": self.file_url(poster) if poster.is_file() else None}
 
+    def style_still(self, style_id: str) -> str | None:
+        """A still from `videogenome styles --gallery <workspace>/style-gallery`, when one was rendered."""
+        still = self.service.workspace.root / "style-gallery" / f"{style_id}-16x9.jpg"
+        return self.file_url(still) if still.is_file() else None
+
     def file_url(self, path: str | Path | None) -> str | None:
         if not path:
             return None
@@ -153,6 +158,10 @@ class Studio:
                 return 200, rows
             if head == "genome" and len(parts) == 2:
                 return 200, s.genome(parts[1])
+            if head == "styles":
+                return 200, [row | {"still": self.style_still(row["id"])} for row in s.styles()]
+            if head == "style" and len(parts) == 2:
+                return 200, s.style(parts[1])
             if head == "templates":
                 return 200, [t | {"preview": self.preview_paths(t["id"])} for t in s.templates()]
             if head == "template" and len(parts) == 2:

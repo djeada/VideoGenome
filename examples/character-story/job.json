@@ -1,0 +1,20 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.character-story",
+  "template": "social.character-story",
+  "template_version": "0.1.0",
+  "inputs": {
+    "title": "The night the lights quit",
+    "setup_line": "Noor sketched by the window each night.",
+    "trouble_line": "Then the power went out.",
+    "payoff_line": "Then a bright idea got her going again.",
+    "signoff": "Night Owl Studio",
+    "trouble": "dark",
+    "prize": "idea",
+    "look": "pixel",
+    "score": "dreamy"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

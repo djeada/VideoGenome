@@ -1,0 +1,42 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.puppet-story",
+  "version": "0.1.0",
+  "title": "Puppet story in four craft materials (Canvas)",
+  "description": "The three-beat character micro-story of scene.character-story staged as craft: a jointed paper cut-out with brass pins and layered paper scenery, coloured shadow puppets with control rods on a backlit screen, a felt hand puppet with button eyes in a curtained booth, or a simulated clay figure with fingerprints and practical-light shading on held frames. Code-drawn emulations of craft materials, not photographed puppetry or stop motion. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene", "vg-story"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "minLength": 1, "maxLength": 36, "default": "The seed that waited", "description": "Story title, shown on the first frame"},
+      "captions": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 52}, "default": ["Mina planted one tiny seed.", "Then the rain would not stop.", "One bright morning, it grew."], "description": "Exactly three captions: setup, problem, payoff"},
+      "signoff": {"type": "string", "maxLength": 32, "default": "Grow something", "description": "Closing line on the last card (empty for none)"},
+      "problem": {"enum": ["rain", "wall", "tangle", "dark"], "default": "rain", "description": "What goes wrong in the second beat"},
+      "goal": {"enum": ["idea", "trophy", "sprout", "heart"], "default": "sprout", "description": "What the character wants and finally holds up"},
+      "material": {"enum": ["cutout", "shadow", "hand", "clay"], "default": "cutout", "description": "The craft material: paper cut-out, coloured shadow puppets, felt hand puppet or simulated clay"},
+      "palette": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#f2d9a8", "#6f9a58", "#d8543f", "#3f6fb5", "#2b2230"], "description": "Backdrop, ground, character's top, accent, ink"},
+      "cadence": {"type": "number", "minimum": 6, "maximum": 30, "default": 12, "description": "Held poses per second, independent of the output frame rate"},
+      "texture": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.7, "description": "Strength of paper fibres, felt nap and fingerprints"}
+    }
+  },
+  "presets": {
+    "paper-cutout": {"material": "cutout"},
+    "shadow-puppet": {"material": "shadow", "cadence": 24, "palette": ["#d9822b", "#2f6b3f", "#c2233f", "#2b4a9b", "#241008"]},
+    "hand-puppet": {"material": "hand", "cadence": 24, "palette": ["#8fc3d8", "#5f8f4e", "#3f6fb5", "#e0a52f", "#241822"]},
+    "stop-motion-clay": {"material": "clay", "cadence": 12, "palette": ["#a9d3d1", "#8fae52", "#e0663f", "#4a6fc2", "#2a1c26"]}
+  },
+  "tags": ["character", "story", "puppet", "paper-cutout", "shadow-puppetry", "hand-puppet", "clay", "craft"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "Same beats as scene.character-story; the payoff leap is at 44% of the third beat.",
+    "These are emulations drawn by code. Do not describe them as photographed puppetry, paper craft or clay stop motion.",
+    "The hand puppet has no legs: it travels, pops up and gestures from behind the booth front."
+  ],
+  "cost": {"seconds_per_output_second": 4}
+}

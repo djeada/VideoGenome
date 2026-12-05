@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "hd-pixel-sprite-3d",
+  "version": "0.1.0",
+  "title": "HD Pixel Sprite 3D",
+  "aliases": [
+    "HD Pixel Sprite 3D",
+    "2.5d pixel",
+    "hd-2d"
+  ],
+  "summary": "High-resolution pixel sprites performing in a lit, pixel-textured 3D set with real parallax and shallow focus.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "A rendered illustration; not game footage or a game engine capture, and it copies no game's art.",
+  "look": {
+    "palette": [
+      "#8fc4ea",
+      "#6fae5c",
+      "#e4572e",
+      "#f2b134",
+      "#1d1a22"
+    ],
+    "materials": "pixel sprites and pixel-textured flats",
+    "texture": "nearest-sampled texels",
+    "lighting": "soft sun, cast shadows, shallow-focus blur",
+    "typography": "bold sans in a pixel-cornered box",
+    "framing": "side-on diorama with depth layers"
+  },
+  "motion": {
+    "cadence": "12 drawings per second for the actor",
+    "interpolation": "none between sprites",
+    "easing": "ease between key poses",
+    "poses": "same acting as the flat story",
+    "camera": "drift and push at output rate"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.diorama-story",
+      "preset": "hd-pixel-3d"
+    }
+  ],
+  "fallbacks": [
+    "pixel-art",
+    "cardboard-diorama"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat",
+    "One fixed set"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

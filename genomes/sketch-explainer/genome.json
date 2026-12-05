@@ -1,0 +1,40 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "sketch-explainer",
+  "title": "Whiteboard and sketchnote explainer",
+  "family": "explainer",
+  "summary": "A process or idea drawn stroke by stroke in front of the viewer: line icons, hand-lettered labels, arrows and an underlined takeaway.",
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1"
+  ],
+  "duration_seconds": [
+    15,
+    45
+  ],
+  "recipes": [
+    "scene.sketch-explainer"
+  ],
+  "templates": [
+    "educational.sketch-explainer"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "The steps and the source they come from, in the brief"
+  ],
+  "techniques": [
+    "single-line stroke font revealed by pen length",
+    "progressive path drawing with a moving pen",
+    "hand jitter and loose loops",
+    "chalk and marker surfaces",
+    "measured stroke-text fitting"
+  ],
+  "gallery_share": "Whiteboard explainers are among the most requested explainer looks.",
+  "limits": [
+    "Latin letters, digits and common signs only (the recipe's own stroke font)",
+    "Sixteen built-in line icons; other drawings need new strokes",
+    "A linear sequence of three steps (the recipe also takes four); no branching diagrams or free layout",
+    "The template is exactly three steps"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "silent-film",
+  "version": "0.1.0",
+  "title": "Silent Film",
+  "aliases": [
+    "silent movie",
+    "intertitle"
+  ],
+  "summary": "A monochrome story with intertitle cards before each beat, restrained grain, gentle exposure wander and an iris in and out.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "Simulated film look drawn by code. It is not archival or restored footage and must never be presented as authentic or period material.",
+  "look": {
+    "palette": [
+      "#b9b9b9",
+      "#7a7a7a",
+      "#6a6a6a",
+      "#9a9a9a",
+      "#141414"
+    ],
+    "materials": "grey-tone cel figures",
+    "texture": "grain, a few scratches, soft gate weave",
+    "lighting": "exposure wander of at most 4%; a flicker-free preset exists",
+    "typography": "serif intertitles in a framed card",
+    "framing": "centred stage with iris transitions"
+  },
+  "motion": {
+    "cadence": "16 drawings per second",
+    "interpolation": "none between drawings",
+    "easing": "ease between key poses",
+    "poses": "performance held back behind each intertitle",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "silent-film"
+    }
+  ],
+  "fallbacks": [
+    "limited-animation",
+    "woodcut-print"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat",
+    "No dialogue audio; captions carry the story",
+    "Template look silent-film-steady removes the exposure wander; neither look has been measured against a flash safety standard"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,48 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.character-story",
+  "version": "0.1.0",
+  "title": "Character micro-story in five looks (Canvas)",
+  "description": "One small code-drawn character acts out a three-beat story (setup, problem, payoff) under a title, with a caption per beat and a sign-off: walking, hoping, startle, slump, struggle, an idea, an anticipation crouch, a leap and a held prize with confetti. The same performance renders as pixel art on an integer grid with a bitmap font, dark pixel grunge with dither and CRT scanlines, a boiling stick figure with speech bubbles, limited cel animation with held drawings, mouth flaps and camera moves, or a silent film with intertitles and iris transitions. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene", "vg-story"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "minLength": 1, "maxLength": 36, "default": "The seed that waited", "description": "Story title, shown on the first frame"},
+      "captions": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 52}, "default": ["Mina planted one tiny seed.", "Then the rain would not stop.", "One bright morning, it grew."], "description": "Exactly three captions: setup, problem, payoff"},
+      "signoff": {"type": "string", "maxLength": 32, "default": "Grow something", "description": "Closing line on the last card (empty for none)"},
+      "problem": {"enum": ["rain", "wall", "tangle", "dark"], "default": "rain", "description": "What goes wrong in the second beat: a rain cloud, a falling brick wall, a knot of string, or the lights going out"},
+      "goal": {"enum": ["idea", "trophy", "sprout", "heart"], "default": "sprout", "description": "What the character wants and finally holds up: a light bulb, a trophy, a potted sprout or a heart"},
+      "style": {"enum": ["pixel", "grunge", "stick", "limited", "silent"], "default": "limited", "description": "How the same performance is painted"},
+      "voice": {"enum": ["narration", "speech"], "default": "narration", "description": "Stick figure only: captions are narration, or the character's own words in a speech bubble with a tail"},
+      "palette": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#9fd3e8", "#7bbf6a", "#e4572e", "#2d6cdf", "#1d1a22"], "description": "Sky or paper, ground, character's top, accent, ink"},
+      "cadence": {"type": "number", "minimum": 6, "maximum": 24, "default": 8, "description": "Held drawings per second, independent of the output frame rate"},
+      "texture": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5, "description": "Strength of grain, dust, scratches, scanlines and tape slips"},
+      "camera": {"type": "number", "minimum": 0, "maximum": 1, "default": 1, "description": "Strength of the pan during the walk and the push-in on the problem"},
+      "flicker": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.35, "description": "Silent film only: exposure wander, at most 4% of brightness even at 1; 0 turns it off"}
+    }
+  },
+  "presets": {
+    "limited": {"style": "limited"},
+    "pixel": {"style": "pixel", "cadence": 12, "palette": ["#5fb0e8", "#4f9e4f", "#d94b3d", "#f2b134", "#1b1530"]},
+    "dark-pixel-grunge": {"style": "grunge", "cadence": 10, "texture": 0.7, "palette": ["#181226", "#3a3148", "#8d2f3f", "#c9a227", "#07050b"]},
+    "stick-figure": {"style": "stick", "cadence": 12, "texture": 0.4, "camera": 0, "palette": ["#f7f3e8", "#7f9cc4", "#e4572e", "#2d6cdf", "#1d1a22"]},
+    "silent-film": {"style": "silent", "cadence": 16, "texture": 0.55, "flicker": 0.35, "palette": ["#b9b9b9", "#7a7a7a", "#6a6a6a", "#9a9a9a", "#141414"]},
+    "silent-film-steady": {"style": "silent", "cadence": 16, "texture": 0.3, "flicker": 0, "palette": ["#b9b9b9", "#7a7a7a", "#6a6a6a", "#9a9a9a", "#141414"]}
+  },
+  "tags": ["character", "story", "pixel-art", "grunge", "stick-figure", "limited-animation", "silent-film"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "Beats at duration D: title until intro = clamp(D/9, 1.4, 2.4), three equal beats, sign-off for outro = clamp(D/7.5, 1.8, 3). In the payoff the character leaps at 44% of the beat.",
+    "The looks are emulations painted by code: not hand-drawn cels, not scanned film.",
+    "The pixel looks upper-case copy in a built-in Latin 5x7 font and throw on characters it lacks.",
+    "Silent film shows each caption on an intertitle first, then plays the beat's performance in the time left."
+  ],
+  "cost": {"seconds_per_output_second": 2}
+}

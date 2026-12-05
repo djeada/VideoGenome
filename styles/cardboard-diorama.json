@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "cardboard-diorama",
+  "version": "0.1.0",
+  "title": "Cardboard Diorama",
+  "aliases": [
+    "Cardboard Diorama",
+    "cardboard",
+    "shoebox diorama"
+  ],
+  "summary": "Painted corrugated cut-outs with real thickness standing in a card box, casting shadows as the camera drifts.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "A rendered simulation of cardboard; not a photographed physical set or stop motion.",
+  "look": {
+    "palette": [
+      "#9cc6d9",
+      "#8aa85a",
+      "#d4573b",
+      "#e9ad3c",
+      "#2b1d10"
+    ],
+    "materials": "painted corrugated card",
+    "texture": "flutes through matte paint",
+    "lighting": "soft sun with cast shadows",
+    "typography": "bold sans on a taped card",
+    "framing": "box set with side flaps"
+  },
+  "motion": {
+    "cadence": "10 poses per second for the actor",
+    "interpolation": "none between poses",
+    "easing": "ease between key poses",
+    "poses": "same acting as the flat story",
+    "camera": "drift and push at output rate"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.diorama-story",
+      "preset": "cardboard"
+    }
+  ],
+  "fallbacks": [
+    "paper-cutout-puppet",
+    "paper-craft"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat",
+    "One fixed set"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

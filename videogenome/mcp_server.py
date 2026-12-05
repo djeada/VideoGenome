@@ -36,6 +36,10 @@ INSTRUCTIONS = """VideoGenome turns briefs into finished, measured videos from e
 Workflow: `library` (what can be made, by readiness) -> `template` (slot contracts and examples) ->
 write copy for the slots yourself -> `check_inputs` (fix every issue it reports; pass the brief so
 names, quotes and numbers are matched against it) -> `render` -> look at the returned contact sheet.
+When the person names a look, call `styles` or `style` and set exactly the inputs it lists on that
+template. If a style is described only or does not fit the template, say so and offer its fallbacks;
+never substitute another look silently, and keep its truthfulness note (a simulated craft is not a
+photographed one).
 A template's `formats` lists every aspect ratio it is authored for (e.g. 16:9, 9:16, 1:1); pass
 `formats` to `render` to deliver one job in several of them.
 Never invent names, quotes, testimonials, numbers or dates: slots marked VERBATIM must use the
@@ -56,6 +60,13 @@ TOOLS = [
           {"level": {"enum": ["template", "code", "prompt"]}, "family": {"type": "string"}}),
     _tool("genome", "Describe one class of video, including its authoring prompt.",
           {"id": IDENTIFIER}, ["id"]),
+    _tool("styles", "Named looks and motion treatments (pixel art, paper craft, whiteboard...), independent of "
+          "story and delivery. Each says which template and input values render it, or that it is described only.",
+          {"query": {"type": "string", "maxLength": 200}, "level": {"enum": ["template", "code", "prompt"]},
+           "narrative": {"enum": ["story", "explainer", "history", "data"]},
+           "aspect": {"enum": ["16:9", "9:16", "1:1"]}}),
+    _tool("style", "One style by id, title or alias: look and motion tokens, truthfulness note, limits, nearest "
+          "alternatives and the template inputs that select it.", {"name": IDENTIFIER}, ["name"]),
     _tool("templates", "List ready-to-fill templates with format, duration and whether text alone renders them.", {}),
     _tool("template", "Slot contracts for one template: every text slot, its limits (characters, spoken words, "
           "enum choices), whether it is VERBATIM, worked copy examples, media inputs and quality gates.",
@@ -97,6 +108,8 @@ class Server:
         self.handlers: dict[str, Callable[[dict], Any]] = {
             "library": lambda a: self.service.library(a.get("level"), a.get("family")),
             "genome": lambda a: self.service.genome(a["id"]),
+            "styles": lambda a: self.service.styles(**a),
+            "style": lambda a: self.service.style(a["name"]),
             "templates": lambda a: self.service.templates(),
             "template": lambda a: self.service.template(a["id"]),
             "check_inputs": lambda a: self.service.check_inputs(a["template"], a["inputs"], a.get("brief"),

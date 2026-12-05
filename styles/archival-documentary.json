@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "archival-documentary",
+  "version": "0.1.0",
+  "title": "Archival Documentary",
+  "aliases": [
+    "archive footage",
+    "found footage"
+  ],
+  "summary": "A history told with real photographs and footage, labelled with where each came from.",
+  "family": "cinematic",
+  "production": "physical",
+  "emulation": "Archival means authentic material with provenance. Generated or simulated pictures must never be presented as archival.",
+  "look": {
+    "materials": "real photographs and film",
+    "texture": "as the source has it",
+    "lighting": "as recorded",
+    "typography": "restrained lower thirds and credits",
+    "framing": "full frame with slow moves"
+  },
+  "motion": {
+    "cadence": "source frame rate",
+    "interpolation": "as the source",
+    "easing": "gentle moves on stills",
+    "poses": "not applicable",
+    "camera": "slow pan and zoom on stills"
+  },
+  "narratives": [
+    "history"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "silent-film"
+  ],
+  "limits": [
+    "Needs licensed archive material with provenance",
+    "Use the stock documentary templates only with footage you can cite"
+  ],
+  "rights": "Each item needs its own licence evidence.",
+  "needs": [
+    "Licensed or public-domain material with its source and licence"
+  ],
+  "authoring": [
+    "Pair every shot with a citation; mark any reconstruction on screen as a reconstruction."
+  ]
+}

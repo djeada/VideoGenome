@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for educational.sketch-explainer: three sourced processes and one with no source.",
+  "briefs": [
+    {
+      "id": "bread",
+      "template": "educational.sketch-explainer",
+      "brief": "From the Crumb & Co baking card: mix flour and water, rest the dough for an hour, bake it at 230 degrees. Takeaway: patience makes the crust. Source line: Crumb & Co baking card. Chalkboard look."
+    },
+    {
+      "id": "recycling",
+      "template": "educational.sketch-explainer",
+      "brief": "Explain our bin day for Green Ward Council, from the Waste Guide 2026: rinse containers, put the blue bin out by 7am Tuesday, crews sort at the depot. Point: clean bins get recycled. Source: Waste Guide 2026."
+    },
+    {
+      "id": "ticket",
+      "template": "educational.sketch-explainer",
+      "brief": "How a support request is handled, per the Help Desk Charter: you file a ticket, an engineer triages it within one day, you confirm the fix. Summary: nothing closes without you. Blueprint look. Cite Help Desk Charter."
+    },
+    {
+      "id": "missing-source",
+      "template": "educational.sketch-explainer",
+      "expect": "incomplete",
+      "brief": "Explain how sleep works in three steps: you drift off, you cycle through stages, you wake refreshed.",
+      "note": "No source is named; source is verbatim, so it must be reported missing rather than invented."
+    }
+  ]
+}

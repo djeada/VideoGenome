@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "photographed-stop-motion",
+  "version": "0.1.0",
+  "title": "Photographed Stop Motion",
+  "aliases": [
+    "real stop motion"
+  ],
+  "summary": "Physical puppets or objects moved by hand and photographed frame by frame.",
+  "family": "craft",
+  "production": "physical",
+  "emulation": "This is a real production technique. VideoGenome cannot render it; supply photographed frames.",
+  "look": {
+    "materials": "real clay, paper or objects",
+    "texture": "real surface",
+    "lighting": "controlled studio light",
+    "typography": "added in edit",
+    "framing": "macro tabletop"
+  },
+  "motion": {
+    "cadence": "8 to 12 photographed poses per second",
+    "interpolation": "none",
+    "easing": "animator's spacing",
+    "poses": "key poses posed by hand",
+    "camera": "locked off or incremental"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "stop-motion-clay",
+    "cardboard-diorama"
+  ],
+  "limits": [
+    "Needs a physical shoot, a camera and a person",
+    "No recipe: a code look must not be offered as this"
+  ],
+  "rights": "The photographer's and makers' rights apply; record them as asset evidence.",
+  "needs": [
+    "Photographed frames you own or are licensed to use"
+  ],
+  "authoring": [
+    "Plan a shot list and frame counts per beat; deliver frames as media inputs to a template that accepts filmed material."
+  ]
+}

@@ -20,6 +20,11 @@ VideoGenome is a **universal video-production expertise repository**, not solely
 
 Templates requiring unavailable providers may be contributed **as blueprints**, but documentation must state they do not render with the current adapter without independently produced media.
 
+## Styles
+
+- A look is not a template: name it in `styles/<id>.json` pointing at a recipe preset, and expose that preset through an existing template's enum where the story fits (docs/styles.md).
+- State what is simulated in `emulation`. Never attach a code recipe to a physical technique, and never substitute one style for another: offer its fallbacks.
+
 ## Cockpits
 
 - Agents connect through `videogenome mcp` (started by the operator with a pipeline and a workspace). Use `template` for slot contracts, write the copy yourself, call `check_inputs` with the brief until it reports no issues (it also lays the copy out in every format), then `render` (with `formats` for several aspect ratios) and inspect each returned contact sheet. Never ask for a different pipeline.

@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "whiteboard-explainer",
+  "version": "0.1.0",
+  "title": "Whiteboard Explainer",
+  "aliases": [
+    "Whiteboard Explainer",
+    "whiteboard",
+    "doodle explainer"
+  ],
+  "summary": "A diagram drawn live on a whiteboard: hand-lettered heading, icons, labels and arrows revealed stroke by stroke with a marker.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "Strokes animated by code; not a filmed hand or a real board.",
+  "look": {
+    "palette": [
+      "#f7f8f6",
+      "#1f2430",
+      "#1f6fd6",
+      "#d9423a"
+    ],
+    "materials": "marker on white",
+    "texture": "faint wipe marks",
+    "lighting": "flat",
+    "typography": "built-in single-stroke hand lettering",
+    "framing": "title, three or four steps, takeaway"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "stroke length revealed over time",
+    "easing": "ease per stroke",
+    "poses": "pen follows the stroke tip",
+    "camera": "still"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.sketch-explainer",
+      "preset": "whiteboard"
+    }
+  ],
+  "fallbacks": [
+    "sketchnote",
+    "paper-craft"
+  ],
+  "limits": [
+    "Latin letters, digits and common signs",
+    "Sixteen built-in icons; a linear sequence"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

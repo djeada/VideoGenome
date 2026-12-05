@@ -1,0 +1,391 @@
+{
+  "schema_version": "0.6.0",
+  "id": "social.diorama-story",
+  "version": "0.1.0",
+  "title": "Diorama story: a micro-story in 3D depth (9:16)",
+  "category": "social",
+  "description": "An 18-second character micro-story staged in a 3D set: title, setup, problem, payoff and sign-off, one caption each, performed by the same rig as the flat character story. Looks: HD pixel sprites in a pixel-textured 3D set (day or dusk) or painted cardboard cut-outs in a card box (day or evening). Code-rendered (scene.diorama-story, three.js) with a procedural score and cued effects. A rendered illustration, not a photographed set.",
+  "tags": [
+    "social",
+    "story",
+    "character",
+    "3d",
+    "diorama",
+    "pixel",
+    "cardboard",
+    "vertical",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "Story title, under 36 characters, shown on the first frame"
+    },
+    "setup_line": {
+      "type": "string",
+      "required": true,
+      "description": "Beat 1, the setup: who wants what. One short sentence under 52 characters; add no fact, name or number the brief does not give"
+    },
+    "trouble_line": {
+      "type": "string",
+      "required": true,
+      "description": "Beat 2, what goes wrong. One short sentence under 52 characters, matching the 'trouble' picture"
+    },
+    "payoff_line": {
+      "type": "string",
+      "required": true,
+      "description": "Beat 3, how it works out. One short sentence under 52 characters; no promise or claim the brief does not make"
+    },
+    "signoff": {
+      "type": "string",
+      "required": true,
+      "description": "Who the story is from, or the approved closing line, exactly as the brief writes it; under 32 characters",
+      "fill": "verbatim"
+    },
+    "trouble": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "rain",
+        "wall",
+        "tangle",
+        "dark"
+      ],
+      "default": "rain",
+      "description": "What goes wrong on screen: rain (a rain cloud), wall (falling bricks), tangle (a knot of string) or dark (the lights go out)"
+    },
+    "prize": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "idea",
+        "trophy",
+        "sprout",
+        "heart"
+      ],
+      "default": "idea",
+      "description": "What the character wants and holds up at the end: idea (light bulb), trophy, sprout (potted plant) or heart"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "hd-pixel-3d",
+        "hd-pixel-dusk",
+        "cardboard",
+        "cardboard-evening"
+      ],
+      "default": "hd-pixel-3d",
+      "description": "hd-pixel-3d or hd-pixel-dusk (pixel sprites in a 3D set), cardboard or cardboard-evening (painted cut-outs in a box)"
+    },
+    "score": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "hopeful",
+        "warm",
+        "reflective",
+        "dreamy"
+      ],
+      "default": "hopeful",
+      "description": "Music bed mood"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The story animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.diorama-story",
+          "preset": "{{look}}",
+          "params": {
+            "title": "{{title}}",
+            "captions": [
+              "{{setup_line}}",
+              "{{trouble_line}}",
+              "{{payoff_line}}"
+            ],
+            "signoff": "{{signoff}}",
+            "problem": "{{trouble}}",
+            "goal": "{{prize}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.ambient-pad",
+          "preset": "{{score}}"
+        }
+      }
+    },
+    "whoosh": {
+      "type": "audio",
+      "required": false,
+      "description": "Whoosh as the character sets off",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "whoosh"
+        }
+      }
+    },
+    "trouble_hit": {
+      "type": "audio",
+      "required": false,
+      "description": "Low whoosh as the trouble arrives",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "dark-whoosh"
+        }
+      }
+    },
+    "spark": {
+      "type": "audio",
+      "required": false,
+      "description": "Tick when the character has the idea",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "tick"
+        }
+      }
+    },
+    "chime": {
+      "type": "audio",
+      "required": false,
+      "description": "Chime on the leap that solves it",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    },
+    "swell": {
+      "type": "audio",
+      "required": false,
+      "description": "Swell into the sign-off",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "swell"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "A short for Elm Street Library about a boy called Theo who could not find his library book anywhere, until he checked under the cat. Warm and funny. Sign it Elm Street Library.",
+      "inputs": {
+        "title": "The missing library book",
+        "setup_line": "Theo's book was due on Friday.",
+        "trouble_line": "But it was nowhere to be found.",
+        "payoff_line": "The cat had been keeping it warm.",
+        "signoff": "Elm Street Library",
+        "trouble": "tangle",
+        "prize": "heart",
+        "look": "cardboard",
+        "score": "warm"
+      },
+      "note": "Each line is one beat of the brief's own story; the sign-off is the name exactly as written; the trouble picture matches the search getting knotted."
+    }
+  ],
+  "style": {
+    "mood": "warm, playful, dimensional",
+    "palette": [
+      "#9FD3E8",
+      "#7BBF6A",
+      "#E4572E"
+    ],
+    "typography": "Inter captions; a built-in bitmap font in the pixel looks; a serif on silent-film intertitles",
+    "pacing": "measured"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 20,
+    "review_frames": [
+      20,
+      160,
+      222,
+      300,
+      346,
+      395,
+      450,
+      520
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "story",
+      "role": "character_story",
+      "duration_frames": 540,
+      "shots": [
+        {
+          "id": "story_scene",
+          "kind": "animation",
+          "duration_frames": 540,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Character greets, wishes, meets the obstacle, overcomes it and celebrates, with a drifting camera in a layered set"
+          },
+          "input_refs": [
+            "scene",
+            "title",
+            "setup_line",
+            "trouble_line",
+            "payoff_line",
+            "signoff"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 15,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 540,
+        "gain_db": -2,
+        "fade_in_frames": 15,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "set_off",
+        "input_ref": "whoosh",
+        "start_frame": 56,
+        "duration_frames": 24,
+        "gain_db": -12
+      },
+      {
+        "id": "trouble_in",
+        "input_ref": "trouble_hit",
+        "start_frame": 194,
+        "duration_frames": 30,
+        "gain_db": -8
+      },
+      {
+        "id": "idea",
+        "input_ref": "spark",
+        "start_frame": 346,
+        "duration_frames": 8,
+        "gain_db": -6
+      },
+      {
+        "id": "solved",
+        "input_ref": "chime",
+        "start_frame": 392,
+        "duration_frames": 45,
+        "gain_db": -6
+      },
+      {
+        "id": "to_signoff",
+        "input_ref": "swell",
+        "start_frame": 450,
+        "duration_frames": 48,
+        "gain_db": -9
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The staging is code (recipes/scene/diorama-story) sharing vg-story/rig with the flat character story; the content model supplies copy, an obstacle, a prize and a look.",
+      "Beats and cues match social.character-story: the leap and chime land at 44% of the payoff.",
+      "The story is the brief's own; do not present an invented story as a real person's experience.",
+      "A rendered illustration of a diorama; never describe it as a photographed set, stop motion or game footage."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "story_review",
+      "mode": "human",
+      "description": "A reviewer confirms the three beats read as one story, the trouble and prize pictures match the captions, and the character stays recognisable."
+    },
+    {
+      "id": "claims_review",
+      "mode": "human",
+      "description": "A reviewer confirms the captions add no fact, promise or claim the brief and its sources do not support."
+    },
+    {
+      "id": "motion_comfort_review",
+      "mode": "human",
+      "description": "A reviewer confirms flicker, scanlines, tape slips and intertitle cuts are comfortable to watch."
+    }
+  ]
+}

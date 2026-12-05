@@ -77,7 +77,22 @@ def _validate_library() -> int:
             for error in errors:
                 print(f"  - {error}")
             failures += bool(errors)
-    return failures
+    return failures + _validate_styles()
+
+
+def _validate_styles() -> int:
+    from videogenome.compiler import ProductionError
+    from videogenome.styles import library_errors
+    try:
+        report = library_errors()
+    except ProductionError as exc:
+        print(f"FAIL styles\n  - {exc}")
+        return 1
+    for path, errors in report.items():
+        print(f"{'FAIL' if errors else 'PASS'} {path}")
+        for error in errors:
+            print(f"  - {error}")
+    return sum(bool(errors) for errors in report.values())
 
 
 if __name__ == "__main__":

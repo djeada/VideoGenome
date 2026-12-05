@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "stick-figure-story",
+  "version": "0.1.0",
+  "title": "Stick Figure Story",
+  "aliases": [
+    "stick figure",
+    "stick-man"
+  ],
+  "summary": "A stick figure on ruled paper with boiling ink lines and a simple expressive face.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "Jittered code strokes imitating pencil-test line boil; nobody drew these frames.",
+  "look": {
+    "palette": [
+      "#f7f3e8",
+      "#7f9cc4",
+      "#e4572e",
+      "#2d6cdf",
+      "#1d1a22"
+    ],
+    "materials": "ink line on ruled paper",
+    "texture": "line boil",
+    "lighting": "none",
+    "typography": "hand-weight caption cards",
+    "framing": "side-on, generous white space"
+  },
+  "motion": {
+    "cadence": "12 drawings per second, three-drawing boil",
+    "interpolation": "none between drawings",
+    "easing": "ease between key poses",
+    "poses": "same acting as the cel story",
+    "camera": "still camera"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "stick-figure"
+    }
+  ],
+  "fallbacks": [
+    "limited-animation",
+    "sketchnote"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

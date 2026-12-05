@@ -1,0 +1,57 @@
+{
+  "style_schema": "0.1.0",
+  "id": "paper-craft",
+  "version": "0.1.0",
+  "title": "Paper Craft",
+  "aliases": [
+    "Paper Craft",
+    "pop-up book",
+    "origami",
+    "layered paper"
+  ],
+  "summary": "A pop-up book whose layered, creased paper figures fold up from their hinges, one per step.",
+  "family": "craft",
+  "production": "code-3d",
+  "emulation": "Hinged flat polygons projected by code with simulated paper; not photographed craft or free-form origami.",
+  "look": {
+    "palette": [
+      "#2f5d73",
+      "#f4ead8",
+      "#e2674a",
+      "#5b9b6b",
+      "#f0b84b",
+      "#5d86b8",
+      "#2b2430"
+    ],
+    "materials": "card, creases and cut edges",
+    "texture": "paper fibre",
+    "lighting": "one soft key with projected page shadows",
+    "typography": "cut-paper label cards",
+    "framing": "open book seen from slightly above"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "overshooting fold, eased page turn",
+    "poses": "fold up, hold, fold flat",
+    "camera": "still"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.paper-popup",
+      "preset": "storybook"
+    }
+  ],
+  "fallbacks": [
+    "paper-cutout-puppet",
+    "sketchnote"
+  ],
+  "limits": [
+    "Exactly three steps",
+    "Twelve built-in paper figures"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

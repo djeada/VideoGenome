@@ -1,0 +1,40 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "woodcut-history",
+  "title": "Woodcut print history",
+  "family": "documentary",
+  "summary": "A short history in three block prints: hatched, limited-ink illustrations rolled onto aged paper, each with its date and headline, then gathered with their source.",
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1"
+  ],
+  "duration_seconds": [
+    18,
+    45
+  ],
+  "recipes": [
+    "scene.woodcut-history"
+  ],
+  "templates": [
+    "educational.woodcut-history"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "Three dates, what happened at each, and the source they come from"
+  ],
+  "techniques": [
+    "carved parallel hatching from tone",
+    "engraved sunburst skies",
+    "limited two-ink palette",
+    "uneven press texture",
+    "roller reveal and date stamp"
+  ],
+  "gallery_share": "Print-style histories give small institutions a look without needing archive images.",
+  "limits": [
+    "Nine generic motifs (lighthouse, ship, tower, windmill, mountain, tree, bridge, factory, sun); no portraits, maps or specific places",
+    "Exactly three moments",
+    "A simulated print look; not a real block print, period artwork or archival material",
+    "System serif type"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "lowpoly-world",
+  "title": "Low-poly 3D world explainer",
+  "family": "3d",
+  "summary": "A process laid out as floating low-poly islands that a camera visits in turn, in neon, pastel, dusk or technical line treatment.",
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1"
+  ],
+  "duration_seconds": [
+    18,
+    45
+  ],
+  "recipes": [
+    "scene.lowpoly-world"
+  ],
+  "templates": [
+    "educational.lowpoly-world"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "Three steps and the source they come from"
+  ],
+  "techniques": [
+    "flat-shaded primitives with edge overlays",
+    "screen-space framing of 3D targets per aspect ratio",
+    "staggered part drop-in and hop",
+    "eased camera flights",
+    "low-resolution blur glow"
+  ],
+  "gallery_share": "Low-poly and neon worlds are a common model-built video look.",
+  "limits": [
+    "Eleven built-in objects; no imported models",
+    "Exactly three steps in a linear order",
+    "Stylised geometry: no photorealism, physical accuracy or engineering drawing",
+    "Software WebGL: around six seconds of compute per output second at 1080p without a GPU"
+  ]
+}

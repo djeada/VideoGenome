@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "low-poly-neon-3d",
+  "version": "0.1.0",
+  "title": "Low-Poly Neon 3D",
+  "aliases": [
+    "Low-Poly Neon 3D",
+    "neon low poly",
+    "synthwave 3d"
+  ],
+  "summary": "Floating low-poly islands with glowing edges over a banded sun and grid, visited by a flying camera.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "Stylised real-time-style geometry rendered by code; no photorealism, physical accuracy or game footage.",
+  "look": {
+    "palette": [
+      "#0b0720",
+      "#ff3d9a",
+      "#28e0e8",
+      "#ffc857",
+      "#f4f0ff"
+    ],
+    "materials": "flat-shaded primitives with edge lines",
+    "texture": "none",
+    "lighting": "coloured key and rim with a blur glow",
+    "typography": "bold sans on panels",
+    "framing": "wide establishing view and close views per object"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera flights, overshooting drop-in",
+    "poses": "objects hop when visited",
+    "camera": "flies between islands with a slow drift"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.lowpoly-world",
+      "preset": "neon"
+    }
+  ],
+  "fallbacks": [
+    "hd-pixel-sprite-3d",
+    "paper-craft"
+  ],
+  "limits": [
+    "Eleven built-in objects; no imported models",
+    "Exactly three steps",
+    "Software WebGL is slow without a GPU"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

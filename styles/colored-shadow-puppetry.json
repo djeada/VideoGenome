@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "colored-shadow-puppetry",
+  "version": "0.1.0",
+  "title": "Colored Shadow Puppetry",
+  "aliases": [
+    "Colored Shadow Puppetry",
+    "coloured shadow puppetry",
+    "shadow puppet",
+    "shadow theatre"
+  ],
+  "summary": "Translucent coloured puppets on a backlit screen with control rods, colours multiplying where they overlap.",
+  "family": "puppet",
+  "production": "code-2d",
+  "emulation": "Simulated backlit puppets drawn by code; not a filmed shadow theatre. It borrows no specific cultural tradition's characters or designs.",
+  "look": {
+    "palette": [
+      "#d9822b",
+      "#2f6b3f",
+      "#c2233f",
+      "#2b4a9b",
+      "#241008"
+    ],
+    "materials": "translucent coloured card and rods",
+    "texture": "screen weave",
+    "lighting": "warm backlight breathing under 2%",
+    "typography": "serif captions",
+    "framing": "framed screen"
+  },
+  "motion": {
+    "cadence": "24 poses per second",
+    "interpolation": "continuous within the rate",
+    "easing": "ease between key poses",
+    "poses": "rod-driven limbs",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "shadow-puppet"
+    }
+  ],
+  "fallbacks": [
+    "paper-cutout-puppet",
+    "silent-film"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

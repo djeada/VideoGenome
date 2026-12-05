@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for educational.woodcut-history: three sourced histories and one with no dates.",
+  "briefs": [
+    {
+      "id": "ferry",
+      "template": "educational.woodcut-history",
+      "brief": "From the Millbrook Ferry Trust minutes: 1888 the first rope ferry crosses, 1931 a timber bridge replaces it, 1976 the bridge is widened for buses. Takeaway: one crossing, three answers. Source: Ferry Trust minutes. Indigo inks."
+    },
+    {
+      "id": "mill",
+      "template": "educational.woodcut-history",
+      "brief": "Tell the story of Cole's Mill using the Parish Survey: Spring 1848 settlers raise a wheel, August 1871 a stone mill replaces it after a flood, Winter 1902 the doors shut. Close: three buildings, one river. Cite the Parish Survey."
+    },
+    {
+      "id": "school",
+      "template": "educational.woodcut-history",
+      "brief": "Our school history per the Centenary Booklet. 1925: opens with 40 pupils. 1964: the workshop wing is added. 2025: a centenary garden is planted. Summary line: a hundred years of mornings. Forest look. Source: Centenary Booklet."
+    },
+    {
+      "id": "missing-dates",
+      "template": "educational.woodcut-history",
+      "expect": "incomplete",
+      "brief": "Make a woodcut history of our bakery: it started small, then moved to the high street, and now has two shops. Source: ask the owner.",
+      "note": "No dates are given; date_1 to date_3 are verbatim, so they must be reported missing rather than invented."
+    }
+  ]
+}

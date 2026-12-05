@@ -1,0 +1,429 @@
+<!doctype html>
+<!--
+  Puppet story: the character-story performance (vg-story/rig) staged in four
+  craft materials: jointed paper cut-outs with brass pins, coloured shadow
+  puppets on a backlit screen, a felt hand puppet in a curtained booth, and a
+  simulated clay figure animated on held frames. Code-drawn emulations: none of
+  this is photographed craft or stop motion.
+
+  Beats match scene.character-story: intro = clamp(D/9, 1.4, 2.4),
+  outro = clamp(D/7.5, 1.8, 3), three equal beats between.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+import * as rig from "../../_lib/vg-story/rig.js";
+import * as stg from "../../_lib/vg-story/stage.js";
+
+const { spec, P, W, H, D, unit, seed } = vg.setup({
+  title: "The seed that waited",
+  captions: ["Mina planted one tiny seed.", "Then the rain would not stop.", "One bright morning, it grew."],
+  signoff: "Grow something", problem: "rain", goal: "sprout", material: "cutout",
+  palette: ["#f2d9a8", "#6f9a58", "#d8543f", "#3f6fb5", "#2b2230"],
+  cadence: 12, texture: 0.7,
+});
+const ctx = vg.canvas2d();
+if (!Array.isArray(P.captions) || P.captions.length !== 3) throw new Error("puppet-story: give exactly three captions");
+const copy = { title: String(P.title).trim(), captions: P.captions.map((c) => String(c).trim()), signoff: String(P.signoff).trim() };
+if (!copy.title || copy.captions.some((c) => !c)) throw new Error("puppet-story: the title and all three captions are required");
+
+const tl = rig.timeline(D);
+const L = stg.layout(W, H);
+const colours = rig.roles(P.palette, vg.mix);
+const material = P.material;
+const ST = L.stage;
+const map = stg.toScreen(ST);
+const [BG, GROUND, SHIRT, ACCENT, INK] = P.palette;
+
+// ---- textures: drawn once, anchored to the shape they fill so they never swim -------------------------
+function tile(size, draw) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  draw(c.getContext("2d"), vg.rng(seed + size), size);
+  return c;
+}
+const fibres = tile(256, (g, r, n) => {     // paper
+  for (let i = 0; i < 1500; i++) {
+    const x = r() * n, y = r() * n, a = r() * Math.PI, len = 2 + r() * 7;
+    g.strokeStyle = r() > 0.5 ? "rgba(255,255,255,0.28)" : "rgba(40,20,10,0.16)";
+    g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
+  }
+});
+const felt = tile(192, (g, r, n) => {
+  for (let i = 0; i < 4200; i++) {
+    const x = r() * n, y = r() * n, a = r() * Math.PI * 2;
+    g.strokeStyle = r() > 0.5 ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)";
+    g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3, x + Math.cos(a + 1) * 5, y + Math.sin(a + 1) * 5); g.stroke();
+  }
+});
+const prints = tile(384, (g, r, n) => {     // fingerprints and tool marks
+  for (let i = 0; i < 26; i++) {
+    const x = r() * n, y = r() * n, a = r() * Math.PI;
+    for (let ring = 1; ring < 7; ring++) {
+      g.strokeStyle = ring % 2 ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.11)";
+      g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y, ring * 4.2, ring * 2.9, a, -0.4, Math.PI * 1.25); g.stroke();
+    }
+  }
+  for (let i = 0; i < 900; i++) { g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(r() * n, r() * n, 1.4, 1.4); }
+});
+const scaleTex = unit / 1080;
+function textured(path, source, ox, oy, strength, rule = "nonzero") {
+  if (strength <= 0) return;
+  ctx.save();
+  ctx.clip(path, rule);
+  const pattern = ctx.createPattern(source, "repeat");
+  pattern.setTransform(new DOMMatrix([scaleTex, 0, 0, scaleTex, ox, oy]));
+  ctx.globalAlpha = strength; ctx.fillStyle = pattern;
+  ctx.fillRect(-W, -H, W * 3, H * 3);
+  ctx.restore();
+}
+const anchor = (s) => map(s.p || s.a || s.pts[0]);
+const rectPath = (x, y, w, h) => { const p = new Path2D(); p.rect(x, y, w, h); return p; };
+
+// A torn or scalloped edge across the frame, as a closed path filling downwards.
+function edge(y, rough, step, key, { from = -unit * 0.1, to = W + unit * 0.1, depth = H } = {}) {
+  const r = vg.rng(seed * 3 + key), path = new Path2D();
+  path.moveTo(from, y);
+  for (let x = from; x <= to + step; x += step) path.lineTo(x, y + (r() - 0.5) * rough);
+  path.lineTo(to + step, y + depth); path.lineTo(from, y + depth); path.closePath();
+  return path;
+}
+
+// ---- copy --------------------------------------------------------------------------------------------------------
+const SERIF = 'Georgia, "Liberation Serif", "DejaVu Serif", serif';
+const blocks = stg.fitCopy(ctx, L.text, unit, copy, material === "shadow" ? { family: SERIF, weight: 700, titleWeight: 700 } : {});
+
+function card(sc, draw) {
+  const item = stg.copyFor(sc.segment, blocks);
+  if (!item) return;
+  const { block, enter, kind } = item;
+  const padX = unit * 0.036, padY = unit * 0.024;
+  const w = block.width + padX * 2, h = block.height + padY * 2;
+  const cx = L.text.x + L.text.w / 2;
+  const room = kind === "title" ? L.text.titleH : L.text.h;
+  const top = L.text.y + Math.max(0, (room - block.height) / 2) - padY;
+  const ink = draw({ x: cx - w / 2, y: top, w, h, cx, enter: vg.clamp(enter * 2), key: kind === "caption" ? sc.segment.index : 7 });
+  vg.drawLines(ctx, block, cx, top + padY, { color: ink, align: "center", alpha: vg.clamp(enter * 2) });
+}
+
+// ---- stage state ----------------------------------------------------------------------------------------------------
+const hand = material === "hand";
+const stageAt = (t) => rig.scene(tl, t, {
+  problem: P.problem, goal: P.goal, seed, cadence: P.cadence,
+  body: hand ? rig.puppetParts : rig.humanParts, goalScale: hand ? 1.15 : 1.35,
+});
+
+// ---- paper cut-out --------------------------------------------------------------------------------------------------------
+function paperPiece(path, colour, ox, oy, lift = 1) {
+  ctx.save();
+  ctx.shadowColor = "rgba(40,22,10,0.32)";
+  ctx.shadowBlur = unit * 0.006 * lift; ctx.shadowOffsetX = unit * 0.005 * lift; ctx.shadowOffsetY = unit * 0.008 * lift;
+  ctx.fillStyle = colour; ctx.fill(path);
+  ctx.restore();
+  textured(path, fibres, ox, oy, P.texture);
+}
+
+function paperSet() {
+  const full = rectPath(0, 0, W, H);
+  ctx.fillStyle = BG; ctx.fill(full); textured(full, fibres, 0, 0, P.texture);
+  const [sunX, sunY] = map(L.shape === "portrait" ? [-0.64, -1.38] : L.shape === "square" ? [-0.92, -1.12] : [-1.35, -1.15]);
+  const sun = new Path2D(); sun.arc(sunX, sunY, ST.s * 0.13, 0, Math.PI * 2);
+  paperPiece(sun, "#f4b740", sunX, sunY, 2);
+  paperPiece(edge(ST.ground - ST.s * 0.36, ST.s * 0.05, ST.s * 0.16, 1), vg.mix(GROUND, BG, 0.55), 40, 0, 2);
+  paperPiece(edge(ST.ground - ST.s * 0.17, ST.s * 0.045, ST.s * 0.12, 2), vg.mix(GROUND, BG, 0.28), 90, 30, 2.4);
+  paperPiece(edge(ST.ground - ST.s * 0.005, ST.s * 0.012, ST.s * 0.05, 3), GROUND, 10, 70, 2.8);
+}
+
+const brad = (p) => {
+  const [x, y] = map(p), r = ST.s * 0.014;
+  ctx.fillStyle = "#8a6420"; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f3d27a"; ctx.beginPath(); ctx.arc(x - r * 0.18, y - r * 0.2, r * 0.68, 0, Math.PI * 2); ctx.fill();
+};
+
+function drawCutout(t) {
+  const sc = stageAt(t);
+  paperSet();
+  const c = colours;
+  for (const group of stg.groups(sc.parts)) {
+    for (const s of group.shapes) {
+      if (s.t === "line") { stg.paint(ctx, s, map, ST.s, c[s.c]); continue; }
+      const [ox, oy] = anchor(s);
+      if (s.g === "face" || s.g === "fx") { stg.paint(ctx, s, map, ST.s, c[s.c]); continue; }
+      paperPiece(stg.pathOf(s, map, ST.s), c[s.c], ox, oy);
+    }
+    // A brass pin where each paper joint turns, drawn with its limb so layering stays true.
+    if (group.key && /^(arm|leg)/.test(group.key)) {
+      const [upper, lower] = group.shapes;
+      brad(upper.a); brad(lower.a);
+    }
+  }
+  const [hx, hy] = map(sc.joints.head);
+  stg.darken(ctx, hx, hy, ST.s * 1.0, sc.darkness, "#1a1330");
+  card(sc, ({ x, y, w, h, enter, key }) => {
+    const r = vg.rng(seed + key * 31), path = new Path2D(), jag = unit * 0.006;
+    ctx.save(); ctx.globalAlpha = enter;
+    path.moveTo(x, y);
+    for (let i = 1; i <= 14; i++) path.lineTo(x + (w * i) / 14, y + (r() - 0.5) * jag);
+    path.lineTo(x + w + jag * (r() - 0.5), y + h);
+    for (let i = 13; i >= 0; i--) path.lineTo(x + (w * i) / 14, y + h + (r() - 0.5) * jag);
+    path.closePath();
+    paperPiece(path, "#fffaee", x, y, 2.4);
+    ctx.restore();
+    return vg.readable("#fffaee", [INK, "#1d1622"]);
+  });
+  vg.vignette(ctx, 0.22);
+}
+
+// ---- coloured shadow puppets ----------------------------------------------------------------------------------------------------
+const SCREEN = "#ffe8b5";
+function screen(t) {
+  // The lamp breathes slightly; the swing is under 2% of brightness.
+  const lamp = 1 + Math.sin(t * 7.3) * 0.008 + Math.sin(t * 3.1) * 0.01;
+  const g = ctx.createRadialGradient(W / 2, H * 0.52, unit * 0.08, W / 2, H * 0.52, Math.hypot(W, H) * 0.62 * lamp);
+  g.addColorStop(0, "#fff3cf"); g.addColorStop(0.55, SCREEN); g.addColorStop(1, vg.mix(BG, "#3a1500", 0.35));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  textured(rectPath(0, 0, W, H), fibres, 0, 0, P.texture * 0.6);
+}
+
+function drawShadow(t) {
+  const sc = stageAt(t);
+  screen(sc.time);
+  const dye = {
+    ...colours, skin: "#c2561b", shirt: SHIRT, shirtShade: vg.mix(SHIRT, "#000000", 0.25), pants: ACCENT, shoe: INK, hair: INK,
+    cloud: "#31507f", water: "#2f6fb0", brick: "#8e3322", brickShade: "#72261a", goal: "#e39a00", metal: "#5b5560",
+    leaf: "#2f7d43", clayPot: "#a3451f", love: "#c0233f", paper: "#fff8e2", tangle: "#4a2a5e",
+  };
+  // Set silhouettes: reeds and a rolling bank, then the ground the puppet stands on.
+  const reeds = vg.rng(seed + 77);
+  ctx.strokeStyle = vg.rgba(INK, 0.75); ctx.lineCap = "round";
+  for (let i = 0; i < 44; i++) {
+    const side = i % 2 ? 1 : -1, x = W / 2 + side * (W / 2 - reeds() * Math.min(W * 0.16, ST.s * 0.4));
+    const tall = ST.s * (0.12 + reeds() * 0.34), lean = (reeds() - 0.5) * ST.s * 0.12 + Math.sin(sc.time * 1.2 + i) * ST.s * 0.006;
+    ctx.lineWidth = ST.s * (0.006 + reeds() * 0.008);
+    ctx.beginPath(); ctx.moveTo(x, ST.ground); ctx.quadraticCurveTo(x, ST.ground - tall * 0.6, x + lean, ST.ground - tall); ctx.stroke();
+  }
+  ctx.fillStyle = vg.rgba(INK, 0.92); ctx.fill(edge(ST.ground, ST.s * 0.018, ST.s * 0.09, 5));
+
+  const j = sc.joints;
+  ctx.save();
+  ctx.globalCompositeOperation = "multiply";
+  // Control rods run behind the figure to the puppeteer below the screen.
+  ctx.strokeStyle = vg.rgba(INK, 0.5); ctx.lineWidth = ST.s * 0.01;
+  for (const [from, dx] of [[j.handL, -0.34], [j.handR, 0.34], [j.chest, 0.04]]) {
+    const [ax, ay] = map(from), [bx] = map([j.hip[0] + dx, 0]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, H + 20); ctx.stroke();
+  }
+  for (const s of sc.parts) {
+    if (s.g === "face" || s.g === "bubble") continue;
+    ctx.globalAlpha = s.g === "fx" ? 0.9 : 0.86;
+    stg.paint(ctx, s, map, ST.s, dye[s.c]);
+  }
+  ctx.restore();
+  // The thought is a ring cut from dark card: white paper would vanish into the lamp.
+  const bubbles = sc.parts.filter((s) => s.g === "bubble");
+  for (const s of bubbles) stg.paint(ctx, s, map, ST.s, vg.rgba(INK, 0.8), { grow: 0.012 });
+  for (const s of bubbles) stg.paint(ctx, s, map, ST.s, "#fff3cf");
+  if (sc.state.thought > 0.55) for (const s of sc.parts.slice(sc.parts.indexOf(bubbles[bubbles.length - 1]) + 1)) {
+    if (s.g === "prop") stg.paint(ctx, s, map, ST.s, dye[s.c]);
+  }
+  // Eyes and mouth are holes cut in the hide: the lamp shows through them.
+  for (const s of sc.parts) if (s.g === "face") stg.paint(ctx, s, map, ST.s, "#fff3cf", { grow: 0.002 });
+  for (const joint of [j.shoulderL, j.shoulderR, j.elbowL, j.elbowR, j.hipL, j.hipR, j.kneeL, j.kneeR]) {
+    const [x, y] = map(joint);
+    ctx.fillStyle = vg.rgba(INK, 0.75); ctx.beginPath(); ctx.arc(x, y, ST.s * 0.011, 0, Math.PI * 2); ctx.fill();
+  }
+  const [hx, hy] = map(j.head);
+  stg.darken(ctx, hx, hy, ST.s * 1.0, sc.darkness, "#1c0b02");
+  // The wooden screen frame.
+  const rim = unit * 0.024;
+  ctx.strokeStyle = "#3a1d0c"; ctx.lineWidth = rim * 2; ctx.strokeRect(0, 0, W, H);
+  ctx.strokeStyle = "#8a4b1d"; ctx.lineWidth = rim * 0.35; ctx.strokeRect(rim, rim, W - rim * 2, H - rim * 2);
+  card(sc, ({ x, y, w, h, enter }) => {
+    ctx.save(); ctx.globalAlpha = enter * 0.94;
+    vg.roundRect(ctx, x, y, w, h, unit * 0.02); ctx.fillStyle = "#2a1206"; ctx.fill();
+    ctx.lineWidth = unit * 0.004; ctx.strokeStyle = "#e6a23c"; ctx.stroke();
+    ctx.restore();
+    return "#ffeec6";
+  });
+}
+
+// ---- felt hand puppet theatre ----------------------------------------------------------------------------------------------------------
+function stitches(path, colour) {
+  ctx.save();
+  ctx.setLineDash([unit * 0.009, unit * 0.007]); ctx.lineWidth = Math.max(1, unit * 0.0024); ctx.strokeStyle = colour;
+  ctx.stroke(path);
+  ctx.restore();
+}
+
+function curtain(x0, x1, top, bottom, flip) {
+  const folds = 5, w = (x1 - x0) / folds;
+  for (let i = 0; i < folds; i++) {
+    const x = x0 + i * w, g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, "#5c0f1a"); g.addColorStop(0.5, ACCENT_RED); g.addColorStop(1, "#4a0a14");
+    ctx.fillStyle = g;
+    const hem = bottom - ((flip ? folds - 1 - i : i) / folds) * unit * 0.07;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + w + 1, top); ctx.lineTo(x + w + 1, hem);
+    ctx.quadraticCurveTo(x + w / 2, hem + unit * 0.025, x, hem); ctx.closePath(); ctx.fill();
+  }
+  textured(rectPath(x0, top, x1 - x0, bottom - top), felt, x0, top, P.texture * 0.8);
+}
+const ACCENT_RED = "#a31f30";
+
+function drawHand(t) {
+  const sc = stageAt(t), c = { ...colours, skin: "#f0b48c" };
+  // Painted backdrop inside the booth.
+  const sky = ctx.createLinearGradient(0, 0, 0, ST.ground);
+  sky.addColorStop(0, vg.mix(BG, "#14243f", 0.4)); sky.addColorStop(1, BG);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = vg.mix(GROUND, BG, 0.45); ctx.fill(edge(ST.ground - ST.s * 0.3, ST.s * 0.07, ST.s * 0.22, 9));
+  ctx.fillStyle = vg.mix(GROUND, BG, 0.15); ctx.fill(edge(ST.ground - ST.s * 0.14, ST.s * 0.05, ST.s * 0.16, 10));
+  textured(rectPath(0, 0, W, H), fibres, 0, 0, P.texture * 0.5);
+  // Rain cloud hangs on strings, like any stage prop.
+  for (const s of sc.parts) if (s.id === "cloud" && s.t === "circ") {
+    const [x, y] = map(s.p);
+    ctx.strokeStyle = "rgba(250,240,220,0.35)"; ctx.lineWidth = Math.max(1, unit * 0.0016);
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, y); ctx.stroke();
+  }
+  for (const s of sc.parts) {
+    if (s.g === "fx" || s.t === "line") { stg.paint(ctx, s, map, ST.s, c[s.c]); continue; }
+    const path = stg.pathOf(s, map, ST.s), [ox, oy] = anchor(s);
+    const isEye = s.g === "face" && s.t === "ell" && s.c === "ink";
+    if (isEye) {   // button eyes
+      const [x, y] = map(s.p), r = ST.s * 0.034 * Math.max(0.2, s.ry / (s.rx * 1.4));
+      ctx.fillStyle = "#fbf6ea"; ctx.beginPath(); ctx.arc(x, y, ST.s * 0.034, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1b1420"; ctx.beginPath(); ctx.arc(x, y, r * 0.66, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - r * 0.2, y - r * 0.22, r * 0.16, 0, Math.PI * 2); ctx.fill();
+      continue;
+    }
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = unit * 0.012; ctx.shadowOffsetY = unit * 0.008;
+    ctx.fillStyle = c[s.c]; ctx.fill(path);
+    ctx.restore();
+    textured(path, felt, ox, oy, P.texture);
+    if (s.g === "body" || s.g === "prop") stitches(path, "rgba(60,25,15,0.55)");
+  }
+  const [hx, hy] = map(sc.joints.head);
+  stg.darken(ctx, hx, hy, ST.s * 0.95, sc.darkness, "#07040c");
+  // The booth front hides the puppeteer's arm; its top edge is the stage floor.
+  const lip = unit * 0.03;
+  const wood = ctx.createLinearGradient(0, ST.ground, 0, H);
+  wood.addColorStop(0, "#7a4a25"); wood.addColorStop(1, "#3d2210");
+  ctx.fillStyle = wood; ctx.fillRect(0, ST.ground, W, H - ST.ground);
+  const grain = vg.rng(seed + 5);
+  ctx.strokeStyle = "rgba(30,14,5,0.35)"; ctx.lineWidth = Math.max(1, unit * 0.002);
+  for (let i = 0; i < 26; i++) {
+    const y = ST.ground + lip + grain() * (H - ST.ground), x = grain() * W;
+    ctx.beginPath(); ctx.moveTo(x - unit * 0.2, y); ctx.bezierCurveTo(x - unit * 0.05, y - unit * 0.01, x + unit * 0.05, y + unit * 0.01, x + unit * 0.2, y); ctx.stroke();
+  }
+  ctx.fillStyle = "#a8692f"; ctx.fillRect(0, ST.ground, W, lip);
+  ctx.fillStyle = "#e0b04a"; ctx.fillRect(0, ST.ground + lip, W, lip * 0.18);
+  const side = Math.min(W * 0.085, unit * 0.1);
+  curtain(0, side, 0, ST.ground, false);
+  curtain(W - side, W, 0, ST.ground, true);
+  // Valance.
+  const drop = unit * 0.035, scallops = Math.round(W / (unit * 0.13));
+  ctx.fillStyle = "#7c1524";
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, drop);
+  for (let i = scallops; i > 0; i--) ctx.quadraticCurveTo((W * (i - 0.5)) / scallops, drop * 2.1, (W * (i - 1)) / scallops, drop);
+  ctx.closePath(); ctx.fill();
+  card(sc, ({ x, y, w, h, enter }) => {
+    ctx.save(); ctx.globalAlpha = enter;
+    ctx.strokeStyle = "#e0c48a"; ctx.lineWidth = Math.max(1, unit * 0.003);
+    for (const at of [x + w * 0.12, x + w * 0.88]) { ctx.beginPath(); ctx.moveTo(at, 0); ctx.lineTo(at, y); ctx.stroke(); }
+    const sign = new Path2D(); sign.roundRect(x, y, w, h, unit * 0.018);
+    ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = unit * 0.016; ctx.shadowOffsetY = unit * 0.008;
+    ctx.fillStyle = "#f7ead0"; ctx.fill(sign);
+    ctx.shadowColor = "transparent";
+    textured(sign, felt, x, y, P.texture * 0.35);
+    const inner = new Path2D(); inner.roundRect(x + unit * 0.009, y + unit * 0.009, w - unit * 0.018, h - unit * 0.018, unit * 0.012);
+    stitches(inner, "#9a2c3a");
+    ctx.restore();
+    return vg.readable("#f7ead0", [INK, "#2a141c"]);
+  });
+  vg.vignette(ctx, 0.35);
+}
+
+// ---- simulated stop-motion clay ---------------------------------------------------------------------------------------------------------------
+function clayFill(path, colour, ox, oy, size) {
+  ctx.save();
+  ctx.shadowColor = "rgba(30,16,12,0.38)"; ctx.shadowBlur = unit * 0.016; ctx.shadowOffsetX = unit * 0.01; ctx.shadowOffsetY = unit * 0.012;
+  ctx.fillStyle = colour; ctx.fill(path);
+  ctx.restore();
+  // Rounded volume: a soft dark rim away from the light and a soft highlight towards it.
+  ctx.save();
+  ctx.clip(path);
+  ctx.filter = `blur(${Math.max(1, size * 0.14)}px)`;
+  ctx.lineWidth = size * 0.46;
+  ctx.translate(-size * 0.12, -size * 0.15);
+  ctx.strokeStyle = "rgba(40,10,20,0.36)"; ctx.stroke(path);
+  ctx.translate(size * 0.26, size * 0.32);
+  ctx.strokeStyle = "rgba(255,246,225,0.4)"; ctx.lineWidth = size * 0.24; ctx.stroke(path);
+  ctx.restore();
+  textured(path, prints, ox, oy, P.texture);
+}
+
+function drawClay(t) {
+  const sc = stageAt(t);
+  const boil = Math.floor(sc.time * P.cadence);   // each held frame is "re-sculpted" very slightly
+  let n = 0;
+  const nudge = (p) => {
+    const r = vg.rng(seed + boil * 977 + (n += 7));
+    return [p[0] + (r() - 0.5) * 0.006, p[1] + (r() - 0.5) * 0.006];
+  };
+  const sculpt = (s) => (s.pts ? { ...s, pts: s.pts.map(nudge) } : s.t === "cap" ? { ...s, a: nudge(s.a), b: nudge(s.b) } : { ...s, p: nudge(s.p) });
+  const backdrop = ctx.createRadialGradient(W * 0.32, H * 0.3, unit * 0.1, W / 2, H / 2, Math.hypot(W, H) * 0.6);
+  backdrop.addColorStop(0, vg.mix(BG, "#ffffff", 0.35)); backdrop.addColorStop(1, vg.mix(BG, "#3b2540", 0.4));
+  ctx.fillStyle = backdrop; ctx.fillRect(0, 0, W, H);
+  textured(rectPath(0, 0, W, H), fibres, 0, 0, P.texture * 0.4);
+  const lumps = vg.rng(seed + 31);
+  for (let i = 0; i < 9; i++) {
+    const [x] = map([(i - 4) * 0.42 + lumps() * 0.1, 0]), r = ST.s * (0.16 + lumps() * 0.16);
+    const mound = new Path2D(); mound.ellipse(x, ST.ground, r * 1.35, r, 0, Math.PI, Math.PI * 2);
+    clayFill(mound, vg.mix(GROUND, BG, 0.4), x, ST.ground, r * 0.5);
+  }
+  const floor = edge(ST.ground, ST.s * 0.03, ST.s * 0.14, 12);
+  clayFill(floor, GROUND, 0, 0, ST.s * 0.13);
+  const cx = map([sc.joints.hip[0], 0.02])[0];
+  ctx.fillStyle = "rgba(20,10,8,0.28)";
+  ctx.beginPath(); ctx.ellipse(cx, ST.ground + ST.s * 0.022, ST.s * 0.2, ST.s * 0.036, 0, 0, Math.PI * 2); ctx.fill();
+
+  const c = colours;
+  for (const raw of sc.parts) {
+    if (raw.g === "fx") { stg.paint(ctx, raw, map, ST.s, c[raw.c]); continue; }
+    if (raw.g === "face") { stg.paint(ctx, raw, map, ST.s, c[raw.c], { grow: 0.002 }); continue; }
+    const s = sculpt(raw);
+    if (s.t === "line") {   // rolled snakes of clay with a highlight along the top
+      stg.paint(ctx, s, map, ST.s, c[s.c], { grow: 0.004 });
+      ctx.save(); ctx.translate(-ST.s * 0.003, -ST.s * 0.004);
+      stg.paint(ctx, { ...s, w: s.w * 0.35 }, map, ST.s, "rgba(255,248,230,0.4)");
+      ctx.restore();
+      continue;
+    }
+    const size = ST.s * (s.t === "circ" ? s.r : s.t === "ell" ? Math.min(s.rx, s.ry) : s.t === "cap" ? s.r * 1.2 : 0.07);
+    const [ox, oy] = anchor(s);
+    clayFill(stg.pathOf(s, map, ST.s), c[s.c], ox, oy, size);
+  }
+  const [hx, hy] = map(sc.joints.head);
+  stg.darken(ctx, hx, hy, ST.s * 1.0, sc.darkness, "#120a16");
+  card(sc, ({ x, y, w, h, enter }) => {
+    ctx.save(); ctx.globalAlpha = enter;
+    const slab = new Path2D(); slab.roundRect(x, y, w, h, unit * 0.04);
+    clayFill(slab, "#fbefda", x, y, unit * 0.04);
+    ctx.restore();
+    return vg.readable("#fbefda", [INK, "#2a1a24"]);
+  });
+  vg.vignette(ctx, 0.4);
+}
+
+const draw = { cutout: drawCutout, shadow: drawShadow, hand: drawHand, clay: drawClay }[material];
+if (!draw) throw new Error(`puppet-story: unknown material "${material}"`);
+vg.loop((t) => draw(t));
+</script>
+</body>
+</html>

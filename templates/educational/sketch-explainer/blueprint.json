@@ -1,0 +1,415 @@
+{
+  "schema_version": "0.6.0",
+  "id": "educational.sketch-explainer",
+  "version": "0.1.0",
+  "title": "Sketch explainer: three steps drawn by hand (9:16)",
+  "category": "educational",
+  "description": "A 20-second explainer drawn stroke by stroke: the title writes on and is underlined, then three steps each get a loose loop with a line icon, a label and one note, joined by curved arrows, and an underlined summary with its source. Looks: whiteboard, sketchnote, chalkboard or blueprint. Code-rendered (scene.sketch-explainer) with its own stroke lettering, a procedural beat and cued effects.",
+  "tags": [
+    "educational",
+    "explainer",
+    "whiteboard",
+    "sketchnote",
+    "chalkboard",
+    "blueprint",
+    "vertical",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What is being explained, under 40 characters"
+    },
+    "step_1": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the first step, under 22 characters, using the brief's own terms"
+    },
+    "note_1": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 1, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "icon_1": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "bulb",
+        "person",
+        "gear",
+        "document",
+        "search",
+        "chart",
+        "clock",
+        "check",
+        "leaf",
+        "house",
+        "book",
+        "phone",
+        "cloud",
+        "drop",
+        "sun",
+        "coin"
+      ],
+      "default": "document",
+      "description": "Line drawing for step 1"
+    },
+    "step_2": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the second step, under 22 characters, using the brief's own terms"
+    },
+    "note_2": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 2, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "icon_2": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "bulb",
+        "person",
+        "gear",
+        "document",
+        "search",
+        "chart",
+        "clock",
+        "check",
+        "leaf",
+        "house",
+        "book",
+        "phone",
+        "cloud",
+        "drop",
+        "sun",
+        "coin"
+      ],
+      "default": "gear",
+      "description": "Line drawing for step 2"
+    },
+    "step_3": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the third step, under 22 characters, using the brief's own terms"
+    },
+    "note_3": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 3, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "icon_3": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "bulb",
+        "person",
+        "gear",
+        "document",
+        "search",
+        "chart",
+        "clock",
+        "check",
+        "leaf",
+        "house",
+        "book",
+        "phone",
+        "cloud",
+        "drop",
+        "sun",
+        "coin"
+      ],
+      "default": "check",
+      "description": "Line drawing for step 3"
+    },
+    "summary": {
+      "type": "string",
+      "required": true,
+      "description": "Closing takeaway, under 48 characters; no claim the brief does not make"
+    },
+    "source": {
+      "type": "string",
+      "required": true,
+      "description": "Where the facts come from, exactly as the brief names it (e.g. 'Town Charter, section 4'); under 52 characters",
+      "fill": "verbatim"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "whiteboard",
+        "sketchnote",
+        "chalkboard",
+        "blueprint"
+      ],
+      "default": "whiteboard",
+      "description": "Surface: whiteboard (marker), sketchnote (dot grid and highlighter), chalkboard or blueprint (drafting grid, no pen)"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The drawing animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.sketch-explainer",
+          "preset": "{{look}}",
+          "params": {
+            "title": "{{title}}",
+            "labels": [
+              "{{step_1}}",
+              "{{step_2}}",
+              "{{step_3}}"
+            ],
+            "notes": [
+              "{{note_1}}",
+              "{{note_2}}",
+              "{{note_3}}"
+            ],
+            "icons": [
+              "{{icon_1}}",
+              "{{icon_2}}",
+              "{{icon_3}}"
+            ],
+            "summary": "{{summary}}",
+            "source": "{{source}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.lofi-beat",
+          "preset": "study"
+        }
+      }
+    },
+    "click": {
+      "type": "audio",
+      "required": false,
+      "description": "Soft click as each step starts",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "soft-click"
+        }
+      }
+    },
+    "swell": {
+      "type": "audio",
+      "required": false,
+      "description": "Swell into the summary",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "swell"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "Explain home composting for the Greenway Allotments newsletter, using their composting leaflet: first you layer greens and browns, then you turn the heap every two weeks to let air in, then after about six months you sieve out dark crumbly compost. Takeaway: kitchen scraps become soil food.",
+      "inputs": {
+        "title": "How compost is made",
+        "step_1": "Layer the heap",
+        "note_1": "Greens and browns in turns",
+        "icon_1": "leaf",
+        "step_2": "Turn it",
+        "note_2": "Every two weeks, to let air in",
+        "icon_2": "clock",
+        "step_3": "Sieve it",
+        "note_3": "Dark crumbs after about six months",
+        "icon_3": "check",
+        "summary": "Kitchen scraps become soil food",
+        "source": "composting leaflet",
+        "look": "sketchnote"
+      },
+      "note": "Labels and notes keep the brief's own steps and numbers; the source is copied from the brief's wording."
+    }
+  ],
+  "style": {
+    "mood": "clear, curious, unhurried",
+    "palette": [
+      "#F7F8F6",
+      "#1F2430",
+      "#1F6FD6"
+    ],
+    "typography": "the recipe's single-line hand-lettering font",
+    "pacing": "measured"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 570,
+    "review_frames": [
+      30,
+      130,
+      200,
+      290,
+      420,
+      500,
+      585
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "board",
+      "role": "explanation",
+      "duration_frames": 600,
+      "shots": [
+        {
+          "id": "board_scene",
+          "kind": "animation",
+          "duration_frames": 600,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Title writes on; three steps draw in order with arrows; summary and source finish the board"
+          },
+          "input_refs": [
+            "scene",
+            "title",
+            "step_1",
+            "step_2",
+            "step_3",
+            "summary",
+            "source"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 600,
+        "gain_db": -4,
+        "fade_in_frames": 15,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "step_one",
+        "input_ref": "click",
+        "start_frame": 66,
+        "duration_frames": 12,
+        "gain_db": -4
+      },
+      {
+        "id": "step_two",
+        "input_ref": "click",
+        "start_frame": 204,
+        "duration_frames": 12,
+        "gain_db": -4
+      },
+      {
+        "id": "step_three",
+        "input_ref": "click",
+        "start_frame": 342,
+        "duration_frames": 12,
+        "gain_db": -4
+      },
+      {
+        "id": "to_summary",
+        "input_ref": "swell",
+        "start_frame": 462,
+        "duration_frames": 48,
+        "gain_db": -9
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The drawing is code (recipes/scene/sketch-explainer); the content model supplies copy, one icon per step and a look.",
+      "At 20 s the steps start at 2.2, 6.8 and 11.4 s (clicks) and the summary at 16.0 s. The template has exactly three steps so the cues stay frame-exact; the recipe itself also takes four.",
+      "The source is VERBATIM: without a named source in the brief the job is incomplete.",
+      "Copy is lettered with the recipe's stroke font at measured widths; it throws rather than overflow or draw a character it lacks.",
+      "This is drawn by code, not a filmed whiteboard or a person's handwriting."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "accuracy_review",
+      "mode": "human",
+      "description": "A reviewer checks every step, note and number against the named source and confirms the order is right."
+    },
+    {
+      "id": "diagram_review",
+      "mode": "human",
+      "description": "A reviewer confirms each icon suits its step and the board reads in order without implying a link the source does not."
+    }
+  ]
+}

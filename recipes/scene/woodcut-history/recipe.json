@@ -1,0 +1,40 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.woodcut-history",
+  "version": "0.1.0",
+  "title": "Woodcut history: three block-printed moments (Canvas)",
+  "description": "Three dated moments, each shown as an original block-print illustration cut from hatched tone and carved outlines in a limited ink palette, rolled onto aged paper with its date stamped and a headline, then all three prints set together under a summary and source line. Nine motifs: lighthouse, ship, tower, windmill, mountain, tree, bridge, factory, sun. Generic code-drawn pictures, not historical artefacts. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "minLength": 1, "maxLength": 40, "default": "Light along the coast", "description": "Heading of the history"},
+      "labels": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 14}, "default": ["1759", "1823", "1990"], "description": "The three dates, in order, as they should read"},
+      "notes": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 48}, "default": ["A stone tower first lights the reef", "A lens throws the beam much further", "The last keeper locks the door"], "description": "One headline per date"},
+      "motifs": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"enum": ["lighthouse", "ship", "tower", "windmill", "mountain", "tree", "bridge", "factory", "sun"]}, "default": ["lighthouse", "sun", "ship"], "description": "The picture cut for each date; an illustration, not a depiction of the real object"},
+      "summary": {"type": "string", "maxLength": 48, "default": "The lamp still turns", "description": "Closing line under the three prints (empty for none)"},
+      "source": {"type": "string", "maxLength": 52, "default": "", "description": "Source line at the foot of the recap (empty for none)"},
+      "palette": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#efe5cf", "#201a16", "#8c2f22"], "description": "Paper, ink, second colour"},
+      "press": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.6, "description": "How uneven the inking is"}
+    }
+  },
+  "presets": {
+    "oxblood": {},
+    "indigo": {"palette": ["#e8e4d6", "#17213f", "#b4542a"]},
+    "forest": {"palette": ["#ece6cc", "#1d2b1e", "#a8721c"]}
+  },
+  "tags": ["history", "woodcut", "linocut", "print", "illustration", "explainer"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "Title page until intro = clamp(D*0.11, 1.6, 2.6); three equal beats, each print rolled on in 0.7 s; the recap gets outro = clamp(D*0.2, 3, 4.5).",
+    "Illustrations are generic motifs and must not be presented as period artwork or documentary evidence.",
+    "Serif type comes from the system (Georgia, else Liberation or DejaVu Serif)."
+  ],
+  "cost": {"seconds_per_output_second": 2}
+}

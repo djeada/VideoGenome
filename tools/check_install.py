@@ -37,6 +37,10 @@ def main() -> None:
             if plan["template_id"] != template_id or plan["total_frames"] <= 0:
                 raise RuntimeError(f"Unusable installed sample: {path}")
             checked += 1
+        from videogenome.style_gallery import content
+        looks = service.styles()
+        if not any(row["level"] == "template" for row in looks) or not content()["recipes"]:
+            raise RuntimeError("The installed wheel has no usable style library")
         studio = Studio(service)
         try:
             status, template = studio.api("GET", "/api/template/educational.title-card-sequence", {})

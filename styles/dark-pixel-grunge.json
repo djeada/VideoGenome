@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "dark-pixel-grunge",
+  "version": "0.1.0",
+  "title": "Dark Pixel Grunge",
+  "aliases": [
+    "grunge pixel",
+    "dark pixel"
+  ],
+  "summary": "The pixel story in a bruised night palette with rain streaks, scanlines, a heavy vignette and an occasional tape slip.",
+  "family": "pixel",
+  "production": "code-2d",
+  "emulation": "A code-drawn imitation of worn CRT and tape; no real analogue media was used.",
+  "look": {
+    "palette": [
+      "#181226",
+      "#3a3148",
+      "#8d2f3f",
+      "#c9a227",
+      "#07050b"
+    ],
+    "materials": "flat sprites on a night palette",
+    "texture": "scanlines, falling streaks, brief row slips",
+    "lighting": "lamp-sized spotlight in darkness, heavy vignette",
+    "typography": "built-in 5x7 bitmap font",
+    "framing": "side-on stage"
+  },
+  "motion": {
+    "cadence": "10 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "pan stepped with the sprites"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "dark-pixel-grunge"
+    }
+  ],
+  "fallbacks": [
+    "pixel-art",
+    "silent-film"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat",
+    "Latin letters only in the bitmap font",
+    "Set texture to 0 where flicker-like noise is unwelcome"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

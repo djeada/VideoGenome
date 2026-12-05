@@ -1,0 +1,384 @@
+<!doctype html>
+<!--
+  Woodcut history: three dated moments, each printed as an original block-print
+  illustration (hatched tone, carved outlines, limited ink, uneven press) that
+  rolls onto the paper, with its date and headline; then the three prints set
+  side by side with the summary and source.
+
+  Beats at duration D: title [0, intro) with intro = clamp(D*0.11, 1.6, 2.6),
+  three equal beats, then the recap for outro = clamp(D*0.2, 3, 4.5). Each
+  roller starts on its beat and takes 0.7 s.
+
+  The pictures are generic motifs drawn by code. They illustrate; they are not
+  historical artefacts or evidence.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+
+const { P, W, H, D, unit, seed } = vg.setup({
+  title: "Light along the coast", labels: ["1759", "1823", "1990"],
+  notes: ["A stone tower first lights the reef", "A lens throws the beam much further", "The last keeper locks the door"],
+  motifs: ["lighthouse", "sun", "ship"], summary: "The lamp still turns", source: "",
+  palette: ["#efe5cf", "#201a16", "#8c2f22"], press: 0.6,
+});
+const ctx = vg.canvas2d();
+const SERIF = 'Georgia, "Liberation Serif", "DejaVu Serif", serif';
+const [PAPER, INK_IN, ACCENT] = P.palette;
+const INK = vg.readable(PAPER, [INK_IN, "#140f0c"]);
+if (P.labels.length !== 3 || P.notes.length !== 3 || P.motifs.length !== 3) throw new Error("woodcut-history: give three dates, headlines and motifs");
+const dates = P.labels.map((s) => String(s).trim()), heads = P.notes.map((s) => String(s).trim());
+if (dates.some((s) => !s) || heads.some((s) => !s)) throw new Error("woodcut-history: every moment needs a date and a headline");
+
+// ---- the block cutter -------------------------------------------------------------------------------
+// Pictures are drawn on a 100 x 80 block. `tone` 0 is bare paper, 1 is solid ink;
+// anything between is carved as parallel cuts at `angle`.
+function cutter(g, k, r) {
+  const px = (p) => [p[0] * k, p[1] * k];
+  const path = (pts) => {
+    const out = new Path2D();
+    pts.forEach((p, i) => { const [x, y] = px(p); if (i) out.lineTo(x, y); else out.moveTo(x, y); });
+    out.closePath();
+    return out;
+  };
+  function hatch(shape, tone, angle, spacing = 1.5, colour = INK) {
+    if (tone <= 0) return;
+    g.save();
+    g.clip(shape);
+    g.translate(50 * k, 40 * k); g.rotate(angle);
+    g.fillStyle = colour;
+    const step = spacing * k;
+    for (let y = -75 * k; y < 75 * k; y += step) {
+      // Each cut swells and thins along its length, as a gouge does.
+      g.beginPath();
+      const phase = r() * 6, amp = step * 0.12;
+      const half = (x) => (step * tone * (0.82 + 0.3 * Math.sin(x / (9 * k) + phase))) / 2;
+      const wob = (x) => Math.sin(x / (14 * k) + phase * 2) * amp;
+      for (let x = -80 * k; x <= 80 * k; x += 4 * k) g.lineTo(x, y + wob(x) - half(x));
+      for (let x = 80 * k; x >= -80 * k; x -= 4 * k) g.lineTo(x, y + wob(x) + half(x));
+      g.fill();
+    }
+    g.restore();
+  }
+  function shape(pts, tone, angle = 0.7, { line = 0.55, fill = PAPER, spacing = 1.5, ink = INK } = {}) {
+    const p = path(pts);
+    g.fillStyle = tone >= 1 ? ink : fill; g.fill(p);
+    if (tone < 1) hatch(p, tone, angle, spacing, ink);
+    if (line > 0) { g.strokeStyle = INK; g.lineWidth = line * k; g.lineJoin = "round"; g.stroke(p); }
+  }
+  const stroke = (pts, w, colour = INK) => {
+    g.strokeStyle = colour; g.lineWidth = w * k; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath();
+    pts.forEach((p, i) => { const [x, y] = px(p); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+    g.stroke();
+  };
+  const ring = (cx, cy, rx, ry, from = 0, to = Math.PI * 2, n = 28) =>
+    Array.from({ length: n + 1 }, (_, i) => { const a = from + ((to - from) * i) / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  return { shape, stroke, ring, rect, r, g, k };
+}
+
+function sky(c, sx, sy) {   // engraved rays spreading from the sun
+  for (let i = 0; i < 46; i++) {
+    const a = (i / 46) * Math.PI * 2 + 0.03;
+    c.shape([[sx, sy], [sx + Math.cos(a - 0.022) * 140, sy + Math.sin(a - 0.022) * 140], [sx + Math.cos(a + 0.022) * 140, sy + Math.sin(a + 0.022) * 140]], 1, 0, { line: 0, ink: vg.mix(INK, PAPER, 0.42) });
+  }
+  c.shape(c.ring(sx, sy, 13, 13), 0, 0, { line: 0 });
+  c.shape(c.ring(sx, sy, 8, 8), 1, 0, { line: 0.5, ink: ACCENT });
+}
+function sea(c, top) {
+  c.shape(c.rect(-2, top, 104, 82 - top), 0.3, 0, { spacing: 2.2 });
+  for (let row = 0, y = top + 3; y < 80; row++, y += 4.6) {
+    for (let x = -6 + (row % 2) * 5; x < 104; x += 11) c.stroke([[x, y], [x + 2.5, y - 1.6], [x + 5, y - 0.4], [x + 7.5, y + 0.9]], 0.75 + row * 0.12);
+  }
+}
+function ground(c, top, tone = 0.45) {
+  const pts = [[-2, 82]];
+  for (let x = -2; x <= 102; x += 8) pts.push([x, top + Math.sin(x * 0.09 + 1) * 2.4]);
+  pts.push([102, 82]);
+  c.shape(pts, tone, -0.12, { spacing: 1.9 });
+}
+function pine(c, x, y, s) {
+  c.shape(c.rect(x - s * 0.08, y - s * 0.2, s * 0.16, s * 0.22), 1);
+  for (const [k, w] of [[0.15, 0.5], [0.42, 0.4], [0.68, 0.3]]) c.shape([[x - s * w, y - s * k], [x, y - s * (k + 0.45)], [x + s * w, y - s * k]], 0.78, 1.1, { spacing: 1.1 });
+}
+
+const MOTIFS = {
+  lighthouse(c) {
+    sky(c, 73, 18);
+    sea(c, 56);
+    c.shape([[4, 82], [10, 63], [22, 57], [31, 60], [44, 56], [52, 66], [60, 82]], 0.72, 1.0);
+    c.shape([[22, 58], [26, 20], [37, 20], [41, 58]], 0.08, 1.5);
+    for (const y of [28, 44]) c.shape([[26 - (y - 20) * 0.1, y], [37 + (y - 20) * 0.1, y], [37.8 + (y - 20) * 0.1, y + 7], [25.2 - (y - 20) * 0.1, y + 7]], 1, 0, { ink: ACCENT });
+    c.shape([[35, 21], [39, 57], [34, 57], [32, 21]], 0.4, 1.45);
+    c.shape(c.rect(24.5, 17, 14, 3), 1); c.shape(c.rect(27, 10, 9, 7), 0.12, 0); c.stroke([[31.5, 10], [31.5, 17]], 0.6);
+    c.shape([[25.5, 10], [31.5, 4], [37.5, 10]], 1);
+    for (const [dx, dy] of [[-30, -7], [-31, 3], [30, -8]]) c.stroke([[31.5 + dx * 0.25, 13.5 + dy * 0.25], [31.5 + dx, 13.5 + dy]], 1.1);
+    c.shape(c.rect(29, 50, 5, 8), 1);
+  },
+  ship(c) {
+    sky(c, 20, 20);
+    sea(c, 58);
+    c.shape([[22, 52], [82, 50], [76, 65], [64, 69], [34, 69], [27, 63]], 0.86, 0.15, { spacing: 1.2 });
+    c.stroke([[27, 57], [78, 55]], 0.9, PAPER);
+    for (const [x, top] of [[38, 10], [54, 5], [69, 14]]) {
+      c.stroke([[x, 52], [x, top - 3]], 1.1);
+      for (const [y, h, w] of [[top, 14, 9], [top + 17, 17, 11]]) {
+        if (y + h > 49) continue;
+        c.shape([[x - w * 0.8, y], [x + w * 0.8, y], [x + w, y + h * 0.55], [x + w * 0.85, y + h], [x, y + h * 0.82], [x - w * 0.85, y + h], [x - w * 0.62, y + h * 0.55]], 0.14, 1.35);
+      }
+      c.shape([[x, top - 3], [x + 8, top - 1.5], [x, top]], 1, 0, { ink: ACCENT, line: 0.3 });
+    }
+    c.stroke([[82, 50], [94, 40]], 1); c.stroke([[94, 40], [69, 14]], 0.35); c.stroke([[38, 7], [18, 52]], 0.35);
+    for (let x = 18; x < 88; x += 9) c.stroke([[x, 69 + (x % 3)], [x + 6, 68]], 1.1, PAPER);
+  },
+  tower(c) {
+    sky(c, 78, 16);
+    ground(c, 60, 0.32);
+    c.shape(c.rect(30, 22, 30, 46), 0.34, 0.05, { spacing: 2.1 });
+    c.shape(c.rect(50, 22, 10, 46), 0.62, 1.55);
+    for (let y = 28, row = 0; y < 66; y += 6, row++) {
+      c.stroke([[30, y], [60, y]], 0.4);
+      for (let x = 33 + (row % 2) * 4; x < 60; x += 8) c.stroke([[x, y - 6], [x, y]], 0.4);
+    }
+    c.shape([[27, 22], [27, 13], [33, 13], [33, 17], [39, 17], [39, 13], [45, 13], [45, 17], [51, 17], [51, 13], [57, 13], [57, 17], [63, 17], [63, 22]], 0.4, 0.8);
+    c.shape([[40, 68], [40, 57], ...c.ring(45, 57, 5, 5, Math.PI, Math.PI * 2, 10), [50, 68]], 1);
+    for (const [x, y] of [[37, 33], [52, 33], [37, 45], [52, 45]]) c.shape([[x, y + 6], [x, y + 1], [x + 1.8, y - 0.8], [x + 3.6, y + 1], [x + 3.6, y + 6]], 1);
+    c.stroke([[45, 13], [45, 2]], 0.8); c.shape([[45, 2], [58, 4], [54, 6], [58, 8.5], [45, 8]], 1, 0, { ink: ACCENT });
+    c.shape([[60, 68], [66, 46], [78, 46], [88, 68]], 0.5, 1.2); pine(c, 14, 70, 20); pine(c, 23, 73, 15); pine(c, 88, 74, 17);
+  },
+  windmill(c) {
+    sky(c, 20, 18);
+    ground(c, 62, 0.4);
+    c.shape([[44, 66], [50, 32], [68, 32], [74, 66]], 0.24, 1.55);
+    c.shape([[63, 33], [68, 32], [74, 66], [66, 66]], 0.6, 1.5);
+    c.shape([[49, 33], [59, 20], [69, 33]], 0.8, 0.9);
+    c.shape(c.rect(55, 55, 8, 11), 1); c.shape(c.rect(57, 40, 4, 6), 1);
+    for (let i = 0; i < 4; i++) {
+      const a = 0.5 + (i * Math.PI) / 2, cos = Math.cos(a), sin = Math.sin(a);
+      const at = (d, w) => [59 + cos * d - sin * w, 31 + sin * d + cos * w];
+      c.shape([at(6, 1), at(29, 1), at(29, 8), at(8, 8)], 0.1, 0);
+      for (let d = 11; d < 29; d += 4.5) c.stroke([at(d, 1), at(d, 8)], 0.45);
+      c.stroke([at(0, 0), at(30, 0)], 1.2);
+    }
+    c.shape(c.ring(59, 31, 2.4, 2.4), 1, 0, { ink: ACCENT });
+    for (let x = 4; x < 40; x += 3.2) c.stroke([[x, 80], [x + 1.4, 68 + (x % 5)]], 0.7);
+    for (let x = 4; x < 40; x += 3.2) c.shape(c.ring(x + 1.5, 68 + (x % 5), 0.9, 2), 1, 0, { line: 0 });
+  },
+  mountain(c) {
+    sky(c, 50, 24);
+    c.shape([[-2, 66], [24, 24], [38, 44], [60, 14], [102, 66]], 0.55, 1.15);
+    c.shape([[60, 14], [74, 31], [68, 29], [65, 35], [60, 28], [54, 33], [52, 25]], 0.05, 0);
+    c.shape([[24, 24], [31, 34], [27, 33], [23, 38], [20, 33], [17, 35]], 0.05, 0);
+    c.shape([[60, 14], [102, 66], [70, 66], [66, 40]], 0.74, 0.5);
+    ground(c, 62, 0.36);
+    for (const [x, y, s] of [[10, 73, 18], [19, 70, 13], [78, 72, 17], [88, 76, 21], [70, 69, 11]]) pine(c, x, y, s);
+    c.shape([[36, 82], [48, 70], [44, 66], [52, 62], [50, 66], [58, 70], [54, 82]], 0, 0, { line: 0.5 });
+  },
+  tree(c) {
+    sky(c, 80, 22);
+    ground(c, 66, 0.34);
+    c.shape([[43, 72], [46, 52], [38, 40], [43, 39], [49, 47], [50, 34], [54, 34], [54, 48], [62, 38], [66, 40], [56, 54], [58, 72]], 0.88, 1.5, { spacing: 1.1 });
+    for (const [x, y, rx, ry, t] of [[33, 33, 14, 12, 0.5], [68, 32, 15, 12, 0.62], [50, 20, 18, 14, 0.42], [41, 38, 11, 8, 0.7], [62, 41, 12, 8, 0.72]]) {
+      const pts = c.ring(x, y, rx, ry, 0, Math.PI * 2, 22).map(([px, py], i) => [px + (i % 2 ? 1.4 : -0.6), py + (i % 2 ? -1 : 0.8)]);
+      c.shape(pts, t, (x % 7) * 0.4, { spacing: 1.35 });
+    }
+    for (const [x, y] of [[36, 30], [55, 17], [66, 34], [46, 25], [72, 27]]) c.shape(c.ring(x, y, 1.8, 1.8), 1, 0, { ink: ACCENT, line: 0.3 });
+    for (let x = 8; x < 95; x += 6) c.stroke([[x, 75], [x + 1, 71], [x + 2, 75]], 0.5);
+  },
+  bridge(c) {
+    sky(c, 50, 20);
+    c.shape([[-2, 82], [-2, 36], [20, 42], [24, 82]], 0.6, 0.9);
+    c.shape([[102, 82], [102, 34], [78, 43], [76, 82]], 0.66, -0.9);
+    sea(c, 62);
+    c.shape(c.rect(8, 38, 84, 26), 0.3, 0.02, { spacing: 2 });
+    for (const x of [27, 50, 73]) c.shape([[x - 9.5, 64], [x - 9.5, 54], ...c.ring(x, 54, 9.5, 10, Math.PI, Math.PI * 2, 14), [x + 9.5, 64]], 0.86, 1.4);
+    c.shape(c.rect(6, 35, 88, 4), 0.1, 0);
+    for (let x = 10; x < 92; x += 6) c.stroke([[x, 35], [x, 30]], 0.8);
+    c.stroke([[8, 30], [92, 30]], 1.2);
+    c.shape([[44, 30], [44, 24], [49, 21], [58, 24], [58, 30]], 1, 0, { ink: ACCENT }); c.shape(c.ring(47, 30, 2.2, 2.2), 1); c.shape(c.ring(55, 30, 2.2, 2.2), 1);
+    for (const x of [27, 50, 73]) for (let y = 68; y < 80; y += 4) c.stroke([[x - 6 + (y % 3), y], [x + 6, y]], 0.9);
+  },
+  factory(c) {
+    sky(c, 18, 18);
+    ground(c, 66, 0.5);
+    for (const [x, y] of [[60, 14], [76, 22]]) {
+      c.shape(c.rect(x, y, 7, 40), 0.62, 0.02); c.shape(c.rect(x - 1, y - 3, 9, 3), 1);
+      for (const [dx, dy, rr] of [[6, -8, 5], [13, -11, 6.5], [22, -12, 7.5]]) c.shape(c.ring(x + dx, y + dy, rr, rr * 0.8), 0.16, 0.5);
+    }
+    c.shape([[14, 68], [14, 44], [28, 34], [28, 44], [42, 34], [42, 44], [56, 34], [56, 44], [70, 34], [70, 44], [88, 44], [88, 68]], 0.44, 1.2);
+    for (let x = 19; x < 84; x += 11) c.shape(c.rect(x, 50, 6, 8), 1, 0, { ink: x % 2 ? INK : ACCENT });
+    c.shape(c.rect(44, 58, 9, 10), 1);
+  },
+  sun(c) {
+    sky(c, 50, 38);
+    c.shape(c.ring(50, 38, 19, 19), 0, 0, { line: 0.9 });
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2, long = i % 2 ? 24 : 29;
+      c.shape([[50 + Math.cos(a - 0.09) * 20, 38 + Math.sin(a - 0.09) * 20], [50 + Math.cos(a) * long, 38 + Math.sin(a) * long], [50 + Math.cos(a + 0.09) * 20, 38 + Math.sin(a + 0.09) * 20]], 1, 0, { ink: i % 2 ? INK : ACCENT });
+    }
+    c.shape(c.ring(50, 38, 12, 12), 0.24, 0.8, { line: 0.9 });
+    for (const x of [45, 55]) c.shape(c.ring(x, 35, 1.7, 1.1), 1);
+    c.stroke([[50, 36], [48.8, 41], [51, 41]], 0.8); c.stroke(c.ring(50, 40, 5.5, 5.5, 0.6, Math.PI - 0.6, 10), 0.9);
+    ground(c, 70, 0.55);
+  },
+};
+for (const name of P.motifs) if (!MOTIFS[name]) throw new Error(`woodcut-history: unknown motif "${name}"`);
+
+// ---- press ------------------------------------------------------------------------------------------------
+function paperTexture(g, w, h, key) {
+  const r = vg.rng(seed + key);
+  for (let i = 0; i < (w * h) / 900; i++) {
+    g.fillStyle = r() > 0.5 ? "rgba(90,60,30,0.07)" : "rgba(255,250,235,0.5)";
+    g.fillRect(r() * w, r() * h, 1 + r() * 2.4, 1);
+  }
+}
+const sheet = document.createElement("canvas");
+sheet.width = W; sheet.height = H;
+{
+  const g = sheet.getContext("2d");
+  g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  paperTexture(g, W, H, 3);
+  const edge = g.createRadialGradient(W / 2, H / 2, unit * 0.4, W / 2, H / 2, Math.hypot(W, H) * 0.62);
+  edge.addColorStop(0, "rgba(120,80,30,0)"); edge.addColorStop(1, "rgba(120,80,30,0.26)");
+  g.fillStyle = edge; g.fillRect(0, 0, W, H);
+}
+
+// One inked block, w x h pixels (5:4), with worn patches where the ink did not take.
+function print(name, w, h, key) {
+  const c = document.createElement("canvas");
+  c.width = Math.round(w); c.height = Math.round(h);
+  const g = c.getContext("2d"), r = vg.rng(seed + key * 97);
+  g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+  const cut = cutter(g, w / 100, r);
+  MOTIFS[name](cut);
+  g.globalCompositeOperation = "source-over";
+  g.fillStyle = vg.rgba(PAPER, 0.75);
+  for (let i = 0; i < 2600 * P.press; i++) {   // uneven press: pinholes of bare paper
+    const x = r() * w, y = r() * h, s = (0.1 + r() * r() * 0.55) * (w / 100);
+    g.beginPath(); g.arc(x, y, s * 0.55, 0, Math.PI * 2); g.fill();
+  }
+  paperTexture(g, w, h, key + 11);
+  g.strokeStyle = INK; g.lineWidth = w * 0.022; g.strokeRect(0, 0, w, h);
+  g.strokeStyle = PAPER; g.lineWidth = w * 0.006; g.strokeRect(w * 0.019, w * 0.019, w - w * 0.038, h - w * 0.038);
+  return c;
+}
+
+// ---- layout ----------------------------------------------------------------------------------------------------
+const portrait = H > W * 1.2, landscape = W > H * 1.2, M = unit * 0.07;
+const L = portrait
+  ? { title: [W / 2, H * 0.15, W - M * 2, H * 0.085], art: [M, H * 0.24, W - M * 2], date: [W / 2, H * 0.668], head: [W / 2, H * 0.708, W - M * 2, H * 0.072] }
+  : landscape
+    ? { title: [W / 2, H * 0.1, W - M * 4, H * 0.12], art: [M * 1.4, H * 0.2, H * 0.7 * 1.25], date: [0, H * 0.38], head: [0, H * 0.5, 0, H * 0.3] }
+    : { title: [W / 2, H * 0.085, W - M * 1.2, H * 0.125], art: [W * 0.2, H * 0.19, W * 0.6], date: [W / 2, H * 0.74], head: [W / 2, H * 0.818, W - M * 2, H * 0.13] };
+const artW = L.art[2], artH = artW * 0.8;
+if (landscape) {
+  const left = L.art[0] + artW + M, room = W - M * 1.2 - left;
+  L.date[0] = L.head[0] = left + room / 2; L.head[2] = room;
+}
+const fit = (text, maxSize, minSize, maxWidth, maxHeight, maxLines, label, weight = 700) =>
+  vg.fit(ctx, text, { maxSize, minSize, maxWidth, maxHeight, maxLines, weight, family: SERIF, leading: 1.16, label });
+const title = fit(String(P.title).trim(), unit * 0.085, unit * 0.042, L.title[2], L.title[3], 2, "title");
+const dateSize = Math.min(...dates.map((d) => fit(d, unit * 0.105, unit * 0.05, L.head[2], unit * 0.13, 1, "date").size));
+const dateBlocks = dates.map((d) => fit(d, dateSize, unit * 0.05, L.head[2], unit * 0.13, 1, "date"));
+const headSize = Math.min(...heads.map((h) => fit(h, unit * 0.054, unit * 0.036, L.head[2], L.head[3], 3, "headline", 400).size));
+const headBlocks = heads.map((h) => fit(h, headSize, unit * 0.036, L.head[2], L.head[3], 3, "headline", 400));
+const summaryText = String(P.summary || "").trim(), sourceText = String(P.source || "").trim();
+
+// Recap: the three prints together, each with its date.
+const recap = landscape
+  ? { w: (W - M * 4) / 3, at: (i, w) => [M + i * (w + M), H * 0.25], summary: H * 0.77, source: H * 0.9 }
+  : portrait
+    ? { w: W * 0.32, at: (i, w) => [M * 1.6, H * (0.228 + i * 0.156)], summary: H * 0.737, source: H * 0.785 }
+    : { w: (W - M * 2.6) / 3, at: (i, w) => [M + i * (w + M * 0.3), H * 0.3], summary: H * 0.72, source: H * 0.91 };
+const recapDate = Math.min(...dates.map((d) => fit(d, unit * (portrait ? 0.08 : 0.052), unit * 0.022, portrait ? W - M * 3 - recap.w : recap.w, unit * 0.1, 1, "date").size));
+const recapDates = dates.map((d) => fit(d, recapDate, unit * 0.022, portrait ? W - M * 3 - recap.w : recap.w, unit * 0.1, 1, "date"));
+const summary = summaryText && fit(summaryText, unit * 0.058, unit * 0.036, W - M * 2, unit * 0.14, 2, "summary");
+const source = sourceText && fit(sourceText, unit * 0.028, unit * 0.022, W - M * 2, unit * 0.05, 1, "source", 400);
+
+const big = P.motifs.map((m, i) => print(m, artW, artH, i + 1));
+const small = P.motifs.map((m, i) => print(m, recap.w, recap.w * 0.8, i + 1));
+
+// ---- timeline --------------------------------------------------------------------------------------------------------
+const intro = vg.clamp(D * 0.11, 1.6, 2.6), outro = vg.clamp(D * 0.2, 3, 4.5);
+const beat = (D - intro - outro) / 3;
+if (beat < 2.2) throw new Error(`woodcut-history: ${D}s is too short to read three moments`);
+
+function roller(image, x, y, k) {   // the sheet takes ink behind the roller
+  const w = image.width, h = image.height;
+  if (k <= 0) return;
+  if (k >= 1) { ctx.drawImage(image, x, y); return; }
+  const at = w * k;
+  ctx.drawImage(image, 0, 0, at, h, x, y, at, h);
+  const rw = unit * 0.05, g = ctx.createLinearGradient(x + at - rw / 2, 0, x + at + rw / 2, 0);
+  g.addColorStop(0, "#15100d"); g.addColorStop(0.45, "#5d514a"); g.addColorStop(1, "#15100d");
+  ctx.fillStyle = g; ctx.fillRect(x + at - rw / 2, y - unit * 0.02, rw, h + unit * 0.04);
+  ctx.fillStyle = "#7a4a25"; ctx.fillRect(x + at - rw * 0.15, y + h + unit * 0.02, rw * 0.3, unit * 0.06);
+}
+function rules(y, width, alpha = 1) {
+  ctx.globalAlpha = alpha; ctx.fillStyle = ACCENT;
+  ctx.fillRect(W / 2 - width / 2, y, width, unit * 0.006);
+  ctx.fillRect(W / 2 - width / 2, y + unit * 0.012, width, unit * 0.002);
+  ctx.globalAlpha = 1;
+}
+function heading(top) {
+  vg.drawLines(ctx, title, W / 2, top, { color: INK, align: "center" });
+  rules(top + title.height + unit * 0.016, Math.min(title.width, W - M * 3));
+}
+
+vg.loop((t) => {
+  ctx.drawImage(sheet, 0, 0);
+  const sumAt = intro + 3 * beat;
+  if (t < intro) {
+    // Title page: the heading with the first block already half pulled, so frame 0 is not bare.
+    const mid = H * (portrait ? 0.4 : 0.42);
+    vg.drawLines(ctx, title, W / 2, mid - title.height / 2, { color: INK, align: "center" });
+    rules(mid - title.height / 2 - unit * 0.06, Math.min(title.width, W - M * 3));
+    rules(mid + title.height / 2 + unit * 0.045, Math.min(title.width, W - M * 3));
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i === 1 ? ACCENT : INK;
+      ctx.save(); ctx.translate(W / 2 + (i - 1) * unit * 0.07, mid + title.height / 2 + unit * 0.13); ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-unit * 0.012, -unit * 0.012, unit * 0.024, unit * 0.024); ctx.restore();
+    }
+  } else if (t < sumAt) {
+    const i = Math.min(2, Math.floor((t - intro) / beat)), local = t - intro - i * beat;
+    heading(L.title[1] - title.height / 2);
+    const [ax, ay] = L.art;
+    if (i && local < 0.7) ctx.drawImage(big[i - 1], ax, ay);   // the new sheet goes down over the old
+    const push = 1 + 0.025 * vg.clamp(local / beat);
+    ctx.save();
+    ctx.translate(ax + artW / 2, ay + artH / 2); ctx.scale(push, push); ctx.translate(-ax - artW / 2, -ay - artH / 2);
+    roller(big[i], ax, ay, vg.ease.inOutSine(vg.clamp(local / 0.7)));
+    ctx.restore();
+    const stamp = vg.clamp((local - 0.55) / 0.22);
+    if (stamp > 0) {
+      const d = dateBlocks[i], scale = 1 + (1 - vg.ease.outCubic(stamp)) * 0.35;
+      ctx.save(); ctx.translate(L.date[0], L.date[1]); ctx.scale(scale, scale);
+      vg.drawLines(ctx, d, 0, -d.height / 2, { color: ACCENT, align: "center", alpha: stamp });
+      ctx.restore();
+      vg.drawLines(ctx, headBlocks[i], L.head[0], L.head[1], { color: INK, align: "center", alpha: vg.clamp((local - 0.75) / 0.35) });
+    }
+  } else {
+    const local = t - sumAt;
+    heading(L.title[1] - title.height / 2);
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = recap.at(i, recap.w), k = vg.clamp((local - i * 0.18) / 0.5);
+      roller(small[i], x, y, vg.ease.inOutSine(k));
+      if (k >= 1) {
+        const d = recapDates[i];
+        if (portrait) vg.drawLines(ctx, d, x + recap.w + M, y + recap.w * 0.4 - d.height / 2, { color: ACCENT });
+        else vg.drawLines(ctx, d, x + recap.w / 2, y + recap.w * 0.8 + unit * 0.025, { color: ACCENT, align: "center" });
+      }
+    }
+    if (summary) vg.drawLines(ctx, summary, W / 2, recap.summary - (portrait ? summary.height / 2 : 0), { color: INK, align: "center", alpha: vg.clamp((local - 0.8) / 0.4) });
+    if (source) vg.drawLines(ctx, source, W / 2, recap.source, { color: INK, align: "center", alpha: vg.clamp((local - 1.1) / 0.4) });
+  }
+});
+</script>
+</body>
+</html>

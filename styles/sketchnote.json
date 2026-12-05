@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "sketchnote",
+  "version": "0.1.0",
+  "title": "Sketchnote",
+  "aliases": [
+    "Sketchnote",
+    "visual notes"
+  ],
+  "summary": "Visual notes on dot-grid paper with highlighter blobs, loose loops and hand lettering.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "Strokes animated by code; not a scanned or filmed notebook.",
+  "look": {
+    "palette": [
+      "#fbf5e6",
+      "#26222b",
+      "#f0b429",
+      "#e4572e"
+    ],
+    "materials": "ink and highlighter on dot grid",
+    "texture": "dot grid, tape corners",
+    "lighting": "flat",
+    "typography": "built-in single-stroke hand lettering",
+    "framing": "title, steps, takeaway"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "stroke length revealed over time",
+    "easing": "ease per stroke",
+    "poses": "pen follows the stroke tip",
+    "camera": "still"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.sketch-explainer",
+      "preset": "sketchnote"
+    }
+  ],
+  "fallbacks": [
+    "whiteboard-explainer",
+    "stick-figure-story"
+  ],
+  "limits": [
+    "Latin letters, digits and common signs",
+    "Sixteen built-in icons; a linear sequence"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Style library
+- **Style registry** (`styles/*.json`, `schemas/style.schema.json`): named,
+  versioned looks with aliases, visual and motion tokens, an emulation statement,
+  limits, fallbacks and rights. Level, delivery formats and render cost are
+  derived from recipes and templates. 17 renderable starter styles and five
+  described-only ones; a style is never silently substituted. See `docs/styles.md`.
+- `videogenome styles` (search, filters, `--gallery` of side-by-side stills with
+  one invented sample text per narrative) and `videogenome style`; `--style` on
+  `fill` and `create`; MCP `styles` and `style` tools; a Studio style gallery.
+- **Character and puppet stories:** `scene.character-story` (limited, pixel, dark
+  pixel grunge, stick figure, silent film) and `scene.puppet-story` (paper
+  cut-out, coloured shadow, hand puppet, simulated stop-motion clay) on a shared
+  rig (`vg-story`); templates `social.character-story` and `social.puppet-story`.
+- **3D stories:** `scene.diorama-story` (HD pixel sprites in 3D, cardboard) and
+  `social.diorama-story`; `scene.lowpoly-world` and `educational.lowpoly-world`.
+- **Explainers and history:** `scene.sketch-explainer` (whiteboard, sketchnote,
+  chalkboard, blueprint) with stroke utilities (`vg-draw`);
+  `scene.paper-popup`; `scene.woodcut-history`; each with a template.
+- `scene.stat-reveal` 0.2.0 and `commercial.stat-highlights` 0.3.0 add the
+  `counter-story` look.
+- Fixed: text limits counted `"Source: {{source}}"`-style literals one character
+  short, so copy at the advertised limit could be rejected by the recipe.
+- Fixed: in Studio, choosing a view while it was still starting bounced back to
+  the library.
+
 ### Quiz challenge class
 - **New genome `quiz-challenge`** (template level): a beat-the-clock quiz short built
   for a phone screen. 2-4 shared answers wait at the bottom as big bins; each round the
