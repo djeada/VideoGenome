@@ -30,6 +30,7 @@ def recipe_spec(recipe, request: dict, media: str, preset: str | None, params: d
             "width": request.get("width", 1280), "height": request.get("height", 720),
             "fps": request.get("fps", 24), "duration_seconds": request.get("duration_seconds", 4.0),
             "seed": request.get("seed", 0), "sample_rate": 48000,
+            **({"still_seconds": request["still_seconds"]} if "still_seconds" in request else {}),
             **({"mode": "clock"} if recipe.data.get("timing") == "clock" else {})}
 
 

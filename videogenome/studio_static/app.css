@@ -2963,3 +2963,36 @@ ul.plain {
     overflow: hidden;
   }
 }
+
+.style-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 20px;
+}
+.style-filters input {
+  flex: 1 1 240px;
+}
+.style-filters select {
+  width: auto;
+}
+.style-swatch {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 140px;
+}
+.style-swatch i {
+  flex: 1;
+}
+/* The truthfulness note is never clipped. */
+.tile p.style-truth {
+  display: block;
+  -webkit-line-clamp: unset;
+  font-style: italic;
+}
+.style-actions {
+  flex-wrap: wrap;
+  align-items: center;
+}

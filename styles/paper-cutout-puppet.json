@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "paper-cutout-puppet",
+  "version": "0.1.0",
+  "title": "Paper Cut-out Puppet",
+  "aliases": [
+    "Paper Cut-out Puppet",
+    "cutout",
+    "paper puppet"
+  ],
+  "summary": "A jointed paper puppet pinned at the joints, layered over paper scenery with soft drop shadows.",
+  "family": "puppet",
+  "production": "code-2d",
+  "emulation": "Simulated cut paper drawn by code; not photographed craft or stop motion.",
+  "look": {
+    "palette": [
+      "#f2d9a8",
+      "#6f9a58",
+      "#d8543f",
+      "#3f6fb5",
+      "#2b2230"
+    ],
+    "materials": "coloured paper with brass pins",
+    "texture": "paper fibre",
+    "lighting": "soft offset shadows per layer",
+    "typography": "bold sans on a paper card",
+    "framing": "flat stage seen head-on"
+  },
+  "motion": {
+    "cadence": "12 poses per second",
+    "interpolation": "none between poses",
+    "easing": "ease between key poses",
+    "poses": "joints rotate about visible pins",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "paper-cutout"
+    }
+  ],
+  "fallbacks": [
+    "paper-craft",
+    "limited-animation"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

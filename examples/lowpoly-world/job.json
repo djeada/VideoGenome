@@ -1,0 +1,24 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.lowpoly-world",
+  "template": "educational.lowpoly-world",
+  "template_version": "0.1.0",
+  "inputs": {
+    "title": "How a message travels",
+    "step_1": "Write it",
+    "note_1": "Your words become small packets",
+    "motif_1": "blocks",
+    "step_2": "It is relayed",
+    "note_2": "Towers pass each packet along",
+    "motif_2": "tower",
+    "step_3": "It arrives",
+    "note_3": "The packets are put back in order",
+    "motif_3": "house",
+    "summary": "Small pieces, one message",
+    "source": "VideoGenome sample copy",
+    "look": "neon"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

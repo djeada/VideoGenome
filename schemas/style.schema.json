@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://videogenome.dev/schemas/style.schema.json",
+  "title": "VideoGenome style",
+  "description": "A named look-and-motion treatment, independent of narrative and delivery. Whether it is a template, code or prompt-only is derived from the recipes and templates that exist, never declared.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["style_schema", "id", "version", "title", "aliases", "summary", "family", "production", "emulation", "look", "motion", "narratives", "implementations", "fallbacks", "limits", "rights"],
+  "properties": {
+    "style_schema": {"const": "0.1.0"},
+    "id": {"$ref": "#/$defs/id"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 60},
+    "aliases": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 60}, "uniqueItems": true},
+    "summary": {"type": "string", "minLength": 20, "maxLength": 300},
+    "family": {"enum": ["pixel", "drawn", "illustrated", "craft", "puppet", "motion-design", "3d", "print", "cinematic"]},
+    "production": {"enum": ["code-2d", "code-3d", "physical"], "description": "How the pictures are really made. physical means a camera and real materials; code styles are emulations or native digital looks."},
+    "emulation": {"type": "string", "minLength": 20, "maxLength": 300, "description": "What is simulated and what must not be claimed"},
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materials", "texture", "lighting", "typography", "framing"],
+      "properties": {
+        "palette": {"type": "array", "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "minItems": 2, "maxItems": 8},
+        "materials": {"$ref": "#/$defs/token"},
+        "texture": {"$ref": "#/$defs/token"},
+        "lighting": {"$ref": "#/$defs/token"},
+        "typography": {"$ref": "#/$defs/token"},
+        "framing": {"$ref": "#/$defs/token"}
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cadence", "interpolation", "easing", "poses", "camera"],
+      "properties": {
+        "cadence": {"$ref": "#/$defs/token"},
+        "interpolation": {"$ref": "#/$defs/token"},
+        "easing": {"$ref": "#/$defs/token"},
+        "poses": {"$ref": "#/$defs/token"},
+        "camera": {"$ref": "#/$defs/token"}
+      }
+    },
+    "narratives": {"type": "array", "items": {"enum": ["story", "explainer", "history", "data"]}, "minItems": 1, "uniqueItems": true},
+    "implementations": {
+      "type": "array",
+      "description": "Recipe presets that realise this style; empty for prompt-only styles",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["recipe", "preset"],
+        "properties": {"recipe": {"type": "string"}, "preset": {"type": "string"}}
+      }
+    },
+    "fallbacks": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true, "description": "Nearest styles to offer, never to substitute silently"},
+    "needs": {"type": "array", "items": {"type": "string"}, "description": "What a person must supply or obtain beyond text"},
+    "limits": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "rights": {"type": "string", "minLength": 10},
+    "authoring": {"type": "array", "items": {"type": "string"}, "description": "Notes for a model asked to build or extend this style"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 48},
+    "token": {"type": "string", "minLength": 3, "maxLength": 200}
+  }
+}

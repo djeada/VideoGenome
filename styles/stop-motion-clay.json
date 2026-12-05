@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "stop-motion-clay",
+  "version": "0.1.0",
+  "title": "Stop-Motion Clay",
+  "aliases": [
+    "Stop-Motion Clay",
+    "claymation",
+    "clay"
+  ],
+  "summary": "A rounded clay-like figure on held poses with soft volume shading and fingerprints in the surface.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "A 2D simulation of clay on stepped timing. It is not photographed stop motion and must not be described as such.",
+  "look": {
+    "palette": [
+      "#a9d3d1",
+      "#8fae52",
+      "#e0663f",
+      "#4a6fc2",
+      "#2a1c26"
+    ],
+    "materials": "matte clay volumes",
+    "texture": "pitted surface",
+    "lighting": "soft key with a dark rim",
+    "typography": "rounded bold sans",
+    "framing": "tabletop stage"
+  },
+  "motion": {
+    "cadence": "12 poses per second, stepped independently of output rate",
+    "interpolation": "none between poses",
+    "easing": "ease between key poses before stepping",
+    "poses": "squash and stretch",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "stop-motion-clay"
+    }
+  ],
+  "fallbacks": [
+    "paper-cutout-puppet",
+    "limited-animation"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat",
+    "Real stop motion needs a physical shoot: see photographed-stop-motion"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

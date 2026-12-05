@@ -1,0 +1,438 @@
+{
+  "schema_version": "0.6.0",
+  "id": "educational.lowpoly-world",
+  "version": "0.1.0",
+  "title": "Low-poly world explainer: three steps on floating islands (9:16)",
+  "category": "educational",
+  "description": "A 20-second explainer in a small 3D world: three floating islands are framed under the title, the camera flies to each, where its low-poly object hops under a numbered step card, then pulls back with every step labelled above the summary and source. Looks: neon, pastel, technical line drawing or dusk. Code-rendered (scene.lowpoly-world, three.js) with a procedural pulse and cued effects. Stylised illustration, not a photoreal or measured model.",
+  "tags": [
+    "educational",
+    "explainer",
+    "3d",
+    "low-poly",
+    "neon",
+    "technical",
+    "vertical",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What is being explained, under 40 characters"
+    },
+    "step_1": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the first step, under 22 characters, using the brief's own terms"
+    },
+    "note_1": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 1, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "motif_1": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "blocks",
+        "tower",
+        "house",
+        "tree",
+        "mountain",
+        "rocket",
+        "gear",
+        "globe",
+        "server",
+        "crystal",
+        "bulb"
+      ],
+      "default": "blocks",
+      "description": "Low-poly object on island 1"
+    },
+    "step_2": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the second step, under 22 characters, using the brief's own terms"
+    },
+    "note_2": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 2, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "motif_2": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "blocks",
+        "tower",
+        "house",
+        "tree",
+        "mountain",
+        "rocket",
+        "gear",
+        "globe",
+        "server",
+        "crystal",
+        "bulb"
+      ],
+      "default": "gear",
+      "description": "Low-poly object on island 2"
+    },
+    "step_3": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the third step, under 22 characters, using the brief's own terms"
+    },
+    "note_3": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 3, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "motif_3": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "blocks",
+        "tower",
+        "house",
+        "tree",
+        "mountain",
+        "rocket",
+        "gear",
+        "globe",
+        "server",
+        "crystal",
+        "bulb"
+      ],
+      "default": "crystal",
+      "description": "Low-poly object on island 3"
+    },
+    "summary": {
+      "type": "string",
+      "required": true,
+      "description": "Closing takeaway, under 48 characters; no claim the brief does not make"
+    },
+    "source": {
+      "type": "string",
+      "required": true,
+      "description": "Where the facts come from, exactly as the brief names it (e.g. 'Town Charter, section 4'); under 52 characters",
+      "fill": "verbatim"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "neon",
+        "pastel",
+        "technical",
+        "dusk"
+      ],
+      "default": "neon",
+      "description": "neon (glowing edges on a night sky), pastel (soft daylight), technical (white line drawing) or dusk"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The 3D animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.lowpoly-world",
+          "preset": "{{look}}",
+          "params": {
+            "title": "{{title}}",
+            "labels": [
+              "{{step_1}}",
+              "{{step_2}}",
+              "{{step_3}}"
+            ],
+            "notes": [
+              "{{note_1}}",
+              "{{note_2}}",
+              "{{note_3}}"
+            ],
+            "motifs": [
+              "{{motif_1}}",
+              "{{motif_2}}",
+              "{{motif_3}}"
+            ],
+            "summary": "{{summary}}",
+            "source": "{{source}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.pulse",
+          "preset": "calm-tech"
+        }
+      }
+    },
+    "fly": {
+      "type": "audio",
+      "required": false,
+      "description": "Pass as the camera flies to the next island",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "whoosh"
+        }
+      }
+    },
+    "land": {
+      "type": "audio",
+      "required": false,
+      "description": "Click as the object hops",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "soft-click"
+        }
+      }
+    },
+    "chime": {
+      "type": "audio",
+      "required": false,
+      "description": "Chime on the recap",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "From the Ridgeway Cycle Co-op induction card: book a stand, borrow the tools, sign the log when you finish. Takeaway: leave it ready for the next rider. Source: induction card. Neon look.",
+      "inputs": {
+        "title": "Using the workshop",
+        "step_1": "Book a stand",
+        "note_1": "",
+        "motif_1": "blocks",
+        "step_2": "Borrow tools",
+        "note_2": "",
+        "motif_2": "gear",
+        "step_3": "Sign the log",
+        "note_3": "When you finish",
+        "motif_3": "server",
+        "summary": "Leave it ready for the next rider",
+        "source": "induction card",
+        "look": "neon"
+      },
+      "note": "Notes stay empty where the card says nothing more; the source is copied from the brief."
+    }
+  ],
+  "style": {
+    "mood": "bright, spatial, confident",
+    "palette": [
+      "#0B0720",
+      "#FF3D9A",
+      "#28E0E8"
+    ],
+    "typography": "bundled sans on panels",
+    "pacing": "measured"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 570,
+    "review_frames": [
+      30,
+      130,
+      270,
+      410,
+      500,
+      585
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "world",
+      "role": "explanation",
+      "duration_frames": 600,
+      "shots": [
+        {
+          "id": "world_scene",
+          "kind": "animation",
+          "duration_frames": 600,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Objects drop in under the title; camera flies island to island; wide recap with labels"
+          },
+          "input_refs": [
+            "scene",
+            "title",
+            "step_1",
+            "step_2",
+            "step_3",
+            "summary",
+            "source"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 600,
+        "gain_db": -4,
+        "fade_in_frames": 15,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "fly_one",
+        "input_ref": "fly",
+        "start_frame": 66,
+        "duration_frames": 24,
+        "gain_db": -10
+      },
+      {
+        "id": "land_one",
+        "input_ref": "land",
+        "start_frame": 90,
+        "duration_frames": 12,
+        "gain_db": -5
+      },
+      {
+        "id": "fly_two",
+        "input_ref": "fly",
+        "start_frame": 204,
+        "duration_frames": 24,
+        "gain_db": -10
+      },
+      {
+        "id": "land_two",
+        "input_ref": "land",
+        "start_frame": 228,
+        "duration_frames": 12,
+        "gain_db": -5
+      },
+      {
+        "id": "fly_three",
+        "input_ref": "fly",
+        "start_frame": 342,
+        "duration_frames": 24,
+        "gain_db": -10
+      },
+      {
+        "id": "land_three",
+        "input_ref": "land",
+        "start_frame": 366,
+        "duration_frames": 12,
+        "gain_db": -5
+      },
+      {
+        "id": "fly_out",
+        "input_ref": "fly",
+        "start_frame": 480,
+        "duration_frames": 24,
+        "gain_db": -10
+      },
+      {
+        "id": "finish",
+        "input_ref": "chime",
+        "start_frame": 510,
+        "duration_frames": 60,
+        "gain_db": -9
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The world is code (recipes/scene/lowpoly-world); the content model supplies copy, one object per step and a look.",
+      "At 20 s the camera leaves at 2.2, 6.8, 11.4 and 16.0 s; the cues match.",
+      "The source is VERBATIM: without a named source in the brief the job is incomplete.",
+      "Objects are stylised stand-ins. Never describe the output as a real place, product, photoreal render or engineering model."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "accuracy_review",
+      "mode": "human",
+      "description": "A reviewer checks every step and note against the named source and confirms no object implies something the source does not."
+    },
+    {
+      "id": "framing_review",
+      "mode": "human",
+      "description": "A reviewer watches the camera moves and confirms nothing important is clipped and the motion is comfortable."
+    }
+  ]
+}

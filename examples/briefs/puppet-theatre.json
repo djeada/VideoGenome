@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for social.puppet-story: three craft stories and one with nobody to sign it.",
+  "briefs": [
+    {
+      "id": "bakery",
+      "template": "social.puppet-story",
+      "brief": "Hand puppet short from Crumb & Co: the baker wanted a perfect loaf, rain flooded the flour store, a neighbour's idea saved the morning's bake. Sign it Crumb & Co."
+    },
+    {
+      "id": "museum",
+      "template": "social.puppet-story",
+      "brief": "Shadow puppet story for the Lantern Museum: a lamp keeper's lights go out, they find one spark and light the hall again. Closing line: Open late on Fridays."
+    },
+    {
+      "id": "recycling",
+      "template": "social.puppet-story",
+      "brief": "Clay-style short from Green Ward Council: someone wants a tidy street, a wall of boxes is in the way, they flatten them for collection. Sign off Green Ward Council."
+    },
+    {
+      "id": "missing-signoff",
+      "template": "social.puppet-story",
+      "expect": "incomplete",
+      "brief": "A paper cut-out story about a child who loses a balloon and gets it back.",
+      "note": "No organisation, channel or closing line is given; signoff is verbatim and must be reported missing."
+    }
+  ]
+}

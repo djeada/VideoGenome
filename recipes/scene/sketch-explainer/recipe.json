@@ -1,0 +1,42 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.sketch-explainer",
+  "version": "0.1.0",
+  "title": "Sketch explainer: whiteboard, sketchnote, chalkboard, blueprint (Canvas)",
+  "description": "A title and three or four steps drawn stroke by stroke in a single-line hand-lettering font with a moving pen: a loose loop and line icon, a label and one note per step, curved arrows between them, then an underlined summary and a source line. Looks: whiteboard with marker and wiped marks, sketchnote with dot grid and highlighter, chalkboard with broken chalk, blueprint with drafting grid. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene", "vg-draw"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "minLength": 1, "maxLength": 40, "default": "How a sourdough rises", "description": "Heading written first"},
+      "labels": {"type": "array", "minItems": 3, "maxItems": 4, "items": {"type": "string", "minLength": 1, "maxLength": 22}, "default": ["Feed the starter", "Wild yeast eats", "Gas fills the dough"], "description": "Three or four step names, in order"},
+      "notes": {"type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 44}, "default": ["Flour and water, once a day", "It turns sugars into gas", "Bubbles stretch the gluten"], "description": "One short line under each label (empty for none)"},
+      "icons": {"type": "array", "minItems": 3, "maxItems": 4, "items": {"enum": ["bulb", "person", "gear", "document", "search", "chart", "clock", "check", "leaf", "house", "book", "phone", "cloud", "drop", "sun", "coin"]}, "default": ["drop", "sun", "cloud"], "description": "One line drawing per step"},
+      "summary": {"type": "string", "maxLength": 48, "default": "Time does the work", "description": "Closing takeaway, underlined (empty for none)"},
+      "source": {"type": "string", "maxLength": 52, "default": "", "description": "Small source line at the foot (empty for none)"},
+      "look": {"enum": ["whiteboard", "sketchnote", "chalkboard", "blueprint"], "default": "whiteboard", "description": "Surface and pen"},
+      "palette": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#f7f8f6", "#1f2430", "#1f6fd6", "#d9423a"], "description": "Board, writing, loop colour, arrow colour"},
+      "pen": {"type": "boolean", "default": true, "description": "Show the marker or chalk at the tip of the line being drawn"}
+    }
+  },
+  "presets": {
+    "whiteboard": {"look": "whiteboard"},
+    "sketchnote": {"look": "sketchnote", "palette": ["#fbf5e6", "#26222b", "#f0b429", "#e4572e"]},
+    "chalkboard": {"look": "chalkboard", "palette": ["#22403a", "#f1f3ea", "#f4d35e", "#8fd3f4"]},
+    "blueprint": {"look": "blueprint", "palette": ["#1b4d86", "#eef5fd", "#ffd166", "#a9d4ff"], "pen": false}
+  },
+  "tags": ["explainer", "whiteboard", "sketchnote", "chalkboard", "blueprint", "diagram", "drawing"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "Steps start at intro = clamp(D*0.11, 1.4, 2.6) and are equal; the summary gets outro = clamp(D*0.2, 3, 4.5).",
+    "The lettering is the recipe's own stroke font (Latin letters, digits, common signs); other characters throw.",
+    "Drawn by code: not a filmed whiteboard or a person's handwriting."
+  ],
+  "cost": {"seconds_per_output_second": 2}
+}

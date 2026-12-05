@@ -53,6 +53,7 @@ const FAMILY_NAMES = {
 const LEVEL_LABEL = { template: "Template", code: "Recipe", prompt: "Concept" };
 const VIEW_NAMES = {
   library: "Template library",
+  styles: "Style gallery",
   make: "Video editor",
   code: "Motion lab",
   runs: "My renders",
@@ -61,6 +62,7 @@ const VIEW_NAMES = {
 const state = {
   info: null,
   library: [],
+  styles: [],
   templates: [],
   recipes: [],
   template: null,
@@ -619,6 +621,140 @@ $("#genome-dialog").addEventListener("click", (e) => {
       e.currentTarget.close();
   }
 });
+
+// Styles: a look is chosen separately from the story. A named style only ever
+// sets the inputs it declares; described-only styles offer alternatives instead.
+function styleRows() {
+  const words = $("#style-search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const narrative = $("#style-narrative").value;
+  const aspect = $("#style-aspect").value;
+  return state.styles.filter((s) => {
+    const text = [
+      s.id,
+      s.title,
+      s.summary,
+      s.family,
+      ...s.aliases,
+      ...Object.values(s.look).flat(),
+      ...Object.values(s.motion),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return (
+      words.every((w) => text.includes(w)) &&
+      (!narrative || s.narratives.includes(narrative)) &&
+      (!aspect || s.formats.includes(aspect))
+    );
+  });
+}
+function showStyle(id) {
+  const card = document.querySelector(`[data-style="${CSS.escape(id)}"]`);
+  if (!card) {
+    $("#style-search").value = "";
+    $("#style-narrative").value = "";
+    $("#style-aspect").value = "";
+    renderStyles();
+  }
+  document
+    .querySelector(`[data-style="${CSS.escape(id)}"]`)
+    ?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+async function applyStyle(template) {
+  await openTemplate(template.id);
+  if (state.template?.descriptor.id !== template.id) return;
+  for (const [name, value] of Object.entries(template.inputs)) {
+    const el = document.getElementById(`slot-${name}`);
+    if (!el) continue;
+    el.value = JSON.stringify(value);
+    el.dispatchEvent(new Event("change"));
+  }
+}
+function renderStyles() {
+  const rows = styleRows();
+  $("#style-count").textContent =
+    `${rows.length} ${rows.length === 1 ? "style" : "styles"}`;
+  const grid = clear($("#styles"));
+  if (!rows.length) {
+    grid.append(
+      emptyState("No styles match", "Try fewer words or another filter.", null, null, "search"),
+    );
+    return;
+  }
+  for (const s of rows) {
+    const actions = h("div", { class: "actions style-actions" });
+    for (const template of s.templates)
+      actions.append(
+        h(
+          "button",
+          { class: "card-use", onclick: () => applyStyle(template) },
+          "Use this style",
+          icon("arrow"),
+        ),
+      );
+    if (!s.templates.length)
+      actions.append(
+        h("span", { class: "hint" }, "Nearest:"),
+        ...s.fallbacks.map((id) =>
+          h(
+            "button",
+            { class: "text-button", onclick: () => showStyle(id) },
+            pretty(id),
+          ),
+        ),
+      );
+    grid.append(
+      h(
+        "article",
+        { class: "card tile", dataset: { style: s.id } },
+        h(
+          "div",
+          { class: "thumb" },
+          s.still
+            ? h("img", {
+                src: s.still,
+                alt: `${s.title}: sample still`,
+                loading: "lazy",
+              })
+            : h(
+                "div",
+                { class: "style-swatch", "aria-hidden": "true" },
+                (s.look.palette || []).map((colour) => {
+                  const chip = h("i");
+                  chip.style.background = colour;
+                  return chip;
+                }),
+              ),
+          h("span", { class: `badge ${s.level}` }, LEVEL_LABEL[s.level]),
+        ),
+        h(
+          "div",
+          { class: "body" },
+          h("div", { class: "tile-title-row" }, h("h3", {}, s.title)),
+          h("p", {}, s.summary),
+          h("p", { class: "style-truth" }, s.emulation),
+          h(
+            "span",
+            { class: "card-format" },
+            `${s.narratives.map(pretty).join(" / ")}${s.formats.length ? ` · ${s.formats.join(" / ")}` : ""}`,
+          ),
+          h(
+            "details",
+            { class: "slot-detail" },
+            h("summary", {}, "Limits"),
+            h(
+              "ul",
+              {},
+              s.limits.map((line) => h("li", {}, line)),
+            ),
+          ),
+          actions,
+        ),
+      ),
+    );
+  }
+}
+for (const id of ["style-search", "style-narrative", "style-aspect"])
+  document.getElementById(id).addEventListener("input", renderStyles);
 
 // Drafts are scoped to this browser, workspace, template and template version.
 function draftKey(id) {
@@ -1935,11 +2071,14 @@ async function refreshLibrary() {
 async function boot() {
   try {
     state.info = await api("state");
-    [state.templates, state.recipes, state.library] = await Promise.all([
-      api("templates"),
-      api("recipes"),
-      api("library"),
-    ]);
+    [state.templates, state.recipes, state.library, state.styles] =
+      await Promise.all([
+        api("templates"),
+        api("recipes"),
+        api("library"),
+        api("styles"),
+      ]);
+    renderStyles();
     const stored = readStorage("vg-studio-saved", []);
     state.saved = new Set(
       (Array.isArray(stored) ? stored : []).filter((id) =>
@@ -1999,7 +2138,9 @@ async function boot() {
         ? initial
         : state.templates[0]?.id,
     );
-    show(VIEW_NAMES[view] ? view : "library", false);
+    // Read the hash again: the person may have changed view while this loaded.
+    const [current] = location.hash.slice(1).split("/");
+    show(VIEW_NAMES[current] ? current : "library", false);
   } catch (e) {
     $("#workspace-status").textContent = "Connection needs attention";
     const panel = clear($("#app-error"));

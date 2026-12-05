@@ -1,0 +1,144 @@
+{
+  "note": "One invented, rights-free text per narrative contract, so cards differ only by style. Nothing here is a fact or a claim.",
+  "contracts": {
+    "story": {
+      "duration_seconds": 18,
+      "still_seconds": 14.8,
+      "params": {
+        "title": "The seed on the sill",
+        "captions": [
+          "Pip wants something green on the sill.",
+          "Then the rain will not let up.",
+          "A pot by the window does the trick."
+        ],
+        "signoff": "Invented sample story",
+        "problem": "rain",
+        "goal": "sprout"
+      }
+    },
+    "explainer": {
+      "duration_seconds": 20,
+      "still_seconds": 15.8,
+      "params": {
+        "title": "Plan a small garden",
+        "labels": [
+          "Look",
+          "Sketch",
+          "Plant"
+        ],
+        "notes": [
+          "Watch where the light falls",
+          "Draw the beds before digging",
+          "Start with a few easy herbs"
+        ],
+        "summary": "Start small and learn each season",
+        "source": "Invented sample copy"
+      }
+    },
+    "history": {
+      "duration_seconds": 20,
+      "still_seconds": 14.6,
+      "params": {
+        "title": "Plan a small garden",
+        "labels": [
+          "Look",
+          "Sketch",
+          "Plant"
+        ],
+        "notes": [
+          "Watch where the light falls",
+          "Draw the beds before digging",
+          "Start with a few easy herbs"
+        ],
+        "summary": "Start small and learn each season",
+        "source": "Invented sample copy"
+      }
+    },
+    "data": {
+      "duration_seconds": 12,
+      "still_seconds": 10.5,
+      "params": {
+        "title": "Sample figures",
+        "values": [
+          24,
+          3.5,
+          1200
+        ],
+        "labels": [
+          "seedlings potted",
+          "litres of water a day",
+          "paces to the far gate"
+        ],
+        "prefixes": [
+          "",
+          "",
+          ""
+        ],
+        "suffixes": [
+          "",
+          "",
+          ""
+        ],
+        "source": "Invented sample numbers"
+      }
+    }
+  },
+  "recipes": {
+    "scene.character-story": {
+      "contract": "story",
+      "preset_still_seconds": {
+        "silent-film": 15.45
+      }
+    },
+    "scene.puppet-story": {
+      "contract": "story"
+    },
+    "scene.diorama-story": {
+      "contract": "story"
+    },
+    "scene.sketch-explainer": {
+      "contract": "explainer",
+      "params": {
+        "icons": [
+          "sun",
+          "document",
+          "leaf"
+        ]
+      }
+    },
+    "scene.paper-popup": {
+      "contract": "explainer",
+      "params": {
+        "motifs": [
+          "sun",
+          "book",
+          "tree"
+        ]
+      },
+      "still_seconds": 14.6
+    },
+    "scene.lowpoly-world": {
+      "contract": "explainer",
+      "params": {
+        "motifs": [
+          "bulb",
+          "blocks",
+          "tree"
+        ]
+      }
+    },
+    "scene.woodcut-history": {
+      "contract": "history",
+      "params": {
+        "motifs": [
+          "sun",
+          "windmill",
+          "tree"
+        ]
+      }
+    },
+    "scene.stat-reveal": {
+      "contract": "data"
+    }
+  }
+}

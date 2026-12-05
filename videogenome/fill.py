@@ -74,7 +74,8 @@ class FillResult:
 
 
 def _literal_length(template: str) -> int:
-    return len(SLOT.sub("", template).strip())
+    # Spaces count: "Source: {{source}}" spends eight characters, not seven.
+    return len(SLOT.sub("", template))
 
 
 def _card_capacity(card: dict, output: dict, size: int, kicker: bool) -> int:

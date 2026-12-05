@@ -1,0 +1,231 @@
+<!doctype html>
+<!--
+  Sketch explainer: a title and three or four steps drawn stroke by stroke with
+  a hand-lettering stroke font: a loose loop and a line icon, the step's label
+  and one note, and an arrow to the next; then a summary with an underline and a
+  source line. Looks: whiteboard, sketchnote, chalkboard, blueprint.
+
+  Beats at duration D: title [0, intro) with intro = clamp(D*0.11, 1.4, 2.6),
+  then equal step beats, then the summary for outro = clamp(D*0.2, 3, 4.5).
+  Each step's loop starts on its beat (cue a tick there).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+import * as sk from "../../_lib/vg-draw/strokes.js";
+
+const { P, W, H, D, unit, seed } = vg.setup({
+  title: "How a sourdough rises",
+  labels: ["Feed the starter", "Wild yeast eats", "Gas fills the dough"],
+  notes: ["Flour and water, once a day", "It turns sugars into gas", "Bubbles stretch the gluten"],
+  icons: ["drop", "sun", "cloud"], summary: "Time does the work", source: "", look: "whiteboard",
+  palette: ["#f7f8f6", "#1f2430", "#1f6fd6", "#d9423a"], pen: true,
+});
+const ctx = vg.canvas2d();
+const N = P.labels.length;
+if (N < 3 || N > 4 || P.icons.length < N) throw new Error("sketch-explainer: give three or four labels and one icon for each");
+const labels = P.labels.map((s) => String(s).trim()), notes = Array.from({ length: N }, (_, i) => String(P.notes[i] || "").trim());
+if (labels.some((s) => !s)) throw new Error("sketch-explainer: every step needs a label");
+const look = P.look;
+const [BOARD, INK_IN, A_IN, B_IN] = P.palette;
+const INK = vg.readable(BOARD, [INK_IN, "#10131a", "#ffffff"]);
+const A = A_IN, B = B_IN;
+
+// ---- layout ----------------------------------------------------------------------------------------
+const portrait = H > W * 1.2, landscape = W > H * 1.2;
+const M = unit * 0.06;
+const zone = portrait ? { top: H * 0.122, titleH: H * 0.095, from: H * 0.232, to: H * 0.698, sum: H * 0.7, sumH: H * 0.05, src: H * 0.763 }
+  : landscape ? { top: H * 0.075, titleH: H * 0.14, from: H * 0.26, to: H * 0.79, sum: H * 0.815, sumH: H * 0.08, src: H * 0.918 }
+    : { top: H * 0.055, titleH: H * 0.13, from: H * 0.212, to: H * 0.785, sum: H * 0.8, sumH: H * 0.102, src: H * 0.928 };
+
+const common = (sizes, texts, opts) => {   // every step takes the size the longest one needs
+  const size = Math.min(...texts.filter(Boolean).map((t) => sk.fitHand(t, { ...opts, maxSize: sizes }).size));
+  return texts.map((t) => (t ? sk.fitHand(t, { ...opts, maxSize: size }) : null));
+};
+const title = sk.fitHand(String(P.title).trim(), { maxSize: unit * 0.084, minSize: unit * 0.042, maxWidth: W - M * 2.4, maxLines: 2, maxHeight: zone.titleH, label: "title" });
+
+const steps = [];
+if (landscape) {
+  const colW = (W - M * 2) / N, r = Math.min(colW * 0.24, (zone.to - zone.from) * 0.22);
+  const cy = zone.from + r * 1.2;
+  const room = zone.to - (cy + r * 1.3);
+  const L = common(unit * 0.046, labels, { minSize: unit * 0.027, maxWidth: colW * 0.9, maxLines: 2, maxHeight: room * 0.45, label: "label" });
+  const Ns = common(unit * 0.033, notes, { minSize: unit * 0.023, maxWidth: colW * 0.88, maxLines: 3, maxHeight: room * 0.45, label: "note" });
+  for (let i = 0; i < N; i++) {
+    const cx = M + colW * (i + 0.5), y = cy + r * 1.32;
+    steps.push({ cx, cy, r, label: { block: L[i], x: cx, y, align: "center" },
+      note: Ns[i] && { block: Ns[i], x: cx, y: y + L[i].height + Ns[i].size * 1.1, align: "center" },
+      arrow: i < N - 1 && [[cx + r * 1.28, cy], [cx + colW - r * 1.28, cy]] });
+  }
+} else {
+  const rowH = (zone.to - zone.from) / N, r = Math.min(rowH * 0.36, unit * 0.105);
+  const cx = M + r * 1.2, textX = cx + r * 1.42, textW = W - textX - M * 0.7;
+  const L = common(unit * 0.057, labels, { minSize: unit * 0.028, maxWidth: textW, maxLines: 2, maxHeight: rowH * 0.42, label: "label" });
+  const Ns = common(unit * 0.038, notes, { minSize: unit * 0.023, maxWidth: textW, maxLines: 2, maxHeight: rowH * 0.44, label: "note" });
+  for (let i = 0; i < N; i++) {
+    const cy = zone.from + rowH * (i + 0.5);
+    const gap = Ns[i] ? Ns[i].size * 0.75 : 0, block = L[i].height + (Ns[i] ? gap + Ns[i].height : 0);
+    const y = cy - block / 2;
+    steps.push({ cx, cy, r, label: { block: L[i], x: textX, y, align: "left" },
+      note: Ns[i] && { block: Ns[i], x: textX, y: y + L[i].height + gap, align: "left" },
+      arrow: i < N - 1 && [[cx, cy + r * 1.12], [cx, cy + rowH - r * 1.12]] });
+  }
+}
+const summaryText = String(P.summary || "").trim(), sourceText = String(P.source || "").trim();
+const summary = summaryText && sk.fitHand(summaryText, { maxSize: unit * 0.058, minSize: unit * 0.027, maxWidth: W - M * 2.4, maxLines: 2, maxHeight: zone.sumH, label: "summary" });
+const source = sourceText && sk.fitHand(sourceText, { maxSize: unit * 0.024, minSize: unit * 0.018, maxWidth: W - M * 2, maxLines: 1, label: "source" });
+
+// ---- script: what is drawn when ----------------------------------------------------------------------
+const intro = vg.clamp(D * 0.11, 1.4, 2.6), outro = vg.clamp(D * 0.2, 3, 4.5);
+const beat = (D - intro - outro) / N;
+if (beat < 1.6) throw new Error(`sketch-explainer: ${D}s is too short for ${N} steps`);
+const jitter = look === "blueprint" ? 0.25 : unit * 0.0011;
+const weight = look === "blueprint" ? 0.7 : look === "chalkboard" ? 1.15 : 1;
+const items = [];
+let n = 0;
+const add = (start, end, strokes, colour, width) => items.push({ start, end, colour, width: width * weight, strokes: sk.handJitter(strokes, jitter, seed + ++n) });
+const text = (start, end, spec, colour, heft = 0.12) => spec && add(start, end, sk.letter(spec.block, spec.x, spec.y, { align: spec.align, slant: look === "sketchnote" ? 0.12 : 0 }), colour, Math.max(2, spec.block.size * heft));
+
+text(0, intro * 0.8, { block: title, x: W / 2, y: zone.top + (zone.titleH - title.height) / 2, align: "center" }, INK, 0.13);
+const under = zone.top + (zone.titleH + title.height) / 2 + title.size * 0.42;
+add(intro * 0.72, intro, [[[W / 2 - title.width * 0.46, under], [W / 2 - title.width * 0.1, under + unit * 0.006], [W / 2 + title.width * 0.47, under - unit * 0.004]]], B, unit * 0.007);
+
+const line = unit * 0.0062;
+steps.forEach((s, i) => {
+  const t0 = intro + i * beat, at = (k) => t0 + beat * k;
+  add(at(0), at(0.18), sk.loop(s.cx, s.cy, s.r, s.r, seed + i), A, line);
+  add(at(0.16), at(0.42), sk.icon(P.icons[i], s.cx, s.cy, s.r * 1.18), INK, line * 0.82);
+  text(at(0.36), at(0.6), s.label, INK, 0.13);
+  text(at(0.58), at(0.84), s.note, INK, 0.095);
+  if (s.arrow) add(at(0.84), at(0.99), sk.arrow(s.arrow[0], s.arrow[1], landscape ? -0.16 : 0.14, unit * 0.018), B, line);
+});
+const sumAt = intro + N * beat;
+if (summary) {
+  const y = zone.sum + (zone.sumH - summary.height) / 2;
+  text(sumAt + 0.1, sumAt + 1.2, { block: summary, x: W / 2, y, align: "center" }, INK, 0.13);
+  add(sumAt + 1.2, sumAt + 1.7, [[[W / 2 - summary.width / 2, y + summary.height + summary.size * 0.4], [W / 2 + summary.width / 2, y + summary.height + summary.size * 0.32]]], A, unit * 0.007);
+}
+if (source) text(sumAt + 1.3, sumAt + 2.0, { block: source, x: W / 2, y: zone.src, align: "center" }, INK, 0.1);
+
+// ---- boards ------------------------------------------------------------------------------------------------
+function makeBoard() {
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d"), r = vg.rng(seed + 41);
+  g.fillStyle = BOARD; g.fillRect(0, 0, W, H);
+  if (look === "whiteboard") {
+    const glare = g.createLinearGradient(0, 0, W, H);
+    glare.addColorStop(0, "rgba(255,255,255,0.7)"); glare.addColorStop(0.45, "rgba(255,255,255,0)"); glare.addColorStop(1, "rgba(60,80,100,0.08)");
+    g.fillStyle = glare; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 14; i++) {   // old wiped marks
+      g.strokeStyle = "rgba(70,90,120,0.035)"; g.lineWidth = unit * (0.01 + r() * 0.03); g.lineCap = "round";
+      const x = r() * W, y = r() * H;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + unit * 0.1, y - unit * 0.05, x + unit * (0.1 + r() * 0.2), y); g.stroke();
+    }
+    g.strokeStyle = "#b9c0c6"; g.lineWidth = unit * 0.028; g.strokeRect(0, 0, W, H);
+    g.strokeStyle = "#e6eaed"; g.lineWidth = unit * 0.008; g.strokeRect(unit * 0.012, unit * 0.012, W - unit * 0.024, H - unit * 0.024);
+  } else if (look === "sketchnote") {
+    g.fillStyle = vg.rgba(INK, 0.13);
+    const step = unit * 0.036;
+    for (let y = step; y < H; y += step) for (let x = step; x < W; x += step) g.fillRect(x, y, unit * 0.0028, unit * 0.0028);
+    for (const [x, y, turn] of [[unit * 0.05, unit * 0.05, -0.7], [W - unit * 0.05, unit * 0.05, 0.7]]) {   // washi tape
+      g.save(); g.translate(x, y); g.rotate(turn); g.fillStyle = vg.rgba(A, 0.55); g.fillRect(-unit * 0.08, -unit * 0.016, unit * 0.16, unit * 0.032); g.restore();
+    }
+  } else if (look === "chalkboard") {
+    for (let i = 0; i < 60; i++) {   // chalk dust smears
+      const x = r() * W, y = r() * H, rad = unit * (0.04 + r() * 0.12), smear = g.createRadialGradient(x, y, 0, x, y, rad);
+      smear.addColorStop(0, "rgba(220,235,225,0.045)"); smear.addColorStop(1, "rgba(220,235,225,0)");
+      g.fillStyle = smear; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    g.strokeStyle = "#8a5a30"; g.lineWidth = unit * 0.034; g.strokeRect(0, 0, W, H);
+    g.strokeStyle = "#5d3a1c"; g.lineWidth = unit * 0.006; g.strokeRect(unit * 0.019, unit * 0.019, W - unit * 0.038, H - unit * 0.038);
+  } else {
+    const step = unit * 0.045;
+    for (let x = 0, i = 0; x < W; x += step, i++) { g.fillStyle = i % 5 ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.2)"; g.fillRect(x, 0, 1.5, H); }
+    for (let y = 0, i = 0; y < H; y += step, i++) { g.fillStyle = i % 5 ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.2)"; g.fillRect(0, y, W, 1.5); }
+    g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = unit * 0.0024;
+    g.strokeRect(unit * 0.022, unit * 0.022, W - unit * 0.044, H - unit * 0.044);
+    for (let x = unit * 0.1; x < W - unit * 0.05; x += unit * 0.05) { g.beginPath(); g.moveTo(x, unit * 0.022); g.lineTo(x, unit * 0.034); g.stroke(); }
+  }
+  return c;
+}
+const board = makeBoard();
+
+// Chalk breaks up on the slate: speckle is erased from the drawn layer only.
+const layer = document.createElement("canvas");
+layer.width = W; layer.height = H;
+const pen = layer.getContext("2d");
+let speckle = null;
+if (look === "chalkboard") {
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 256;
+  const g = tile.getContext("2d"), r = vg.rng(seed + 3);
+  g.fillStyle = "#000";
+  for (let i = 0; i < 5200; i++) { g.globalAlpha = 0.35 + r() * 0.65; g.fillRect(r() * 256, r() * 256, 1 + r() * 1.6, 1 + r() * 1.6); }
+  speckle = pen.createPattern(tile, "repeat");
+}
+
+function marker(tip, colour) {
+  if (!P.pen || !tip || look === "blueprint") return;
+  ctx.save();
+  ctx.translate(tip[0], tip[1]); ctx.rotate(-0.7);
+  const s = unit * 0.001;
+  ctx.shadowColor = "rgba(0,0,0,0.28)"; ctx.shadowBlur = 14 * s; ctx.shadowOffsetX = 10 * s; ctx.shadowOffsetY = 18 * s;
+  if (look === "chalkboard") {
+    ctx.fillStyle = "#f1f1ea"; ctx.fillRect(0, -9 * s, 74 * s, 18 * s);
+  } else {
+    ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24 * s, -9 * s); ctx.lineTo(24 * s, 9 * s); ctx.fill();
+    ctx.fillStyle = look === "sketchnote" ? "#34323a" : "#eef0f2"; ctx.fillRect(22 * s, -17 * s, 118 * s, 34 * s);
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = colour; ctx.fillRect(118 * s, -18 * s, 34 * s, 36 * s);
+  }
+  ctx.restore();
+}
+
+function highlighter(t) {   // sketchnote: a wash of colour lands behind each icon
+  steps.forEach((s, i) => {
+    const k = vg.tween(t, intro + i * beat + beat * 0.42, 0.45, vg.ease.outCubic);
+    if (k <= 0) return;
+    const r = vg.rng(seed + i * 19);
+    ctx.fillStyle = vg.rgba(A, 0.34);
+    ctx.beginPath();
+    for (let p = 0; p <= 16; p++) {
+      const a = (p / 16) * Math.PI * 2, rad = s.r * (0.78 + r() * 0.14) * k;
+      const x = s.cx + s.r * 0.14 + Math.cos(a) * rad, y = s.cy + s.r * 0.1 + Math.sin(a) * rad;
+      if (p) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.fill();
+  });
+}
+
+vg.loop((t) => {
+  ctx.drawImage(board, 0, 0);
+  if (look === "sketchnote") highlighter(t);
+  pen.clearRect(0, 0, W, H);
+  let tip = null, tipColour = INK;
+  for (const item of items) {
+    const k = (t - item.start) / Math.max(0.05, item.end - item.start);
+    // The first half second of the title is already on the board, so frame 0 is not blank.
+    const shown = item === items[0] ? 0.22 + 0.78 * vg.clamp(k) : k;
+    const at = sk.reveal(pen, item.strokes, shown, { colour: item.colour, width: item.width });
+    if (at) { tip = at; tipColour = item.colour; }
+  }
+  if (speckle) {
+    pen.save(); pen.globalCompositeOperation = "destination-out"; pen.globalAlpha = 0.55;
+    pen.fillStyle = speckle; pen.fillRect(0, 0, W, H); pen.restore();
+  }
+  ctx.save();
+  if (look === "blueprint") { ctx.shadowColor = vg.rgba(INK, 0.55); ctx.shadowBlur = unit * 0.006; }
+  ctx.drawImage(layer, 0, 0);
+  ctx.restore();
+  marker(tip, tipColour);
+});
+</script>
+</body>
+</html>

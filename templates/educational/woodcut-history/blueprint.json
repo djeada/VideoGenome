@@ -1,0 +1,425 @@
+{
+  "schema_version": "0.6.0",
+  "id": "educational.woodcut-history",
+  "version": "0.1.0",
+  "title": "Woodcut history: three moments in block print (9:16)",
+  "category": "educational",
+  "description": "A 20-second history told in three block prints: a title page, then each date's illustration is rolled onto aged paper in hatched, limited ink, its date stamped and headline set, and finally the three prints stand together above the summary and source. Code-rendered (scene.woodcut-history) with generic motifs, a procedural pad and cued press sounds. The pictures are illustrations, not historical artefacts.",
+  "tags": [
+    "educational",
+    "history",
+    "woodcut",
+    "linocut",
+    "print",
+    "explainer",
+    "vertical",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What the history is about, under 40 characters"
+    },
+    "date_1": {
+      "type": "string",
+      "required": true,
+      "description": "Date of the first moment exactly as the brief writes it (e.g. '1848', 'Spring 1871'); under 14 characters",
+      "fill": "verbatim"
+    },
+    "line_1": {
+      "type": "string",
+      "required": true,
+      "description": "What happened at the first date, under 48 characters; only what the brief states"
+    },
+    "motif_1": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "lighthouse",
+        "ship",
+        "tower",
+        "windmill",
+        "mountain",
+        "tree",
+        "bridge",
+        "factory",
+        "sun"
+      ],
+      "default": "tower",
+      "description": "Generic picture cut for moment 1; pick the closest, it is an illustration only"
+    },
+    "date_2": {
+      "type": "string",
+      "required": true,
+      "description": "Date of the second moment exactly as the brief writes it (e.g. '1848', 'Spring 1871'); under 14 characters",
+      "fill": "verbatim"
+    },
+    "line_2": {
+      "type": "string",
+      "required": true,
+      "description": "What happened at the second date, under 48 characters; only what the brief states"
+    },
+    "motif_2": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "lighthouse",
+        "ship",
+        "tower",
+        "windmill",
+        "mountain",
+        "tree",
+        "bridge",
+        "factory",
+        "sun"
+      ],
+      "default": "bridge",
+      "description": "Generic picture cut for moment 2; pick the closest, it is an illustration only"
+    },
+    "date_3": {
+      "type": "string",
+      "required": true,
+      "description": "Date of the third moment exactly as the brief writes it (e.g. '1848', 'Spring 1871'); under 14 characters",
+      "fill": "verbatim"
+    },
+    "line_3": {
+      "type": "string",
+      "required": true,
+      "description": "What happened at the third date, under 48 characters; only what the brief states"
+    },
+    "motif_3": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "lighthouse",
+        "ship",
+        "tower",
+        "windmill",
+        "mountain",
+        "tree",
+        "bridge",
+        "factory",
+        "sun"
+      ],
+      "default": "tree",
+      "description": "Generic picture cut for moment 3; pick the closest, it is an illustration only"
+    },
+    "summary": {
+      "type": "string",
+      "required": true,
+      "description": "Closing line, under 48 characters; no claim the brief does not make"
+    },
+    "source": {
+      "type": "string",
+      "required": true,
+      "description": "The source exactly as the brief names it; under 52 characters",
+      "fill": "verbatim"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "oxblood",
+        "indigo",
+        "forest"
+      ],
+      "default": "oxblood",
+      "description": "Inks on paper: oxblood (black and red), indigo (blue and rust) or forest (green and ochre)"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The printed animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.woodcut-history",
+          "preset": "{{look}}",
+          "params": {
+            "title": "{{title}}",
+            "labels": [
+              "{{date_1}}",
+              "{{date_2}}",
+              "{{date_3}}"
+            ],
+            "notes": [
+              "{{line_1}}",
+              "{{line_2}}",
+              "{{line_3}}"
+            ],
+            "motifs": [
+              "{{motif_1}}",
+              "{{motif_2}}",
+              "{{motif_3}}"
+            ],
+            "summary": "{{summary}}",
+            "source": "{{source}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.ambient-pad",
+          "preset": "reflective"
+        }
+      }
+    },
+    "press": {
+      "type": "audio",
+      "required": false,
+      "description": "Press thud as each date is stamped",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "impact"
+        }
+      }
+    },
+    "roll": {
+      "type": "audio",
+      "required": false,
+      "description": "Soft pass as each new sheet is inked",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "dark-whoosh"
+        }
+      }
+    },
+    "swell": {
+      "type": "audio",
+      "required": false,
+      "description": "Swell into the three prints",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "swell"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "From the Friends of Harbour Park noticeboard: in 1904 the park opened with two hundred saplings; in 1953 volunteers built the footbridge over the creek; in 2019 the old orchard was replanted. Close with 'Still tended by neighbours'. Source: Harbour Park noticeboard.",
+      "inputs": {
+        "title": "A park that neighbours kept",
+        "date_1": "1904",
+        "line_1": "The park opens with two hundred saplings",
+        "motif_1": "tree",
+        "date_2": "1953",
+        "line_2": "Volunteers build the creek footbridge",
+        "motif_2": "bridge",
+        "date_3": "2019",
+        "line_3": "The old orchard is replanted",
+        "motif_3": "tree",
+        "summary": "Still tended by neighbours",
+        "source": "Harbour Park noticeboard",
+        "look": "forest"
+      },
+      "note": "Dates and the source are copied exactly; lines keep to what the noticeboard says."
+    }
+  ],
+  "style": {
+    "mood": "grounded, storied, quiet",
+    "palette": [
+      "#EFE5CF",
+      "#201A16",
+      "#8C2F22"
+    ],
+    "typography": "system serif (Georgia or Liberation Serif)",
+    "pacing": "measured"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 570,
+    "review_frames": [
+      30,
+      130,
+      270,
+      410,
+      500,
+      585
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "prints",
+      "role": "explanation",
+      "duration_frames": 600,
+      "shots": [
+        {
+          "id": "prints_scene",
+          "kind": "animation",
+          "duration_frames": 600,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Title page; three dated prints rolled on in order; all three together with summary and source"
+          },
+          "input_refs": [
+            "scene",
+            "title",
+            "date_1",
+            "date_2",
+            "date_3",
+            "summary",
+            "source"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 600,
+        "gain_db": -3,
+        "fade_in_frames": 20,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "roll_one",
+        "input_ref": "roll",
+        "start_frame": 66,
+        "duration_frames": 24,
+        "gain_db": -10
+      },
+      {
+        "id": "press_one",
+        "input_ref": "press",
+        "start_frame": 82,
+        "duration_frames": 30,
+        "gain_db": -8
+      },
+      {
+        "id": "roll_two",
+        "input_ref": "roll",
+        "start_frame": 204,
+        "duration_frames": 24,
+        "gain_db": -10
+      },
+      {
+        "id": "press_two",
+        "input_ref": "press",
+        "start_frame": 220,
+        "duration_frames": 30,
+        "gain_db": -8
+      },
+      {
+        "id": "roll_three",
+        "input_ref": "roll",
+        "start_frame": 342,
+        "duration_frames": 24,
+        "gain_db": -10
+      },
+      {
+        "id": "press_three",
+        "input_ref": "press",
+        "start_frame": 358,
+        "duration_frames": 30,
+        "gain_db": -8
+      },
+      {
+        "id": "to_recap",
+        "input_ref": "swell",
+        "start_frame": 462,
+        "duration_frames": 48,
+        "gain_db": -9
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The prints are code (recipes/scene/woodcut-history); the content model supplies copy, one generic motif per moment and an ink look.",
+      "At 20 s the moments start at 2.2, 6.8 and 11.4 s, each date stamps 0.55 s later and the recap starts at 16.0 s; the cues match.",
+      "Dates and the source are VERBATIM: a brief without them is incomplete.",
+      "The pictures are drawn by code. They must never be described or captioned as period artwork, archival material or evidence of how anything looked.",
+      "A simulated print look, not a carved or printed block."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "accuracy_review",
+      "mode": "human",
+      "description": "A reviewer checks every date and line against the named source and confirms the order."
+    },
+    {
+      "id": "illustration_review",
+      "mode": "human",
+      "description": "A reviewer confirms no motif implies something untrue about the place or period and that nothing presents the pictures as historical artefacts."
+    }
+  ]
+}

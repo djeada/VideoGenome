@@ -93,6 +93,9 @@
             class="nav-count"
           ></span>
         </button>
+        <button data-view="styles" class="tab">
+          <svg class="icon"><use href="#i-bookmark" /></svg>Style gallery
+        </button>
         <button data-view="make" class="tab">
           <svg class="icon"><use href="#i-film" /></svg>Video editor
         </button>
@@ -283,6 +286,48 @@
               >Built for ideas worth sharing <span class="accent">↗</span></span
             >
           </div>
+        </section>
+        <section
+          id="view-styles"
+          class="view"
+          aria-labelledby="styles-heading"
+        >
+          <div class="editor-heading">
+            <div>
+              <h1 id="styles-heading">
+                Choose a look<span class="accent">.</span>
+              </h1>
+              <p class="muted">
+                A style is how it looks and moves. The story and the delivery
+                shape are yours to choose separately.
+              </p>
+            </div>
+          </div>
+          <div class="style-filters">
+            <label for="style-search" class="sr-only">Search styles</label
+            ><input
+              id="style-search"
+              type="search"
+              placeholder="Search look, medium or motion"
+            />
+            <label for="style-narrative" class="sr-only">Narrative</label
+            ><select id="style-narrative">
+              <option value="">Any narrative</option>
+              <option value="story">Character story</option>
+              <option value="explainer">Explainer</option>
+              <option value="history">History</option>
+              <option value="data">Numbers</option>
+            </select>
+            <label for="style-aspect" class="sr-only">Delivery shape</label
+            ><select id="style-aspect">
+              <option value="">Any shape</option>
+              <option>16:9</option>
+              <option>9:16</option>
+              <option>1:1</option>
+            </select>
+            <span id="style-count" class="small muted" role="status"></span>
+          </div>
+          <div class="grid library-grid" id="styles" aria-live="polite"></div>
         </section>
         <section id="view-make" class="view" aria-labelledby="make-heading">
           <div class="editor-heading">

@@ -1,0 +1,373 @@
+<!doctype html>
+<!--
+  Diorama story: the character micro-story staged in real 3D depth. The same rig
+  and timing as scene.character-story (vg-story/rig) perform on a flat actor
+  plane standing in a lit set with layered flats, shadows and a drifting camera.
+
+    sprite3d   high-resolution pixel sprites and pixel-textured flats, with a
+               shallow-focus blur top and bottom
+    cardboard  painted corrugated cut-outs with thickness, in a card box set
+
+  Beats as character-story: title [0, intro), three equal beats, sign-off, with
+  intro = clamp(D/9, 1.4, 2.4) and outro = clamp(D/7.5, 1.8, 3). The leap comes
+  at 44% of the payoff.
+
+  A rendered illustration of a diorama, not a photographed physical set.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+<script type="importmap">
+{"imports": {"three": "../../_lib/three/three.module.min.js", "three/addons/": "../../_lib/three/addons/"}}
+</script>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as THREE from "three";
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+import * as rig from "../../_lib/vg-story/rig.js";
+import * as stg from "../../_lib/vg-story/stage.js";
+import * as px from "../../_lib/vg-story/pixel.js";
+
+const { P, W, H, D, unit, seed } = vg.setup({
+  title: "The seed that waited",
+  captions: ["Mina planted one tiny seed.", "Then the rain would not stop.", "One bright morning, it grew."],
+  signoff: "Grow something", problem: "rain", goal: "sprout", mode: "sprite3d",
+  palette: ["#8fc4ea", "#6fae5c", "#e4572e", "#f2b134", "#1d1a22"], cadence: 12, camera: 1,
+});
+const ctx = vg.canvas2d();
+if (!Array.isArray(P.captions) || P.captions.length !== 3) throw new Error("diorama-story: give exactly three captions");
+const copy = { title: String(P.title).trim(), captions: P.captions.map((c) => String(c).trim()), signoff: String(P.signoff).trim() };
+if (!copy.title || copy.captions.some((c) => !c)) throw new Error("diorama-story: the title and all three captions are required");
+
+const pixel = P.mode === "sprite3d";
+const colours = rig.roles(P.palette, vg.mix);
+const KRAFT = "#c19a6b", KRAFT_DARK = "#8a6a45";
+const tl = rig.timeline(D);
+const L = stg.layout(W, H);
+const ST = L.stage;
+
+// ---- actor texture: rig shapes painted flat, in character-height units --------------------------------
+const AREA = { x0: -1.2, x1: 1.45, y0: -1.8, y1: 0.08 };
+const AW = AREA.x1 - AREA.x0, AH = AREA.y1 - AREA.y0;
+const DENSITY = pixel ? 84 : Math.min(460, Math.round(ST.s));
+const actor = document.createElement("canvas");
+actor.width = Math.round(AW * DENSITY); actor.height = Math.round(AH * DENSITY);
+const actx = actor.getContext("2d");
+const amap = (p) => [(p[0] - AREA.x0) * DENSITY, (p[1] - AREA.y0) * DENSITY];
+
+const image = actx.createImageData(actor.width, actor.height);
+const cells = new Uint32Array(image.data.buffer);
+const buffer = new Uint32Array(actor.width * actor.height);
+const words = {}, lightWords = {}, shadeWords = {};
+for (const [role, hex] of Object.entries(colours)) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) continue;
+  words[role] = px.word(hex);
+  lightWords[role] = px.word(vg.mix(hex, "#fff4d8", 0.28));
+  shadeWords[role] = px.word(vg.mix(hex, "#1c1238", 0.34));
+}
+const OUTLINE = px.word("#17101f");
+
+// A sprite group: flat colour, a lit upper-left rim, a shaded lower-right side and a one-cell outline.
+function spriteGroup(shapes, flat) {
+  const w = actor.width, h = actor.height;
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  const roles = [];
+  for (const s of shapes) {
+    const index = roles.push(s.c);
+    px.raster(s, amap, DENSITY, w, h, (x, y) => {
+      if (flat) { cells[y * w + x] = words[s.c]; return; }
+      buffer[y * w + x] = index;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    });
+  }
+  if (flat || x1 < x0) return;
+  const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? buffer[y * w + x] : 0);
+  for (let y = Math.max(0, y0 - 1); y <= Math.min(h - 1, y1 + 1); y++) {
+    for (let x = Math.max(0, x0 - 1); x <= Math.min(w - 1, x1 + 1); x++) {
+      const index = buffer[y * w + x];
+      if (index) {
+        const role = roles[index - 1];
+        cells[y * w + x] = !at(x + 3, y + 2) || !at(x + 2, y + 3) ? shadeWords[role] : !at(x - 2, y - 2) ? lightWords[role] : words[role];
+      } else if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) cells[y * w + x] = OUTLINE;
+    }
+  }
+  for (let y = y0; y <= y1; y++) buffer.fill(0, y * w + x0, y * w + x1 + 1);
+}
+
+const matte = (hex) => vg.mix(hex, KRAFT, 0.1);
+const flutes = (() => {   // corrugation showing faintly through the paint
+  const c = document.createElement("canvas"); c.width = 12; c.height = 12;
+  const g = c.getContext("2d");
+  g.fillStyle = "rgba(255,240,210,0.10)"; g.fillRect(0, 0, 5, 12);
+  g.fillStyle = "rgba(60,30,5,0.10)"; g.fillRect(6, 0, 3, 12);
+  return c;
+})();
+const flutePattern = actx.createPattern(flutes, "repeat");
+
+function paintActor(parts) {
+  if (pixel) {
+    cells.fill(0);
+    for (const group of stg.groups(parts)) spriteGroup(group.shapes, group.shapes.every((s) => s.o === false || s.t === "line" || s.g === "face" || s.g === "fx"));
+    actx.putImageData(image, 0, 0);
+    return;
+  }
+  actx.clearRect(0, 0, actor.width, actor.height);
+  for (const group of stg.groups(parts)) {
+    // Each cut-out has a bare card margin around its paint.
+    for (const s of group.shapes) if (s.o !== false && s.g !== "face") stg.paint(actx, s, amap, DENSITY, KRAFT, { grow: 0.016 });
+    for (const s of group.shapes) {
+      stg.paint(actx, s, amap, DENSITY, matte(colours[s.c]));
+      if (s.o !== false && s.g !== "face" && s.t !== "line") {
+        actx.save(); actx.clip(stg.pathOf(s, amap, DENSITY)); actx.globalAlpha = 0.5; actx.fillStyle = flutePattern; actx.fillRect(0, 0, actor.width, actor.height); actx.restore();
+      }
+    }
+  }
+}
+
+// ---- renderer and set ----------------------------------------------------------------------------------------
+const gl = new THREE.WebGLRenderer({ antialias: !pixel, alpha: false, preserveDrawingBuffer: true });
+gl.setPixelRatio(1); gl.setSize(W, H, false);
+gl.shadowMap.enabled = true;
+gl.shadowMap.type = pixel ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+const sky = pixel ? vg.mix(colours.bg, "#2a2350", 0.12) : vg.mix(colours.bg, KRAFT, 0.18);
+scene.background = new THREE.Color(sky);
+if (pixel) scene.fog = new THREE.Fog(sky, 6, 12);
+
+const ambient = new THREE.HemisphereLight("#fff6e6", "#8a7aa8", 2.35);
+const sun = new THREE.DirectionalLight("#ffe7bd", 1.8);
+sun.position.set(-1.8, 3.2, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 10 });
+sun.shadow.bias = -0.002;
+scene.add(ambient, sun);
+
+function textureFrom(canvas) {
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  if (pixel) { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; }
+  else { t.anisotropy = 4; }
+  return t;
+}
+function paintCanvas(w, h, draw) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  return c;
+}
+
+// A standing flat of `width` x `height` units whose bottom edge sits at (x, y, z).
+function flat(canvas, width, height, x, y, z, { thickness = 0, receive = true, cast = true, unlit = false } = {}) {
+  const map = textureFrom(canvas);
+  const geometry = new THREE.PlaneGeometry(width, height);
+  const layers = thickness ? 4 : 1;
+  const group = new THREE.Group();
+  for (let k = 0; k < layers; k++) {
+    const Material = unlit ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial;
+    const material = new Material({ map, alphaTest: 0.5, color: k ? KRAFT_DARK : "#ffffff", side: THREE.DoubleSide, fog: !unlit });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.z = -(k * thickness) / (layers - 1 || 1);
+    mesh.castShadow = cast && k === 0; mesh.receiveShadow = receive && k === 0;
+    group.add(mesh);
+  }
+  group.position.set(x, y + height / 2, z);
+  scene.add(group);
+  return { group, map };
+}
+
+const rand = vg.rng(seed + 3);
+const RES = pixel ? 40 : 220;   // texels per unit for the set
+// Draw into a canvas covering `width` x `height` units, y up from the bottom.
+const art = (width, height, draw) => paintCanvas(Math.round(width * RES), Math.round(height * RES), (g, w, h) => {
+  const k = RES;
+  const poly = (pts, fill, edge = true) => {
+    g.beginPath(); pts.forEach(([x, y], i) => { const X = Math.round(x * k), Y = Math.round(h - y * k); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath();
+    if (edge) { g.strokeStyle = pixel ? "#241a33" : KRAFT; g.lineWidth = pixel ? 2 : k * 0.04; g.lineJoin = "round"; g.stroke(); }
+    g.fillStyle = fill; g.fill();
+  };
+  const disc = (x, y, r, fill, edge = true) => poly(Array.from({ length: 22 }, (_, i) => [x + Math.cos((i / 22) * Math.PI * 2) * r, y + Math.sin((i / 22) * Math.PI * 2) * r]), fill, edge);
+  const rect = (x, y, rw, rh, fill, edge = true) => poly([[x, y], [x + rw, y], [x + rw, y + rh], [x, y + rh]], fill, edge);
+  draw({ g, poly, disc, rect, width, height });
+});
+
+// floor: runs from the backdrop to past the bottom of the tallest frame
+{
+  const c = art(8, 8, ({ rect, g }) => {
+    rect(0, 0, 8, 8, pixel ? colours.ground : matte(colours.ground), false);
+    if (pixel) {
+      for (let x = 0; x < 8; x += 0.4) for (let y = 0; y < 8; y += 0.4) {
+        const v = rand();
+        rect(x, y, 0.4, 0.4, vg.mix(colours.ground, v > 0.5 ? "#ffffff" : "#1c1238", 0.04 + rand() * 0.1), false);
+        for (let i = 0; i < 3; i++) rect(x + rand() * 0.32, y + rand() * 0.32, 0.05, 0.08, vg.mix(colours.ground, "#1c1238", 0.25), false);
+      }
+      for (let x = 0; x < 8; x += 0.25) rect(x, 5.35 + Math.sin(x * 2) * 0.08, 0.28, 0.35, vg.mix(KRAFT, "#ffffff", 0.18), false);
+    } else {
+      g.fillStyle = g.createPattern(flutes, "repeat"); g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+      for (let i = 0; i < 260; i++) rect(rand() * 8, rand() * 8, 0.02 + rand() * 0.05, 0.012, vg.mix(colours.ground, "#2a1b0a", 0.3), false);
+    }
+  });
+  const map = textureFrom(c);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshLambertMaterial({ map }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, 1.6);
+  floor.receiveShadow = true;
+  scene.add(floor);
+}
+
+// backdrop: sky, sun and clouds
+const backdrop = flat(art(9, 6, ({ rect, disc }) => {
+  const bands = pixel ? 12 : 1;
+  for (let i = 0; i < bands; i++) rect(0, (i * 6) / bands, 9, 6 / bands + 0.02, pixel ? vg.mix(vg.mix(sky, "#ffffff", 0.4), sky, i / (bands - 1)) : sky, false);
+  disc(3.72, 2.5, 0.26, colours.accent, !pixel);
+  for (let i = 0; i < 7; i++) {
+    const x = 1 + i * 1.15 + rand() * 0.4, y = 2.0 + rand() * 1.4;
+    for (const [dx, dy, r] of [[0, 0, 0.17], [0.19, -0.03, 0.12], [-0.18, -0.04, 0.11]]) disc(x + dx, y + dy, r, pixel ? "#eef6ff" : "#f4ead8", false);
+  }
+}), 9, 6, 0, -0.1, -2.4, { cast: false, unlit: true });
+
+// far hills
+flat(art(7, 1.4, ({ disc, poly }) => {
+  for (let i = 0; i < 8; i++) disc(i * 0.95 + rand() * 0.3, 0.05 + rand() * 0.15, 0.55 + rand() * 0.3, vg.mix(colours.ground, sky, 0.45));
+  poly([[0, 0], [7, 0], [7, 0.2], [0, 0.2]], vg.mix(colours.ground, sky, 0.3), false);
+}), 7, 1.4, 0, 0, -1.7, { thickness: pixel ? 0 : 0.05 });
+
+// houses and trees standing behind the actor, either side of the centre
+function house(x, z, scale, wall) {
+  flat(art(0.6, 0.75, ({ rect, poly }) => {
+    rect(0.08, 0.02, 0.44, 0.42, wall);
+    poly([[0.02, 0.42], [0.3, 0.7], [0.58, 0.42]], colours.shirt);
+    rect(0.25, 0.02, 0.11, 0.18, KRAFT_DARK);
+    for (const wx of [0.13, 0.39]) rect(wx, 0.24, 0.09, 0.09, colours.accent);
+  }), 0.6 * scale, 0.75 * scale, x, 0, z, { thickness: pixel ? 0 : 0.04 });
+}
+function tree(x, z, scale) {
+  flat(art(0.5, 0.9, ({ rect, poly }) => {
+    rect(0.21, 0.02, 0.08, 0.24, KRAFT_DARK);
+    const green = vg.mix(colours.ground, "#0e3b2a", 0.35);
+    for (const [y, w] of [[0.18, 0.23], [0.38, 0.19], [0.57, 0.14]]) poly([[0.25 - w, y], [0.25, y + 0.3], [0.25 + w, y]], green);
+  }), 0.5 * scale, 0.9 * scale, x, 0, z, { thickness: pixel ? 0 : 0.04 });
+}
+house(-1.15, -1.15, 1.05, "#f3e2c2"); house(1.2, -1.25, 1.15, vg.mix(colours.accent, "#ffffff", 0.55)); house(-2.4, -1.0, 0.9, "#e8eefc"); house(2.5, -0.95, 0.95, "#f3e2c2");
+tree(-0.66, -0.85, 0.9); tree(0.78, -0.75, 1.0); tree(-1.75, -0.55, 1.15); tree(1.85, -0.5, 1.05);
+// foreground tufts, below the actor's feet line
+for (const [x, z] of [[-0.75, 0.42], [-0.2, 0.62], [0.55, 0.5], [0.98, 0.35], [-1.5, 0.3], [1.6, 0.55]]) {
+  flat(art(0.3, 0.14, ({ poly }) => poly([[0, 0], [0.04, 0.1], [0.08, 0.04], [0.14, 0.13], [0.19, 0.04], [0.25, 0.11], [0.3, 0]], vg.mix(colours.ground, "#0e3b2a", 0.25))), 0.3, 0.14, x, 0, z);
+}
+
+// cardboard box: side flaps and a top valance just inside the frame edges
+const halfWide = W / 2 / ST.s;
+const flaps = [];
+if (!pixel) {
+  const card = (g, width, height) => {
+    g.rect(0, 0, width, height, KRAFT, false);
+    g.g.fillStyle = g.g.createPattern(flutes, "repeat"); g.g.fillRect(0, 0, g.g.canvas.width, g.g.canvas.height);
+  };
+  const flap = 0.12;
+  for (const side of [-1, 1]) {
+    const piece = flat(art(flap, 3.4, (g) => { card(g, flap, 3.4); g.rect(side < 0 ? flap - 0.02 : 0, 0, 0.02, 3.4, KRAFT_DARK, false); }), flap, 3.4, side * (halfWide - 0.02), -0.2, 0.12, { thickness: 0.07, receive: false, cast: false });
+    flaps.push({ group: piece.group, x: side * (halfWide - 0.02) });
+  }
+}
+
+const player = flat(actor, AW, AH, (AREA.x0 + AREA.x1) / 2, -AREA.y1, 0, { thickness: pixel ? 0 : 0.045, receive: false });
+const lamp = new THREE.PointLight("#ffd58a", 0, 3, 1.4);
+scene.add(lamp);
+
+// ---- camera: one stage unit at the actor plane is ST.s pixels, feet on the stage ground line -------
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.2, 40);
+const FOCAL = H / 2 / Math.tan(THREE.MathUtils.degToRad(15));
+const DIST = FOCAL / ST.s, EYE = 0.8;
+const horizon = ST.ground - ST.s * EYE;
+function frameCamera(dx, push) {
+  camera.position.set(dx, EYE, DIST * (1 - 0.06 * push));
+  camera.rotation.set(0, 0, 0);
+  camera.setViewOffset(W, H, 0, H / 2 - horizon, W, H);
+  camera.updateMatrixWorld(true);
+}
+function screen(x, y, z) {
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  return [(v.x * 0.5 + 0.5) * W, (0.5 - v.y * 0.5) * H];
+}
+
+// ---- type ------------------------------------------------------------------------------------------------------------
+const blocks = stg.fitCopy(ctx, L.text, unit, copy);
+const panel = pixel ? "#181230" : "#fbf4e4";
+const ink = pixel ? "#fdf6e3" : "#2b1d10";
+function captionCard(item) {
+  if (!item) return;
+  const { block, enter, kind } = item;
+  const padX = unit * 0.036, padY = unit * 0.026;
+  const w = block.width + padX * 2, h = block.height + padY * 2;
+  const cx = L.text.x + L.text.w / 2;
+  const room = kind === "title" ? L.text.titleH : L.text.h;
+  const top = L.text.y + Math.max(0, (room - block.height) / 2) - padY;
+  ctx.save();
+  ctx.globalAlpha = vg.clamp(enter * 2);
+  ctx.translate(0, (1 - vg.clamp(enter)) * unit * 0.03);
+  ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = unit * 0.02; ctx.shadowOffsetY = unit * 0.008;
+  if (pixel) {
+    const s = Math.max(2, Math.round(unit / 180));
+    ctx.fillStyle = panel; ctx.fillRect(cx - w / 2, top + s * 2, w, h - s * 4); ctx.fillRect(cx - w / 2 + s * 2, top, w - s * 4, h);
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = colours.accent; ctx.lineWidth = s; ctx.strokeRect(cx - w / 2 + s * 2, top + s * 2, w - s * 4, h - s * 4);
+  } else {
+    vg.roundRect(ctx, cx - w / 2, top, w, h, unit * 0.008); ctx.fillStyle = panel; ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = colours.shirt; ctx.fillRect(cx - unit * 0.08, top - unit * 0.012, unit * 0.16, unit * 0.025);
+  }
+  ctx.shadowColor = "transparent";
+  vg.drawLines(ctx, block, cx, top + padY, { color: ink, align: "center", alpha: vg.clamp(enter * 2) });
+  ctx.restore();
+}
+
+const soft = document.createElement("canvas");
+soft.width = Math.round(W / 4); soft.height = Math.round(H / 4);
+const sg = soft.getContext("2d");
+function shallowFocus() {   // blur the far sky and near ground, keep the actor band sharp
+  sg.globalCompositeOperation = "source-over";
+  sg.clearRect(0, 0, soft.width, soft.height);
+  sg.filter = "blur(2px)"; sg.drawImage(gl.domElement, 0, 0, soft.width, soft.height); sg.filter = "none";
+  sg.globalCompositeOperation = "destination-in";
+  const g = sg.createLinearGradient(0, 0, 0, soft.height);
+  const foot = ST.ground / H;
+  g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(Math.max(0.01, (ST.ground - ST.s * 1.55) / H), "rgba(0,0,0,0)");
+  g.addColorStop(Math.min(0.97, foot + 0.05), "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,1)");
+  sg.fillStyle = g; sg.fillRect(0, 0, soft.width, soft.height);
+  ctx.drawImage(soft, 0, 0, W, H);
+}
+
+vg.loop((t) => {
+  const sc = rig.scene(tl, t, { problem: P.problem, goal: P.goal, seed, cadence: P.cadence });
+  paintActor(sc.parts);
+  player.map.needsUpdate = true;
+
+  const [, setup, conflict, payoff] = tl.segments;
+  const pan = vg.ease.inOutSine(vg.clamp((t - setup.start) / (setup.len * 0.5)));
+  const push = vg.ease.inOutSine(vg.clamp((t - conflict.start) / conflict.len)) - vg.ease.inOutCubic(vg.clamp((t - payoff.start - payoff.len * 0.35) / 0.7));
+  frameCamera(((pan - 0.5) * 0.16 + Math.sin(t * 0.35) * 0.03) * P.camera, Math.max(0, push) * P.camera);
+  for (const flap of flaps) flap.group.position.x = flap.x * (1 - 0.06 * Math.max(0, push) * P.camera) + camera.position.x;   // the box frames every shot
+
+  const dark = sc.darkness;
+  ambient.intensity = 2.35 * (1 - dark * 0.8);
+  sun.intensity = 1.8 * (1 - dark * 0.85);
+  backdrop.group.children[0].material.color.setScalar(1 - dark * 0.8);
+  const [hx, hy] = sc.joints.head;
+  lamp.position.set(hx, -hy + 0.1, 0.5);
+  lamp.intensity = dark * 1.6;
+
+  gl.render(scene, camera);
+  ctx.drawImage(gl.domElement, 0, 0);
+  if (pixel) shallowFocus();
+  if (dark > 0) {
+    const [sx, sy] = screen(hx, -hy - 0.2, 0);
+    stg.darken(ctx, sx, sy, ST.s * 0.95, dark);
+  }
+  vg.vignette(ctx, 0.22);
+  captionCard(stg.copyFor(sc.segment, blocks));
+});
+</script>
+</body>
+</html>

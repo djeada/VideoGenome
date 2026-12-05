@@ -1,0 +1,301 @@
+<!doctype html>
+<!--
+  Paper pop-up explainer: a book lies open; for each step a page turns and
+  layered paper pieces fold up from it, each hinged on its own line, creased and
+  casting a shadow, with a paper label card below. The recap stands all three on
+  one spread.
+
+  The geometry is real: pieces are flat polygons rotated about their hinges and
+  projected through a perspective camera. The paper is simulated.
+
+  Beats at duration D: title [0, intro) with intro = clamp(D*0.11, 1.6, 2.6),
+  three equal beats, then the recap for outro = clamp(D*0.2, 3, 4.5). A page
+  turns during the first 0.55 s of each beat; the pieces rise from 0.46 s to about 1.4 s.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+
+const { P, W, H, D, unit, seed } = vg.setup({
+  title: "How rain becomes a river", labels: ["Clouds gather", "Streams run", "A river forms"],
+  notes: ["Water vapour cools high up", "Rain flows downhill", "Streams join on the way"],
+  motifs: ["cloud", "mountain", "boat"], summary: "Every drop finds the sea", source: "",
+  palette: ["#2f5d73", "#f4ead8", "#e2674a", "#5b9b6b", "#f0b84b", "#5d86b8", "#2b2430"],
+});
+const ctx = vg.canvas2d();
+const [TABLE, PAGE, RED, GREEN, GOLD, BLUE, INK_IN] = P.palette;
+const INK = vg.readable(PAGE, [INK_IN, "#1c1720"]);
+const WHITE = vg.mix(PAGE, "#ffffff", 0.65);
+const C = { red: RED, green: GREEN, gold: GOLD, blue: BLUE, ink: INK, white: WHITE, page: PAGE,
+  deep: vg.mix(GREEN, INK, 0.35), sky: vg.mix(BLUE, "#ffffff", 0.55), wood: vg.mix(RED, GOLD, 0.45) };
+
+const labels = P.labels.map((s) => String(s).trim()), notes = P.notes.map((s) => String(s).trim());
+if (labels.length !== 3 || notes.length !== 3 || P.motifs.length !== 3) throw new Error("paper-popup: give three labels, notes and motifs");
+if (labels.some((s) => !s)) throw new Error("paper-popup: every step needs a label");
+
+// ---- paper pieces, in hinge coordinates: u right of centre, v up from the hinge ------------------------
+const ring = (cu, cv, ru, rv, n = 22, from = 0, to = Math.PI * 2) =>
+  Array.from({ length: n }, (_, i) => { const a = from + ((to - from) * i) / (to - from >= Math.PI * 2 ? n : n - 1); return [cu + Math.cos(a) * ru, cv + Math.sin(a) * rv]; });
+const box = (u, v, w, h) => [[u, v], [u + w, v], [u + w, v + h], [u, v + h]];
+const S = (c, pts, crease) => ({ c, pts, crease });
+const stem = (h, w = 0.045, c = "page") => S(c, box(-w / 2, 0, w, h));
+
+const MOTIFS = {
+  house: [S("white", box(-0.28, 0, 0.56, 0.38), 0), S("red", [[-0.36, 0.36], [0, 0.66], [0.36, 0.36]], 0), S("wood", box(-0.07, 0, 0.14, 0.2)), S("blue", box(-0.22, 0.18, 0.11, 0.11)), S("blue", box(0.11, 0.18, 0.11, 0.11))],
+  tree: [S("wood", box(-0.06, 0, 0.12, 0.3), 0), S("green", [[-0.34, 0.2], [0, 0.55], [0.34, 0.2]], 0), S("deep", [[-0.28, 0.38], [0, 0.7], [0.28, 0.38]], 0), S("green", [[-0.2, 0.55], [0, 0.82], [0.2, 0.55]], 0)],
+  sun: [stem(0.3), S("gold", Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2, r = i % 2 ? 0.23 : 0.33; return [Math.cos(a) * r, 0.48 + Math.sin(a) * r]; })), S("white", ring(0, 0.48, 0.15, 0.15)), S("gold", ring(0, 0.48, 0.1, 0.1))],
+  cloud: [stem(0.4, 0.028, "sky"), S("white", ring(-0.18, 0.46, 0.18, 0.14)), S("white", ring(0.17, 0.47, 0.2, 0.15)), S("white", ring(0, 0.56, 0.22, 0.2)), S("white", box(-0.28, 0.34, 0.58, 0.13)),
+    ...[-0.17, 0.02, 0.21].map((u, i) => S("blue", [[u, 0.28 - (i % 2) * 0.05], [u - 0.045, 0.19 - (i % 2) * 0.05], [u - 0.02, 0.15 - (i % 2) * 0.05], [u + 0.02, 0.16 - (i % 2) * 0.05], [u + 0.032, 0.2 - (i % 2) * 0.05]]))],
+  mountain: [S("blue", [[-0.5, 0], [-0.12, 0.6], [0.2, 0]], -0.12), S("deep", [[-0.12, 0], [0.18, 0.74], [0.52, 0]], 0.18), S("white", [[0.08, 0.5], [0.18, 0.74], [0.285, 0.5], [0.23, 0.54], [0.18, 0.49], [0.13, 0.55]], 0.18), S("white", [[-0.2, 0.47], [-0.12, 0.6], [-0.045, 0.46], [-0.1, 0.5], [-0.14, 0.45]], -0.12)],
+  boat: [S("wood", box(-0.015, 0.2, 0.03, 0.55)), S("white", [[0.03, 0.27], [0.03, 0.75], [0.34, 0.27]], 0.13), S("red", [[-0.03, 0.27], [-0.03, 0.62], [-0.27, 0.27]], -0.12), S("gold", [[-0.4, 0.24], [0.4, 0.24], [0.26, 0.04], [-0.26, 0.04]], 0), S("blue", [[-0.48, 0], [-0.48, 0.07], [-0.32, 0.11], [-0.16, 0.06], [0, 0.11], [0.16, 0.06], [0.32, 0.11], [0.48, 0.07], [0.48, 0]])],
+  bird: [stem(0.34), S("red", [[-0.3, 0.46], [-0.02, 0.36], [0.2, 0.44], [0.24, 0.54], [0.14, 0.6], [0.02, 0.52]], 0), S("gold", [[0.24, 0.54], [0.36, 0.52], [0.23, 0.48]]), S("white", [[-0.1, 0.45], [-0.2, 0.76], [0.1, 0.49]], -0.08), S("red", [[-0.3, 0.46], [-0.46, 0.56], [-0.4, 0.4]]), S("ink", ring(0.16, 0.53, 0.018, 0.018, 10))],
+  bulb: [S("blue", box(-0.09, 0, 0.18, 0.09)), S("page", box(-0.11, 0.09, 0.22, 0.08)), S("blue", box(-0.1, 0.17, 0.2, 0.05)), S("gold", [[-0.12, 0.22], [0.12, 0.22], ...ring(0, 0.47, 0.25, 0.25, 18, -0.75, Math.PI + 0.75)], 0), S("white", [[-0.06, 0.24], [-0.1, 0.46], [-0.03, 0.4], [0, 0.46], [0.03, 0.4], [0.1, 0.46], [0.06, 0.24], [0.035, 0.24], [0.05, 0.36], [0, 0.31], [-0.05, 0.36], [-0.035, 0.24]])],
+  book: [S("red", [[-0.46, 0.06], [0, 0], [0.46, 0.06], [0.46, 0.52], [0, 0.46], [-0.46, 0.52]], 0), S("white", [[-0.41, 0.11], [-0.02, 0.06], [-0.02, 0.5], [-0.41, 0.56]]), S("white", [[0.02, 0.06], [0.41, 0.11], [0.41, 0.56], [0.02, 0.5]]),
+    ...[0.2, 0.29, 0.38].flatMap((v) => [S("blue", [[-0.35, v + 0.045], [-0.08, v + 0.012], [-0.08, v + 0.034], [-0.35, v + 0.067]]), S("blue", [[0.08, v + 0.012], [0.35, v + 0.045], [0.35, v + 0.067], [0.08, v + 0.034]])])],
+  gear: [stem(0.2), S("blue", Array.from({ length: 40 }, (_, i) => { const a = (Math.floor((i + 1) / 2) / 20) * Math.PI * 2, r = Math.floor(i / 2) % 2 ? 0.25 : 0.33; return [Math.cos(a) * r, 0.44 + Math.sin(a) * r]; })), S("white", ring(0, 0.44, 0.14, 0.14)), S("red", ring(0, 0.44, 0.065, 0.065))],
+  person: [S("blue", box(-0.13, 0, 0.1, 0.22)), S("blue", box(0.03, 0, 0.1, 0.22)), S("red", [[-0.22, 0.2], [0.22, 0.2], [0.14, 0.52], [-0.14, 0.52]], 0), S("wood", ring(0, 0.65, 0.13, 0.14)), S("ink", [[-0.14, 0.67], [-0.11, 0.77], [0, 0.81], [0.12, 0.76], [0.14, 0.66], [0.07, 0.72], [-0.05, 0.71]]), S("ink", ring(-0.045, 0.65, 0.016, 0.016, 8)), S("ink", ring(0.045, 0.65, 0.016, 0.016, 8))],
+  envelope: [stem(0.2), S("white", box(-0.38, 0.17, 0.76, 0.5), 0), S("page", [[-0.38, 0.17], [0, 0.47], [0.38, 0.17]]), S("gold", [[-0.38, 0.67], [0, 0.36], [0.38, 0.67]], 0), S("red", ring(0, 0.41, 0.075, 0.075))],
+};
+for (const name of P.motifs) if (!MOTIFS[name]) throw new Error(`paper-popup: unknown motif "${name}"`);
+
+const hill = (c, h, bumps, w = 0.92, phase = 0) => [S(c, [[-w, 0], ...Array.from({ length: 25 }, (_, i) => {
+  const k = i / 24; return [-w + 2 * w * k, h * (0.62 + 0.38 * Math.abs(Math.sin(k * Math.PI * bumps + phase))) * (0.35 + 0.65 * Math.sin(Math.PI * (0.08 + 0.84 * k)))];
+}), [w, 0]])];
+const tuft = (c, key) => { const r = vg.rng(seed + key); const pts = [[-0.9, 0]];
+  for (let i = 0; i < 26; i++) { const u = -0.9 + (1.8 * (i + 0.5)) / 26; pts.push([u - 0.03, 0.025 + r() * 0.02], [u, 0.06 + r() * 0.06]); }
+  pts.push([0.9, 0.02], [0.9, 0]); return [S(c, pts)]; };
+
+// A set is a stack of hinged layers: where the hinge is (z), how late it rises.
+function stage(motif, variant) {
+  return [
+    { z: -0.5, x: 0, scale: 1, delay: 0, shapes: hill("sky", 0.5, 2 + variant, 0.9, variant) },
+    { z: -0.3, x: 0, scale: 1, delay: 0.08, shapes: hill(variant === 1 ? "deep" : "green", 0.3, 3, 0.86, variant * 2) },
+    { z: -0.02, x: 0, scale: 1.22, delay: 0.2, shapes: MOTIFS[motif] },
+    { z: 0.38, x: 0, scale: 1, delay: 0.3, shapes: tuft(variant === 2 ? "deep" : "green", variant + 5) },
+  ];
+}
+const sets = P.motifs.map((m, i) => stage(m, i));
+const opening = [
+  { z: -0.46, x: 0, scale: 1, delay: 0, shapes: hill("sky", 0.55, 3) },
+  { z: -0.24, x: 0.45, scale: 0.8, delay: 0.1, shapes: MOTIFS.sun },
+  { z: -0.06, x: 0, scale: 1, delay: 0.18, shapes: hill("green", 0.26, 4, 0.86, 1) },
+  { z: 0.16, x: -0.42, scale: 0.7, delay: 0.26, shapes: MOTIFS.tree },
+  { z: 0.4, x: 0, scale: 1, delay: 0.32, shapes: tuft("deep", 9) },
+];
+
+// ---- camera ----------------------------------------------------------------------------------------------------------
+const portrait = H > W * 1.2, landscape = W > H * 1.2;
+const view = portrait ? { cx: W / 2, cy: H * 0.445, w: W * 0.96, h: H * 0.34 }
+  : landscape ? { cx: W / 2, cy: H * 0.47, w: W * 0.74, h: H * 0.56 }
+    : { cx: W / 2, cy: H * 0.47, w: W * 0.94, h: H * 0.5 };
+const PITCH = 0.5, DIST = 5.5;
+const FOCAL = Math.min(view.w / 2.2, view.h / 1.35) * DIST;
+const sin = Math.sin(PITCH), cos = Math.cos(PITCH), TARGET = [0, 0.3, 0];
+function project([x, y, z]) {
+  const dy = y - TARGET[1], dz = z - TARGET[2];
+  const depth = DIST - dy * sin - dz * cos;
+  return [view.cx + (x * FOCAL) / depth, view.cy - ((dy * cos - dz * sin) * FOCAL) / depth];
+}
+const norm = (v) => { const m = Math.hypot(...v); return v.map((k) => k / m); };
+const LIGHT = norm([-0.45, 0.78, 0.43]);
+const trace = (pts) => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = project(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); };
+const tint = (colour, k) => (k >= 0 ? vg.mix(colour, "#ffffff", Math.min(0.5, k)) : vg.mix(colour, "#140c18", Math.min(0.6, -k)));
+
+const grain = (() => {   // paper fibre, laid over everything
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d"), r = vg.rng(seed + 21);
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.09)" : "rgba(40,20,10,0.07)";
+    g.fillRect(r() * 256, r() * 256, 1 + r() * 4, 1);
+  }
+  return ctx.createPattern(c, "repeat");
+})();
+
+// ---- the book ----------------------------------------------------------------------------------------------------------
+const PX = 1.06, PZ = 0.68;
+const leaf = (x0, x1, y = 0, z = PZ) => [[x0, y, -z], [x1, y, -z], [x1, y, z], [x0, y, z]];
+function book() {
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = unit * 0.05; ctx.shadowOffsetY = unit * 0.02;
+  trace(leaf(-PX - 0.06, PX + 0.06, -0.05, PZ + 0.06)); ctx.fillStyle = tint(RED, -0.3); ctx.fill();
+  ctx.restore();
+  for (let k = 3; k >= 1; k--) { trace(leaf(-PX - 0.008 * k, PX + 0.008 * k, -0.012 * k, PZ + 0.006 * k)); ctx.fillStyle = tint(PAGE, k % 2 ? -0.12 : 0); ctx.fill(); }
+  trace(leaf(-PX, 0)); ctx.fillStyle = PAGE; ctx.fill();
+  trace(leaf(0, PX)); ctx.fillStyle = tint(PAGE, -0.04); ctx.fill();
+  for (const [x0, x1] of [[-0.14, 0], [0, 0.14]]) {
+    const a = project([x0, 0, 0]), b = project([x1, 0, 0]);
+    const g = ctx.createLinearGradient(a[0], 0, b[0], 0);
+    g.addColorStop(x0 < 0 ? 0 : 1, "rgba(60,30,20,0)"); g.addColorStop(x0 < 0 ? 1 : 0, "rgba(60,30,20,0.22)");
+    trace(leaf(x0, x1)); ctx.fillStyle = g; ctx.fill();
+  }
+}
+function turningPage(k) {   // the right page swings over the spine
+  if (k <= 0 || k >= 1) return;
+  const a = vg.ease.inOutSine(k) * Math.PI;
+  const x = Math.cos(a) * PX, y = Math.sin(a) * PX * 0.85;
+  ctx.save();
+  trace([[0, 0, -PZ], [x, 0, -PZ], [x, 0, PZ], [0, 0, PZ]]); ctx.fillStyle = "rgba(40,20,30,0.14)"; ctx.fill();
+  trace([[0, 0.002, -PZ], [x, y, -PZ], [x, y, PZ], [0, 0.002, PZ]]);
+  ctx.fillStyle = tint(PAGE, a < Math.PI / 2 ? -0.18 * Math.sin(a) : 0.08 * Math.sin(a)); ctx.fill();
+  ctx.strokeStyle = "rgba(80,50,40,0.35)"; ctx.lineWidth = Math.max(1, unit * 0.0015); ctx.stroke();
+  ctx.restore();
+}
+
+// Draw hinged layers. `rise(delay)` gives each layer's fold, 0 flat to 1 upright (may overshoot).
+function popup(layers, rise, { x = 0, scale = 1, shadowAlpha = 0.2 } = {}) {
+  const placed = layers.map((layer) => {
+    const lift = rise(layer.delay);
+    if (lift <= 0.001) return null;
+    const angle = (lift * Math.PI) / 2, k = layer.scale * scale;
+    const to3 = ([u, v]) => [x + layer.x * scale + u * k, v * k * Math.sin(angle) + 0.004, layer.z * scale - v * k * Math.cos(angle)];
+    return { layer, angle, to3 };
+  }).filter(Boolean);
+  ctx.save();   // shadows first, only on the pages
+  trace(leaf(-PX, PX)); ctx.clip();
+  ctx.fillStyle = `rgba(50,25,40,${shadowAlpha})`;
+  for (const { layer, to3 } of placed) {
+    ctx.beginPath();
+    for (const shape of layer.shapes) {
+      shape.pts.forEach((p, i) => {
+        const q = to3(p), t = q[1] / LIGHT[1];
+        const [sx, sy] = project([q[0] - LIGHT[0] * t, 0, q[2] - LIGHT[2] * t]);
+        if (i) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy);
+      });
+      ctx.closePath();
+    }
+    ctx.fill();
+  }
+  ctx.restore();
+  for (const { layer, angle, to3 } of placed) {
+    const lit = Math.max(0, Math.cos(angle) * LIGHT[1] + Math.sin(angle) * LIGHT[2]);
+    const shade = (lit - 0.43) * 0.5;
+    for (const shape of layer.shapes) {
+      const pts = shape.pts.map(to3);
+      trace(pts);
+      ctx.fillStyle = tint(C[shape.c], shade); ctx.fill();
+      if (shape.crease !== undefined) {   // one side of a folded piece catches less light
+        const at = project(to3([shape.crease, 0]))[0], top = project(to3([shape.crease, 1]))[0];
+        ctx.save(); trace(pts); ctx.clip();
+        ctx.beginPath();
+        const y0 = project(to3([shape.crease, -0.2]))[1], y1 = project(to3([shape.crease, 1.2]))[1];
+        ctx.moveTo(at, y0); ctx.lineTo(top, y1); ctx.lineTo(W, y1); ctx.lineTo(W, y0); ctx.closePath();
+        ctx.fillStyle = "rgba(30,12,40,0.17)"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(at, y0); ctx.lineTo(top, y1);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = Math.max(1, unit * 0.002); ctx.stroke();
+        ctx.restore();
+        trace(pts);
+      }
+      ctx.strokeStyle = "rgba(255,252,240,0.75)"; ctx.lineWidth = Math.max(1, unit * 0.0022); ctx.lineJoin = "round"; ctx.stroke();
+    }
+    const a = project(to3([layer.shapes[0].pts[0][0], 0])), b = project(to3([layer.shapes[0].pts.at(-1)[0], 0]));
+    ctx.strokeStyle = "rgba(70,40,30,0.22)"; ctx.lineWidth = Math.max(1, unit * 0.002);
+    ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+  }
+}
+
+// ---- type on paper cards ---------------------------------------------------------------------------------------------------------
+const M = unit * 0.06;
+const L = portrait ? { titleY: H * 0.18, titleH: H * 0.095, cardY: H * 0.705, cardH: H * 0.13, w: W - M * 2 }
+  : landscape ? { titleY: H * 0.11, titleH: H * 0.14, cardY: H * 0.855, cardH: H * 0.2, w: W * 0.82 }
+    : { titleY: H * 0.115, titleH: H * 0.15, cardY: H * 0.855, cardH: H * 0.2, w: W - M * 2 };
+const fit = (text, maxSize, minSize, maxWidth, maxHeight, maxLines, label, weight = 800) =>
+  vg.fit(ctx, text, { maxSize, minSize, maxWidth, maxHeight, maxLines, weight, leading: 1.14, label });
+const title = fit(String(P.title).trim(), unit * 0.08, unit * 0.042, L.w - M * 1.4, L.titleH, 2, "title", 850);
+const labelSize = Math.min(...labels.map((s) => fit(s, unit * 0.064, unit * 0.036, L.w - M * 1.4, L.cardH * 0.55, 2, "label").size));
+const labelBlocks = labels.map((s) => fit(s, labelSize, unit * 0.036, L.w - M * 1.4, L.cardH * 0.55, 2, "label"));
+const noteSize = Math.min(unit * 0.042, ...notes.filter(Boolean).map((s) => fit(s, unit * 0.042, unit * 0.028, L.w - M * 1.4, L.cardH * 0.45, 2, "note", 500).size));
+const noteBlocks = notes.map((s) => (s ? fit(s, noteSize, unit * 0.028, L.w - M * 1.4, L.cardH * 0.45, 2, "note", 500) : null));
+const summaryText = String(P.summary || "").trim(), sourceText = String(P.source || "").trim();
+const summary = summaryText ? fit(summaryText, unit * 0.058, unit * 0.034, L.w - M * 1.4, L.cardH * 0.7, landscape ? 1 : 2, "summary", 850) : null;
+const source = sourceText ? fit(sourceText, unit * 0.027, unit * 0.021, L.w - M, unit * 0.075, 2, "source", 500) : null;
+const tagWidth = Math.min((0.7 * FOCAL) / DIST, unit * 0.34) * 0.95;
+const tagSize = Math.min(...labels.map((s) => fit(s, unit * 0.036, unit * 0.019, tagWidth - unit * 0.02, unit * 0.095, 2, "label").size));
+const tags = labels.map((s) => fit(s, tagSize, unit * 0.019, tagWidth - unit * 0.02, unit * 0.095, 2, "label"));
+
+// A cut paper card: slightly irregular edges and a soft shadow, with its blocks stacked inside.
+function card(cy, blocks, { enter = 1, band = null, fill = WHITE, key = 1, width } = {}) {
+  const list = blocks.filter(Boolean);
+  if (!list.length || enter <= 0) return;
+  const gap = unit * 0.014;
+  const w = width ?? Math.max(...list.map((b) => b.width)) + M * 1.3;
+  const h = list.reduce((s, b) => s + b.height, 0) + gap * (list.length - 1) + M * 0.8;
+  const r = vg.rng(seed + key * 31);
+  ctx.save();
+  ctx.globalAlpha = vg.clamp(enter);
+  ctx.translate(W / 2, cy + (1 - vg.ease.outBack(vg.clamp(enter))) * unit * 0.05);
+  ctx.rotate((r() - 0.5) * 0.018);
+  ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = unit * 0.022; ctx.shadowOffsetY = unit * 0.01;
+  ctx.beginPath();
+  const j = () => (r() - 0.5) * unit * 0.008;
+  ctx.moveTo(-w / 2 + j(), -h / 2 + j()); ctx.lineTo(j(), -h / 2 + j()); ctx.lineTo(w / 2 + j(), -h / 2 + j());
+  ctx.lineTo(w / 2 + j(), h / 2 + j()); ctx.lineTo(j(), h / 2 + j()); ctx.lineTo(-w / 2 + j(), h / 2 + j()); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.shadowColor = "transparent";
+  if (band) { ctx.fillStyle = band; ctx.fillRect(-w * 0.12, -h / 2 - unit * 0.012, w * 0.24, unit * 0.026); }
+  let y = -h / 2 + M * 0.4;
+  list.forEach((b, i) => { vg.drawLines(ctx, b, 0, y, { color: i ? vg.mix(INK, fill, 0.14) : INK, align: "center" }); y += b.height + gap; });
+  ctx.restore();
+}
+
+// ---- timeline ------------------------------------------------------------------------------------------------------------------------
+const intro = vg.clamp(D * 0.11, 1.6, 2.6), outro = vg.clamp(D * 0.2, 3, 4.5);
+const beat = (D - intro - outro) / 3;
+if (beat < 2.2) throw new Error(`paper-popup: ${D}s is too short to read three steps`);
+const rising = (local, start) => (delay) => {
+  const k = vg.clamp((local - start - delay) / 0.62);
+  return k <= 0 ? 0 : vg.ease.outBack(k) * 0.97;
+};
+const folding = (left) => (delay) => vg.ease.inOutSine(vg.clamp((left - delay * 0.4) / 0.35)) * 0.97;
+
+const table = document.createElement("canvas");
+table.width = W; table.height = H;
+{
+  const g = table.getContext("2d");
+  const light = g.createRadialGradient(W * 0.3, H * 0.18, 0, W / 2, H / 2, Math.hypot(W, H) * 0.65);
+  light.addColorStop(0, tint(TABLE, 0.18)); light.addColorStop(1, tint(TABLE, -0.32));
+  g.fillStyle = light; g.fillRect(0, 0, W, H);
+}
+
+vg.loop((t) => {
+  ctx.drawImage(table, 0, 0);
+  book();
+  const end = intro + 3 * beat;
+  if (t < intro) {
+    const left = intro - t;
+    popup(opening, (d) => Math.min(folding(left)(d), 0.55 + 0.45 * rising(t, 0)(d)));   // already half open on frame 0
+    card(L.titleY, [title], { band: GOLD, key: 2 });
+  } else if (t < end) {
+    const i = Math.min(2, Math.floor((t - intro) / beat)), local = t - intro - i * beat, left = beat - local;
+    turningPage(local / 0.55);
+    popup(sets[i], (d) => Math.min(rising(local, 0.46)(d), folding(left)(d) || 0));
+    card(L.titleY, [title], { band: GOLD, key: 2 });
+    card(L.cardY, [labelBlocks[i], noteBlocks[i]], { enter: Math.min(vg.clamp((local - 0.55) / 0.35), vg.clamp(left / 0.25)), band: [RED, GREEN, BLUE][i], key: 5 + i });
+  } else {
+    const local = t - end;
+    turningPage(local / 0.55);
+    for (let i = 0; i < 3; i++) popup(sets[i].slice(2, 3), rising(local, 0.46 + i * 0.22), { x: (i - 1) * 0.7, scale: 0.72 });
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = project([(i - 1) * 0.7, 0, 0.16]);
+      const enter = vg.clamp((local - 0.7 - i * 0.22) / 0.35);
+      if (enter <= 0) continue;
+      ctx.save(); ctx.globalAlpha = enter;
+      ctx.fillStyle = WHITE; ctx.shadowColor = "rgba(0,0,0,0.25)"; ctx.shadowBlur = unit * 0.012; ctx.shadowOffsetY = unit * 0.006;
+      vg.roundRect(ctx, x - tagWidth / 2, y, tagWidth, tags[i].height + unit * 0.028, unit * 0.006); ctx.fill();
+      ctx.shadowColor = "transparent"; ctx.fillStyle = [RED, GREEN, BLUE][i]; ctx.fillRect(x - tagWidth / 2, y, tagWidth, unit * 0.008);
+      vg.drawLines(ctx, tags[i], x, y + unit * 0.018, { color: INK, align: "center" });
+      ctx.restore();
+    }
+    card(L.titleY, [title], { band: GOLD, key: 2 });
+    card(L.cardY, [summary, source], { enter: vg.clamp((local - 1.3) / 0.4), band: GOLD, key: 11 });
+  }
+  ctx.fillStyle = grain; ctx.fillRect(0, 0, W, H);
+});
+</script>
+</body>
+</html>

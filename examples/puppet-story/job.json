@@ -1,0 +1,20 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.puppet-story",
+  "template": "social.puppet-story",
+  "template_version": "0.1.0",
+  "inputs": {
+    "title": "The knot that came loose",
+    "setup_line": "Ade set out to finish a gift for Gran.",
+    "trouble_line": "The string tied itself in knots.",
+    "payoff_line": "One patient pull, and it came free.",
+    "signoff": "Paper Street Makers",
+    "trouble": "tangle",
+    "prize": "heart",
+    "look": "paper-cutout",
+    "score": "warm"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

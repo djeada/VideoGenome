@@ -87,6 +87,15 @@ class Service:
         entry = get(genome_id)
         return {**entry.describe(), "prompt_text": entry.prompt()}
 
+    def styles(self, **filters: object) -> list[dict]:
+        from videogenome import styles
+        return styles.library(template_dirs=self.template_dirs, **filters)
+
+    def style(self, name: str) -> dict:
+        from videogenome import styles
+        row = styles.detail(name, template_dirs=self.template_dirs)
+        return {**row, "prompt_text": styles.prompt(row)}
+
     def templates(self) -> list[dict]:
         from videogenome.catalog import discover
         return [{k: e[k] for k in ("id", "version", "title", "description", "category", "tags", "duration_seconds",

@@ -35,6 +35,7 @@ exists, so it is always clear what you are getting:
 
 ~~~bash
 videogenome library            # every class by level
+videogenome styles             # named looks (pixel art, paper craft...), see docs/styles.md
 videogenome genome route-map   # one class: templates, recipes, what you bring, limits
 videogenome genome physics-sim --prompt   # the authoring prompt for an agent
 ~~~
@@ -153,6 +154,7 @@ code-animated sample job for visual review.
 ## Documentation
 
 - [Cockpits: Studio, MCP, CLI, capture](docs/cockpits.md)
+- [Styles: looks and motion, separate from story and delivery](docs/styles.md)
 - [Authoring a video class (genome, recipe, template)](docs/scene-authoring.md)
 - [Briefs and writers](docs/briefs-and-writers.md)
 - [Procedural recipes, scenes and capture](docs/procedural-recipes.md)

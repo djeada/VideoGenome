@@ -1,0 +1,43 @@
+{
+  "style_schema": "0.1.0",
+  "id": "isometric-vector",
+  "version": "0.1.0",
+  "title": "Isometric Vector",
+  "aliases": [
+    "isometric",
+    "flat isometric"
+  ],
+  "summary": "Crisp isometric blocks and machines assembling into a system diagram.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native vector graphics; not a CAD or engineering drawing.",
+  "look": {
+    "materials": "flat faces in three tones",
+    "texture": "none",
+    "lighting": "fixed three-tone shading",
+    "typography": "geometric sans",
+    "framing": "2:1 isometric grid"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "springy assembly",
+    "poses": "build and connect",
+    "camera": "pan on the grid"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-neon-3d",
+    "whiteboard-explainer"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "authoring": [
+    "Project world x, y, z with a 30 degree isometric matrix and sort faces back to front."
+  ]
+}

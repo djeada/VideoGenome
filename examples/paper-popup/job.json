@@ -1,0 +1,24 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.paper-popup",
+  "template": "educational.paper-popup",
+  "template_version": "0.1.0",
+  "inputs": {
+    "title": "How rain becomes a river",
+    "step_1": "Clouds gather",
+    "note_1": "Water vapour cools high up",
+    "motif_1": "cloud",
+    "step_2": "Streams run",
+    "note_2": "Rain flows downhill",
+    "motif_2": "mountain",
+    "step_3": "A river forms",
+    "note_3": "Streams join on the way",
+    "motif_3": "boat",
+    "summary": "Every drop finds the sea",
+    "source": "VideoGenome sample copy",
+    "look": "storybook"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

@@ -1,7 +1,7 @@
 {
   "recipe_schema": "0.1.0",
   "id": "scene.stat-reveal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Stat reveal: headline numbers (Canvas)",
   "description": "One to four headline statistics, each the hero of its own beat: digits roll like an odometer (or count up) and stop left to right, a gauge ring with lit ticks (or a bar) fills to the value when it is a share of a stated whole, the label rises in, and the hero slides out as the ring unwinds for the next number. A title and source line frame the piece, and a closing recap sets every number side by side. Any aspect ratio.",
   "media": ["video", "image"],
@@ -53,6 +53,7 @@
     "paper": {"palette": ["#F4F0E8", "#17181C", "#E4572E", "#6F6B63"], "grid": 0.35, "grain": 0.025},
     "ocean": {"palette": ["#06182A", "#EAF4FA", "#4CC9F0", "#86A3B8"]},
     "signal": {"palette": ["#0A0A0A", "#F2F2F2", "#C6FF3D", "#8C8C8C"], "meter": "bar", "grid": 0.15},
+    "counter-story": {"palette": ["#FAFAF7", "#101114", "#E4572E", "#62646B"], "meter": "none", "count": "count", "grid": 0, "grain": 0},
     "citrus": {"palette": ["#FFFCF3", "#1D1D1B", "#F29E0C", "#6E6A60"], "count": "count", "grain": 0.02}
   },
   "tags": ["scene", "data", "statistics", "numbers", "counter", "kpi", "canvas"],

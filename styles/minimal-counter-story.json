@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "minimal-counter-story",
+  "version": "0.1.0",
+  "title": "Minimal Counter Story",
+  "aliases": [
+    "Minimal Counter Story",
+    "counter",
+    "number story"
+  ],
+  "summary": "One number at a time counting up on a flat off-white field, then the set together with its source.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native motion graphics.",
+  "look": {
+    "palette": [
+      "#FAFAF7",
+      "#101114",
+      "#E4572E",
+      "#62646B"
+    ],
+    "materials": "flat colour",
+    "texture": "none",
+    "lighting": "flat",
+    "typography": "large bold sans numerals",
+    "framing": "generous space, one idea per beat"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "ease-out count that lands on the exact value",
+    "poses": "count, hold, reassemble",
+    "camera": "still"
+  },
+  "narratives": [
+    "data"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.stat-reveal",
+      "preset": "counter-story"
+    }
+  ],
+  "fallbacks": [
+    "sketchnote",
+    "whiteboard-explainer"
+  ],
+  "limits": [
+    "One to four numbers",
+    "Numbers, units and source come from the user verbatim"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

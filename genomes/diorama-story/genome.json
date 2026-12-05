@@ -1,0 +1,40 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "diorama-story",
+  "title": "Diorama story (HD pixel 3D and cardboard)",
+  "family": "story",
+  "summary": "A character micro-story staged in real depth: pixel sprites in a pixel-textured 3D set, or painted cardboard cut-outs standing in a card box.",
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1"
+  ],
+  "duration_seconds": [
+    15,
+    30
+  ],
+  "recipes": [
+    "scene.diorama-story"
+  ],
+  "templates": [
+    "social.diorama-story"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "Title, three beat captions and a sign-off from the brief"
+  ],
+  "techniques": [
+    "shared rig painted to a sprite texture",
+    "alpha-tested billboard planes with cast shadows",
+    "camera solved so stage units match screen pixels",
+    "layered cut-out thickness",
+    "shallow-focus blur"
+  ],
+  "gallery_share": "Pixel-sprite 3D and cardboard dioramas are popular short-story looks.",
+  "limits": [
+    "One character, four obstacles and four prizes",
+    "One fixed set (hills, houses, trees); no location changes",
+    "Simulated sprites and cardboard; not game footage or a photographed physical set",
+    "Software WebGL render time without a GPU"
+  ]
+}

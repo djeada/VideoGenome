@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "full-hand-drawn-animation",
+  "version": "0.1.0",
+  "title": "Full Hand-Drawn Animation",
+  "aliases": [
+    "frame-by-frame",
+    "traditional animation"
+  ],
+  "summary": "Every drawing made by an artist, with fluid posing, overlapping action and painted backgrounds.",
+  "family": "drawn",
+  "production": "physical",
+  "emulation": "An artist's craft. Code line-boil is not hand-drawn animation and must not be sold as it.",
+  "look": {
+    "materials": "drawn line and painted background",
+    "texture": "pencil or paint",
+    "lighting": "painted",
+    "typography": "hand lettering",
+    "framing": "cinematic staging"
+  },
+  "motion": {
+    "cadence": "12 to 24 drawings per second",
+    "interpolation": "none",
+    "easing": "animator's spacing",
+    "poses": "full acting",
+    "camera": "drawn or multiplane"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "limited-animation",
+    "stick-figure-story"
+  ],
+  "limits": [
+    "Needs an artist or an external generator with clear rights",
+    "No recipe"
+  ],
+  "rights": "The artist's rights apply; record the licence of every drawing.",
+  "needs": [
+    "Drawings or clips with a licence you can state"
+  ],
+  "authoring": [
+    "Write a storyboard and animatic first; keep characters original and do not imitate a named studio."
+  ]
+}

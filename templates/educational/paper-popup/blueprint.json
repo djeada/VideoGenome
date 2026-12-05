@@ -1,0 +1,442 @@
+{
+  "schema_version": "0.6.0",
+  "id": "educational.paper-popup",
+  "version": "0.1.0",
+  "title": "Paper pop-up explainer: three steps rise from a book (9:16)",
+  "category": "educational",
+  "description": "A 20-second explainer in a pop-up book: a title spread, then for each step a page turns and layered paper pieces fold up from their hinges under a cut-paper label and note, and finally all three figures stand together above the summary and source. Looks: storybook, kraft, origami pastel or midnight. Code-rendered (scene.paper-popup) with a procedural pad and cued page sounds. The paper is simulated.",
+  "tags": [
+    "educational",
+    "explainer",
+    "paper",
+    "craft",
+    "pop-up",
+    "origami",
+    "storybook",
+    "vertical",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What is being explained, under 40 characters"
+    },
+    "step_1": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the first step, under 22 characters, using the brief's own terms"
+    },
+    "note_1": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 1, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "motif_1": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "house",
+        "tree",
+        "sun",
+        "cloud",
+        "mountain",
+        "boat",
+        "bird",
+        "bulb",
+        "book",
+        "gear",
+        "person",
+        "envelope"
+      ],
+      "default": "bulb",
+      "description": "Paper figure that rises for step 1"
+    },
+    "step_2": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the second step, under 22 characters, using the brief's own terms"
+    },
+    "note_2": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 2, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "motif_2": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "house",
+        "tree",
+        "sun",
+        "cloud",
+        "mountain",
+        "boat",
+        "bird",
+        "bulb",
+        "book",
+        "gear",
+        "person",
+        "envelope"
+      ],
+      "default": "gear",
+      "description": "Paper figure that rises for step 2"
+    },
+    "step_3": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the third step, under 22 characters, using the brief's own terms"
+    },
+    "note_3": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One line about step 3, under 44 characters, only what the brief says; leave empty if it says nothing more"
+    },
+    "motif_3": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "house",
+        "tree",
+        "sun",
+        "cloud",
+        "mountain",
+        "boat",
+        "bird",
+        "bulb",
+        "book",
+        "gear",
+        "person",
+        "envelope"
+      ],
+      "default": "envelope",
+      "description": "Paper figure that rises for step 3"
+    },
+    "summary": {
+      "type": "string",
+      "required": true,
+      "description": "Closing takeaway, under 48 characters; no claim the brief does not make"
+    },
+    "source": {
+      "type": "string",
+      "required": true,
+      "description": "Where the facts come from, exactly as the brief names it (e.g. 'Town Charter, section 4'); under 52 characters",
+      "fill": "verbatim"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "storybook",
+        "kraft",
+        "origami-pastel",
+        "midnight"
+      ],
+      "default": "storybook",
+      "description": "Papers: storybook (bright on teal), kraft (brown kraft), origami-pastel (soft pastels) or midnight (on deep navy)"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The pop-up animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.paper-popup",
+          "preset": "{{look}}",
+          "params": {
+            "title": "{{title}}",
+            "labels": [
+              "{{step_1}}",
+              "{{step_2}}",
+              "{{step_3}}"
+            ],
+            "notes": [
+              "{{note_1}}",
+              "{{note_2}}",
+              "{{note_3}}"
+            ],
+            "motifs": [
+              "{{motif_1}}",
+              "{{motif_2}}",
+              "{{motif_3}}"
+            ],
+            "summary": "{{summary}}",
+            "source": "{{source}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.ambient-pad",
+          "preset": "warm"
+        }
+      }
+    },
+    "turn": {
+      "type": "audio",
+      "required": false,
+      "description": "Soft pass as each page turns",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "dark-whoosh"
+        }
+      }
+    },
+    "pop": {
+      "type": "audio",
+      "required": false,
+      "description": "Light click as the paper stands up",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "soft-click"
+        }
+      }
+    },
+    "chime": {
+      "type": "audio",
+      "required": false,
+      "description": "Chime as the spread completes",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "For the Bluebell Nursery welcome pack, from our drop-off guide: first you sign your child in at the door, then you hang their coat on their own peg, then you say goodbye at the window. Takeaway: same steps every morning. Source: drop-off guide.",
+      "inputs": {
+        "title": "Our morning drop-off",
+        "step_1": "Sign in",
+        "note_1": "At the front door",
+        "motif_1": "envelope",
+        "step_2": "Hang the coat",
+        "note_2": "On your child's own peg",
+        "motif_2": "house",
+        "step_3": "Wave goodbye",
+        "note_3": "At the window",
+        "motif_3": "person",
+        "summary": "Same steps every morning",
+        "source": "drop-off guide",
+        "look": "origami-pastel"
+      },
+      "note": "Steps stay in the guide's order and words; the source is copied from the brief."
+    }
+  ],
+  "style": {
+    "mood": "warm, tactile, gentle",
+    "palette": [
+      "#2F5D73",
+      "#F4EAD8",
+      "#E2674A"
+    ],
+    "typography": "bundled sans on cut-paper cards",
+    "pacing": "measured"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 570,
+    "review_frames": [
+      30,
+      130,
+      270,
+      410,
+      500,
+      585
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "book",
+      "role": "explanation",
+      "duration_frames": 600,
+      "shots": [
+        {
+          "id": "book_scene",
+          "kind": "animation",
+          "duration_frames": 600,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Title spread; a page turns and paper rises for each step; all three stand together with summary and source"
+          },
+          "input_refs": [
+            "scene",
+            "title",
+            "step_1",
+            "step_2",
+            "step_3",
+            "summary",
+            "source"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 600,
+        "gain_db": -3,
+        "fade_in_frames": 20,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "turn_one",
+        "input_ref": "turn",
+        "start_frame": 66,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "pop_one",
+        "input_ref": "pop",
+        "start_frame": 82,
+        "duration_frames": 12,
+        "gain_db": -5
+      },
+      {
+        "id": "turn_two",
+        "input_ref": "turn",
+        "start_frame": 204,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "pop_two",
+        "input_ref": "pop",
+        "start_frame": 220,
+        "duration_frames": 12,
+        "gain_db": -5
+      },
+      {
+        "id": "turn_three",
+        "input_ref": "turn",
+        "start_frame": 342,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "pop_three",
+        "input_ref": "pop",
+        "start_frame": 358,
+        "duration_frames": 12,
+        "gain_db": -5
+      },
+      {
+        "id": "turn_end",
+        "input_ref": "turn",
+        "start_frame": 480,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "finish",
+        "input_ref": "chime",
+        "start_frame": 504,
+        "duration_frames": 60,
+        "gain_db": -9
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The book is code (recipes/scene/paper-popup); the content model supplies copy, one paper figure per step and a look.",
+      "At 20 s pages turn at 2.2, 6.8, 11.4 and 16.0 s; the cues match.",
+      "The source is VERBATIM: without a named source in the brief the job is incomplete.",
+      "A simulated paper look drawn by code; never describe it as photographed craft or stop motion."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "accuracy_review",
+      "mode": "human",
+      "description": "A reviewer checks every step and note against the named source and confirms the order."
+    },
+    {
+      "id": "craft_review",
+      "mode": "human",
+      "description": "A reviewer confirms each figure suits its step and the folding reads clearly."
+    }
+  ]
+}

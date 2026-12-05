@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "hand-puppet-theatre",
+  "version": "0.1.0",
+  "title": "Hand Puppet Theatre",
+  "aliases": [
+    "Hand Puppet Theatre",
+    "glove puppet",
+    "puppet booth"
+  ],
+  "summary": "A felt glove puppet with a hinged mouth performing in a curtained booth with a hanging caption sign.",
+  "family": "puppet",
+  "production": "code-2d",
+  "emulation": "Simulated felt puppet drawn by code; no puppeteer or physical theatre was filmed.",
+  "look": {
+    "palette": [
+      "#8fc3d8",
+      "#5f8f4e",
+      "#3f6fb5",
+      "#e0a52f",
+      "#241822"
+    ],
+    "materials": "stitched felt",
+    "texture": "fibre",
+    "lighting": "soft stage light with curtain shadows",
+    "typography": "sign lettering in a bold sans",
+    "framing": "booth front, curtains and a hanging sign"
+  },
+  "motion": {
+    "cadence": "24 poses per second",
+    "interpolation": "continuous within the rate",
+    "easing": "bouncy pose easing",
+    "poses": "mouth flaps while speaking; arms only",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "hand-puppet"
+    }
+  ],
+  "fallbacks": [
+    "paper-cutout-puppet",
+    "colored-shadow-puppetry"
+  ],
+  "limits": [
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat",
+    "Glove puppet: no legs or walking"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

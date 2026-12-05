@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for educational.lowpoly-world: illustrative and technical processes and one with no source.",
+  "briefs": [
+    {
+      "id": "backup",
+      "template": "educational.lowpoly-world",
+      "brief": "Technical look, from the Office IT Handbook: files sync to the server, the server copies them nightly, a monthly test restores one. Takeaway: a backup you tested. Source: Office IT Handbook."
+    },
+    {
+      "id": "forest",
+      "template": "educational.lowpoly-world",
+      "brief": "Pastel look for the Hill Woods ranger leaflet: seeds fall, saplings find light, old trunks feed the soil. Summary: the forest recycles itself. Source: ranger leaflet."
+    },
+    {
+      "id": "launch",
+      "template": "educational.lowpoly-world",
+      "brief": "Our club's model rocket checklist (Safety Sheet 3): check the fins, clear the field, count down together. Point: nobody launches alone. Source: Safety Sheet 3. Neon."
+    },
+    {
+      "id": "missing-source",
+      "template": "educational.lowpoly-world",
+      "expect": "incomplete",
+      "brief": "Make a 3D explainer of how the internet works: you click, data travels, the page appears.",
+      "note": "No source is named; source is verbatim, so it must be reported missing rather than invented."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "style_schema": "0.1.0",
+  "id": "watercolour-storybook",
+  "version": "0.1.0",
+  "title": "Watercolour Storybook",
+  "aliases": [
+    "watercolor",
+    "painted storybook"
+  ],
+  "summary": "Soft washes and pigment edges, pages that bloom into colour.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "Would be a code simulation of paint; not painted artwork.",
+  "look": {
+    "materials": "transparent washes",
+    "texture": "granulation and wet edges",
+    "lighting": "flat daylight",
+    "typography": "bookish serif",
+    "framing": "page with margins"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "wash bleeding in",
+    "easing": "slow ease",
+    "poses": "gentle held poses",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "paper-craft",
+    "sketchnote"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry and preview it with videogenome capture"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "authoring": [
+    "Layer many low-opacity jittered polygons per wash and darken their edges; bake washes once and composite per frame."
+  ]
+}

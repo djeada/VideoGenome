@@ -2,26 +2,38 @@
   "genome_schema": "0.1.0",
   "id": "character-story",
   "title": "Character micro-story",
-  "summary": "A small illustrated character (drawn in code) acts out a three-beat story: setup, problem, payoff, with squash-and-stretch, blinks and a caption per beat.",
+  "summary": "A small code-drawn character acts out a three-beat story (setup, trouble, payoff) with a caption per beat, in limited cel animation, pixel art, dark pixel grunge, stick figure or silent film.",
   "family": "story",
   "formats": [
+    "9:16",
     "16:9",
-    "9:16"
+    "1:1"
   ],
   "duration_seconds": [
-    10,
-    40
+    12,
+    30
   ],
-  "recipes": [],
-  "templates": [],
+  "recipes": [
+    "scene.character-story"
+  ],
+  "templates": [
+    "social.character-story"
+  ],
   "prompt": "prompt.md",
   "needs": [],
   "techniques": [
-    "vector characters in Canvas or SVG",
-    "squash and stretch",
-    "lip-free acting",
-    "beat captions"
+    "Canvas 2D",
+    "forward-kinematic character rig with keyframed poses",
+    "held drawings independent of frame rate",
+    "integer-scaled pixel grid and bitmap font",
+    "intertitles and iris transitions",
+    "measured text fitting"
   ],
-  "gallery_share": "Character and story pieces are common but hard; none ship as templates yet.",
-  "limits": []
+  "gallery_share": "Character and story pieces are common in model-made video galleries and hard to keep consistent by hand-prompting.",
+  "limits": [
+    "One character, one performance: walk, hope, startle, struggle, idea, leap, celebrate; no dialogue or lip sync",
+    "Four troubles and four prizes; other stories need new poses and props in recipes/_lib/vg-story",
+    "The looks are code emulations, not hand-drawn cels or scanned film",
+    "Pixel looks draw upper-case Latin text only"
+  ]
 }

@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for social.diorama-story: the same narratives as the flat character story staged in 3D, plus one with no sign-off.",
+  "briefs": [
+    {
+      "id": "garden",
+      "template": "social.diorama-story",
+      "brief": "A story for Greenway Allotments: Sam wanted tomatoes, the rain flooded the beds for a week, Sam raised the beds and got a harvest. Sign off with Greenway Allotments. Cardboard diorama look."
+    },
+    {
+      "id": "launch",
+      "template": "social.diorama-story",
+      "brief": "3D pixel teaser for the game studio Lantern Fox: a hero dreams of a trophy, a wall blocks the way, they find another route and win it. Closing line: Wishlist it today."
+    },
+    {
+      "id": "code",
+      "template": "social.diorama-story",
+      "brief": "Short from Byte Club in an evening cardboard look: a student tries to fix a bug, the wires are in a knot, one clear idea sorts it out. Sign it Byte Club."
+    },
+    {
+      "id": "missing-signoff",
+      "template": "social.diorama-story",
+      "expect": "incomplete",
+      "brief": "Make a cute story about someone whose picnic gets rained on and who moves it indoors.",
+      "note": "No organisation, channel or closing line is given; signoff is verbatim, so it must be reported missing rather than invented."
+    }
+  ]
+}

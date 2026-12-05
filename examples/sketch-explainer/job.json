@@ -1,0 +1,24 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.sketch-explainer",
+  "template": "educational.sketch-explainer",
+  "template_version": "0.1.0",
+  "inputs": {
+    "title": "How a book hold works",
+    "step_1": "Place a hold",
+    "note_1": "Online or at the front desk",
+    "icon_1": "search",
+    "step_2": "It travels",
+    "note_2": "A van brings it to your branch",
+    "icon_2": "house",
+    "step_3": "Collect it",
+    "note_3": "Held for you for seven days",
+    "icon_3": "book",
+    "summary": "Any branch can reach any book",
+    "source": "VideoGenome sample copy",
+    "look": "whiteboard"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

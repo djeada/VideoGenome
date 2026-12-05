@@ -1,0 +1,485 @@
+<!doctype html>
+<!--
+  Character story: one small character acts out setup, problem and payoff with a
+  caption per beat, in one of five looks (pixel, dark pixel grunge, stick figure,
+  limited cel animation, silent film). The acting and timing come from
+  vg-story/rig; only the painting changes between looks.
+
+  Beats at duration D: title [0, intro), then three equal beats, then the
+  sign-off, with intro = clamp(D/9, 1.4, 2.4) and outro = clamp(D/7.5, 1.8, 3).
+  In each payoff the character leaps at 44% of the beat (the cue for a chime).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+import * as rig from "../../_lib/vg-story/rig.js";
+import * as stg from "../../_lib/vg-story/stage.js";
+import * as px from "../../_lib/vg-story/pixel.js";
+
+const { spec, P, W, H, D, unit, seed } = vg.setup({
+  title: "The seed that waited",
+  captions: ["Mina planted one tiny seed.", "Then the rain would not stop.", "One bright morning, it grew."],
+  signoff: "Grow something", problem: "rain", goal: "sprout", style: "limited",
+  palette: ["#9fd3e8", "#7bbf6a", "#e4572e", "#2d6cdf", "#1d1a22"],
+  cadence: 8, texture: 0.5, camera: 1, flicker: 0.35, voice: "narration",
+});
+const ctx = vg.canvas2d();
+if (!Array.isArray(P.captions) || P.captions.length !== 3) throw new Error("character-story: give exactly three captions");
+const copy = { title: String(P.title).trim(), captions: P.captions.map((c) => String(c).trim()), signoff: String(P.signoff).trim() };
+if (!copy.title || copy.captions.some((c) => !c)) throw new Error("character-story: the title and all three captions are required");
+
+const tl = rig.timeline(D);
+const L = stg.layout(W, H);
+const colours = rig.roles(P.palette, vg.mix);
+const style = P.style;
+const pixelated = style === "pixel" || style === "grunge";
+const silent = style === "silent";
+const ST = L.stage;
+const map = stg.toScreen(ST);
+
+// ---- silent film: intertitles take the first part of each beat ------------------------------
+const cards = silent ? copy.captions.map((text) => vg.clamp(text.length / 16 + 0.4, 1.5, 3.2)) : null;
+if (cards && cards.some((c) => tl.beat - c < 1.2)) throw new Error("character-story: captions are too long to read as intertitles at this duration; shorten them or lengthen the video");
+
+function stageAt(t) {
+  return rig.scene(tl, t, { problem: P.problem, goal: P.goal, seed, cadence: P.cadence, cards });
+}
+
+// Camera moves run at the output frame rate even though drawings are held (limited animation).
+function camera(t) {
+  const [, setup, conflict, payoff] = tl.segments;
+  const pan = vg.ease.inOutSine(vg.clamp((t - setup.start) / (setup.len * 0.42)));
+  const push = vg.ease.inOutSine(vg.clamp((t - conflict.start - 0.2) / (conflict.len * 0.8)))
+    - vg.ease.inOutCubic(vg.clamp((t - payoff.start - payoff.len * 0.3) / 0.6));
+  return { pan: pan * P.camera, zoom: 1 + 0.06 * Math.max(0, push) * P.camera };
+}
+
+// ---- scenery shared by the vector looks -------------------------------------------------------
+const world = vg.rng(seed + 11);
+const hills = Array.from({ length: 9 }, (_, i) => ({ x: i * 0.62 - 2.6 + world() * 0.3, r: 0.34 + world() * 0.34 }));
+const houses = Array.from({ length: 7 }, (_, i) => ({ x: i * 0.74 - 2.4 + world() * 0.3, w: 0.2 + world() * 0.14, h: 0.2 + world() * 0.22 }));
+const clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * 0.95 - 2 + world() * 0.4, y: -1.45 + world() * 0.35, r: 0.07 + world() * 0.06 }));
+
+function scenery(cam, tone) {
+  const sky = ctx.createLinearGradient(0, 0, 0, ST.ground);
+  sky.addColorStop(0, tone.skyTop); sky.addColorStop(1, tone.sky);
+  ctx.fillStyle = sky; ctx.fillRect(-W, -H, W * 3, H * 3);
+  const at = (x, y, depth) => map([x + (0.5 - cam.pan) * depth, y]);
+  for (const c of clouds) {
+    const [x, y] = at(c.x, c.y, 0.16);
+    ctx.fillStyle = tone.cloud;
+    for (const [dx, dy, k] of [[0, 0, 1], [1.1, 0.15, 0.75], [-1.05, 0.2, 0.65]]) {
+      ctx.beginPath(); ctx.arc(x + dx * c.r * ST.s, y + dy * c.r * ST.s, c.r * k * ST.s, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.fillStyle = tone.far;
+  for (const h of hills) {
+    const [x, y] = at(h.x, 0, 0.32);
+    ctx.beginPath(); ctx.ellipse(x, y, h.r * ST.s * 1.5, h.r * ST.s, 0, Math.PI, Math.PI * 2); ctx.fill();
+  }
+  for (const house of houses) {
+    const [x, y] = at(house.x, 0, 0.6);
+    const w = house.w * ST.s, h = house.h * ST.s;
+    ctx.fillStyle = tone.near; ctx.fillRect(x - w / 2, y - h, w, h);
+    ctx.beginPath(); ctx.moveTo(x - w * 0.62, y - h); ctx.lineTo(x, y - h - w * 0.45); ctx.lineTo(x + w * 0.62, y - h); ctx.fill();
+    ctx.fillStyle = tone.window; ctx.fillRect(x - w * 0.12, y - h * 0.66, w * 0.24, h * 0.2);
+  }
+  ctx.fillStyle = tone.ground; ctx.fillRect(-W, ST.ground, W * 3, H * 2);
+  ctx.fillStyle = tone.edge; ctx.fillRect(-W, ST.ground, W * 3, Math.max(3, unit * 0.007));
+}
+
+function shadowUnder(sc, colour) {
+  const [x, y] = map([sc.joints.hip[0], 0.012]);
+  const k = 1 - Math.min(0.6, sc.pose.lift * 1.6);
+  ctx.fillStyle = colour;
+  ctx.beginPath(); ctx.ellipse(x, y, 0.2 * k * ST.s, 0.028 * k * ST.s, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+// ---- cel painting (limited animation and silent film) -------------------------------------------
+function celShapes(parts, c, line) {
+  for (const group of stg.groups(parts)) {
+    for (const s of group.shapes) if (s.o !== false) stg.paint(ctx, s, map, ST.s, c.ink, { grow: line });
+    for (const s of group.shapes) {
+      stg.paint(ctx, s, map, ST.s, c[s.c]);
+      if ((s.id === "torso" || s.id === "head" || s.id === "cloud") && s.t !== "line") {
+        // One hard shade on the side away from the light.
+        ctx.save();
+        ctx.clip(stg.pathOf(s, map, ST.s));
+        ctx.fillStyle = "rgba(20,10,40,0.14)";
+        ctx.translate(-0.07 * ST.s, -0.05 * ST.s);
+        const keep = stg.pathOf(s, map, ST.s);
+        const all = new Path2D(); all.rect(-W, -H, W * 3, H * 3); all.addPath(keep);
+        ctx.fill(all, "evenodd");
+        ctx.restore();
+      }
+    }
+  }
+}
+
+// ---- copy cards for the vector looks ---------------------------------------------------------------
+const blocks = pixelated || silent ? null : stg.fitCopy(ctx, L.text, unit, copy);
+
+function captionCard(sc, { fill, ink, border, tail }) {
+  const item = stg.copyFor(sc.segment, blocks);
+  if (!item) return;
+  const { block, enter, kind } = item;
+  const padX = unit * 0.034, padY = unit * 0.024;
+  const w = block.width + padX * 2, h = block.height + padY * 2;
+  const cx = L.text.x + L.text.w / 2;
+  const room = kind === "title" ? L.text.titleH : L.text.h;
+  const top = L.text.y + Math.max(0, (room - block.height) / 2) - padY;
+  const k = 0.85 + 0.15 * enter;
+  ctx.save();
+  ctx.translate(cx, top + h / 2); ctx.scale(k, k); ctx.translate(-cx, -(top + h / 2));
+  ctx.globalAlpha = vg.clamp(enter * 2);
+  const radius = tail ? unit * 0.05 : unit * 0.022;
+  if (tail && kind === "caption") {
+    const [headX, headY] = map([sc.joints.head[0], sc.joints.head[1] - 0.25]);
+    const baseX = vg.clamp(headX, cx - w / 2 + radius * 2, cx + w / 2 - radius * 2);
+    const tipY = Math.min(headY, top + h + unit * 0.065);
+    if (tipY > top + h + unit * 0.012) {
+      ctx.beginPath(); ctx.moveTo(baseX - unit * 0.045, top + h - 2);
+      ctx.lineTo(vg.lerp(baseX, headX, 0.5), tipY); ctx.lineTo(baseX + unit * 0.03, top + h - 2);
+      ctx.fillStyle = fill; ctx.strokeStyle = border; ctx.lineWidth = unit * 0.007; ctx.lineJoin = "round";
+      ctx.stroke(); ctx.fill();
+    }
+  }
+  vg.roundRect(ctx, cx - w / 2, top, w, h, radius);
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.lineWidth = unit * 0.006; ctx.strokeStyle = border; ctx.stroke();
+  vg.drawLines(ctx, block, cx, top + padY, { color: ink, align: "center", alpha: vg.clamp(enter * 2) });
+  ctx.restore();
+}
+
+// ---- limited cel animation -------------------------------------------------------------------------
+function drawLimited(t) {
+  const sc = stageAt(t), cam = camera(t);
+  ctx.save();
+  const [zx, zy] = map([0, 0]);
+  ctx.translate(zx, zy); ctx.scale(cam.zoom, cam.zoom); ctx.translate(-zx, -zy);
+  scenery(cam, {
+    skyTop: vg.mix(colours.bg, "#ffffff", 0.05), sky: vg.mix(colours.bg, "#ffffff", 0.55), cloud: "rgba(255,255,255,0.85)",
+    far: vg.mix(colours.ground, colours.bg, 0.55), near: vg.mix(colours.ground, colours.bg, 0.25),
+    window: vg.mix(colours.accent, "#ffffff", 0.5), ground: colours.ground, edge: vg.mix(colours.ground, "#000000", 0.3),
+  });
+  shadowUnder(sc, "rgba(20,10,40,0.18)");
+  celShapes(sc.parts, colours, 0.011);
+  ctx.restore();
+  const [hx, hy] = map(sc.joints.head);
+  stg.darken(ctx, hx, hy, ST.s * 1.0, sc.darkness);
+  const fill = "#fffdf6";
+  captionCard(sc, { fill, ink: vg.readable(fill, [colours.ink, "#141018"]), border: colours.ink });
+  vg.grain(ctx, sc.time, 0.07 * P.texture);
+}
+
+// ---- stick figure on paper ------------------------------------------------------------------------------
+function drawStick(t) {
+  const sc = stageAt(t);
+  const paper = colours.bg, ink = vg.readable(paper, [colours.ink, "#141018"]);
+  ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = vg.rgba(colours.ground, 0.35); ctx.lineWidth = Math.max(1, unit * 0.0018);
+  for (let y = unit * 0.06; y < H; y += unit * 0.062) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // "Line boil": three redrawings of the same pose cycle at the drawing cadence.
+  const boil = Math.floor(sc.time * P.cadence) % 3;
+  let amount = 0.012;
+  const jitterAt = (p, i) => {
+    const r = vg.rng(seed * 7 + boil * 131 + i);
+    return [p[0] + (r() - 0.5) * amount, p[1] + (r() - 0.5) * amount];
+  };
+  let n = 0;
+  const wobble = (shape) => {
+    n += 17;
+    if (shape.pts) return { ...shape, pts: shape.pts.map((p, i) => jitterAt(p, n + i)) };
+    if (shape.t === "cap") return { ...shape, a: jitterAt(shape.a, n), b: jitterAt(shape.b, n + 1) };
+    return { ...shape, p: jitterAt(shape.p, n) };
+  };
+  const pen = 0.02;
+  const stroke = (pts, colour = ink, w = pen) => stg.paint(ctx, wobble({ t: "line", pts, w }), map, ST.s, colour);
+  // Ground: two quick pencil strokes.
+  stroke([[-1.7, 0.02], [-0.6, 0.012], [0.5, 0.024], [1.7, 0.014]]);
+  stroke([[-0.9, 0.06], [-0.2, 0.055]], vg.rgba(ink, 0.4), 0.008);
+
+  const sketch = (s) => {
+    if (s.t === "line") { stg.paint(ctx, wobble(s), map, ST.s, s.c === "water" ? colours.accent : s.c === "goal" ? colours.shirt : ink); return; }
+    const shape = wobble(s), path = stg.pathOf(shape, map, ST.s);
+    if (s.g === "fx") { ctx.fillStyle = s.c === "goal" || s.c === "shirt" || s.c === "love" ? colours.shirt : colours.accent; ctx.fill(path); return; }
+    const soft = { goal: "#ffd34d", love: "#ef4f6b", leaf: "#7cc27c", clayPot: "#e0a184", water: colours.accent, brick: "#e8b4a4", brickShade: "#e8b4a4", cloud: "#cfd5df", metal: "#d5d8dc", paper: "#ffffff" }[s.c] || paper;
+    ctx.fillStyle = soft; ctx.fill(path);
+    ctx.strokeStyle = ink; ctx.lineWidth = pen * 0.62 * ST.s; ctx.lineJoin = "round"; ctx.stroke(path);
+  };
+  const props = sc.parts.filter((s) => s.g !== "body" && s.g !== "face");
+  const behind = props.filter((s) => s.g === "prop" && s.id);
+  behind.forEach(sketch);
+
+  const j = sc.joints;
+  const collar = [(j.chest[0] + j.neck[0]) / 2, (j.chest[1] + j.neck[1]) / 2];
+  for (const [a, b, c] of [[j.hip, j.kneeL, j.footL], [j.hip, j.kneeR, j.footR]]) stroke([a, b, c, [c[0] + sc.pose.facing * 0.07, c[1]]]);
+  stroke([j.hip, j.chest, j.neck]);
+  stroke([collar, j.elbowL, j.handL]); stroke([collar, j.elbowR, j.handR]);
+  const headShape = wobble({ t: "circ", p: j.head, r: rig.BONES.head });
+  const headPath = stg.pathOf(headShape, map, ST.s);
+  ctx.fillStyle = paper; ctx.fill(headPath); ctx.strokeStyle = ink; ctx.lineWidth = pen * ST.s; ctx.stroke(headPath);
+  const [h0, h1] = j.head, r = rig.BONES.head;
+  stroke([[h0 - r * 0.15, h1 - r], [h0 + sc.pose.facing * r * 0.2, h1 - r * 1.35], [h0 + r * 0.12, h1 - r * 0.99], [h0 + sc.pose.facing * r * 0.55, h1 - r * 1.22]], ink, pen * 0.7);
+  amount = 0.004;   // faces boil less than limbs, or expressions stop reading
+  for (const s of sc.parts) if (s.g === "face") stg.paint(ctx, wobble(s), map, ST.s, ink);
+  amount = 0.012;
+  // A scarf in the story colour keeps the character recognisable between beats.
+  stroke([[collar[0] - 0.05, collar[1] - 0.01], [collar[0] + 0.05, collar[1]]], colours.shirt, 0.045);
+  stroke([collar, [collar[0] - sc.pose.facing * (0.09 + sc.pose.lift * 0.3), collar[1] + 0.09 - sc.pose.lift * 0.4]], colours.shirt, 0.036);
+
+  props.filter((s) => !behind.includes(s)).forEach(sketch);
+  const [hx, hy] = map(j.head);
+  stg.darken(ctx, hx, hy, ST.s * 1.0, sc.darkness, "#11131c");
+  captionCard(sc, { fill: "#ffffff", ink, border: ink, tail: P.voice === "speech" });
+  vg.grain(ctx, sc.time, 0.1 * P.texture);
+}
+
+// ---- silent film ---------------------------------------------------------------------------------------------
+const SERIF = 'Georgia, "Liberation Serif", "DejaVu Serif", serif';
+const tint = (hex) => {   // monochrome with a warm print tint
+  const l = Math.round(Math.pow(vg.luminance(hex), 1 / 2.2) * 255);
+  return "#" + [l * 1.0, l * 0.95, l * 0.84].map((v) => Math.min(255, Math.round(v)).toString(16).padStart(2, "0")).join("");
+};
+const mono = Object.fromEntries(Object.entries(colours).map(([k, v]) => [k, tint(v)]));
+const cardBlocks = silent ? (() => {
+  const box = { w: Math.min(W * 0.74, unit * 1.1), h: H * (L.shape === "portrait" ? 0.3 : 0.5) };
+  const fit = (text, maxSize, minSize, label) => vg.fit(ctx, text, { maxSize, minSize, weight: 400, family: SERIF, maxWidth: box.w, maxHeight: box.h, maxLines: 5, leading: 1.32, label });
+  const size = Math.min(...copy.captions.map((c) => fit(c, unit * 0.066, unit * 0.044, "caption").size));
+  return {
+    title: fit(copy.title, unit * 0.095, unit * 0.055, "title"),
+    captions: copy.captions.map((c) => fit(c, size, unit * 0.044, "caption")),
+    signoff: copy.signoff ? fit(copy.signoff, unit * 0.075, unit * 0.045, "sign-off") : null,
+  };
+})() : null;
+
+function intertitle(block, heading) {
+  ctx.fillStyle = "#0e0c0a"; ctx.fillRect(0, 0, W, H);
+  const ink = "#efe6d2";
+  const top = L.shape === "portrait" ? H * 0.17 : H * 0.09, bottom = L.shape === "portrait" ? H * 0.72 : H * 0.91;
+  const side = L.shape === "landscape" ? W * 0.14 : W * 0.07;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = unit * 0.005; ctx.strokeRect(side, top, W - side * 2, bottom - top);
+  ctx.lineWidth = unit * 0.0016; ctx.strokeRect(side + unit * 0.018, top + unit * 0.018, W - side * 2 - unit * 0.036, bottom - top - unit * 0.036);
+  ctx.fillStyle = ink;
+  for (const [x, y] of [[side, top], [W - side, top], [side, bottom], [W - side, bottom]]) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-unit * 0.014, -unit * 0.014, unit * 0.028, unit * 0.028); ctx.restore();
+  }
+  const mid = (top + bottom) / 2;
+  vg.drawLines(ctx, block, W / 2, mid - block.height / 2, { color: ink, align: "center" });
+  if (heading) {
+    const rule = Math.min(unit * 0.16, block.width / 2);
+    for (const y of [mid - block.height / 2 - unit * 0.05, mid + block.height / 2 + unit * 0.035]) ctx.fillRect(W / 2 - rule, y, rule * 2, unit * 0.003);
+  }
+}
+
+function film(t) {
+  const frame = Math.floor(t * P.cadence);
+  const r = vg.rng(seed * 101 + frame);
+  // Exposure wander is capped at 4% so it never reads as flashing, even at flicker 1.
+  const wander = (r() - 0.5) * 0.08 * P.flicker;
+  ctx.fillStyle = wander > 0 ? `rgba(255,244,220,${wander})` : `rgba(0,0,0,${-wander})`;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(245,238,220,0.5)";
+  for (let i = 0; i < Math.round(9 * P.texture); i++) {
+    const x = r() * W, y = r() * H, size = (0.001 + r() * 0.004) * unit;
+    ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+  }
+  if (r() < 0.45 * P.texture) ctx.fillRect(r() * W, 0, Math.max(1, unit * 0.0016), H);
+  vg.grain(ctx, t, 0.22 * P.texture);
+  vg.vignette(ctx, 0.55);
+}
+
+function drawSilent(t) {
+  const sc = stageAt(t), seg = tl.at(t);
+  const card = seg.name === "title" ? cardBlocks.title : seg.name === "end" ? cardBlocks.signoff
+    : seg.local < cards[seg.index] ? cardBlocks.captions[seg.index] : null;
+  if (card) {
+    intertitle(card, seg.name === "title" || seg.name === "end");
+  } else if (seg.name === "end") {
+    ctx.fillStyle = "#0e0c0a"; ctx.fillRect(0, 0, W, H);
+  } else {
+    const weave = vg.rng(seed + Math.floor(t * P.cadence));
+    ctx.save();
+    ctx.translate((weave() - 0.5) * unit * 0.004, (weave() - 0.5) * unit * 0.004);
+    const sky = mono.bg;
+    scenery({ pan: camera(t).pan }, {
+      skyTop: vg.mix(sky, "#000000", 0.25), sky, cloud: "rgba(240,232,214,0.6)", far: vg.mix(sky, "#000000", 0.3),
+      near: vg.mix(sky, "#000000", 0.48), window: "#d9cfb8", ground: vg.mix(mono.ground, "#000000", 0.15), edge: "#1b1713",
+    });
+    shadowUnder(sc, "rgba(0,0,0,0.3)");
+    celShapes(sc.parts, mono, 0.012);
+    ctx.restore();
+    const [hx, hy] = map(sc.joints.head);
+    stg.darken(ctx, hx, hy, ST.s * 1.0, sc.darkness, "#000000");
+    // Iris in after the card, iris out before the next one.
+    const into = seg.local - cards[seg.index], out = seg.len - seg.local;
+    const open = Math.min(vg.ease.outCubic(vg.clamp(into / 0.45)), vg.ease.outCubic(vg.clamp(out / 0.3)));
+    if (open < 1) {
+      const far = Math.hypot(Math.max(hx, W - hx), Math.max(hy, H - hy));
+      const path = new Path2D(); path.rect(0, 0, W, H);
+      path.arc(hx, hy, Math.max(0, far * open), 0, Math.PI * 2);
+      ctx.fillStyle = "#0e0c0a"; ctx.fill(path, "evenodd");
+    }
+  }
+  film(t);
+}
+
+// ---- pixel and dark pixel grunge ---------------------------------------------------------------------------------
+const grunge = style === "grunge";
+const g = pixelated ? px.grid(W, H) : null;
+let pixelCopy = null, pmap = null, ps = 0, ground = 0, art = null, words = null;
+if (pixelated) {
+  const k = g.scale;
+  ps = ST.s / k;
+  const cx = (ST.cx - g.offset[0]) / k;
+  ground = Math.round((ST.ground - g.offset[1]) / k);
+  pmap = (p) => [cx + p[0] * ps, ground + p[1] * ps];
+  const box = { x: Math.round(L.text.x / k), y: Math.round(L.text.y / k), w: Math.floor(L.text.w / k), h: Math.floor(L.text.h / k), titleH: Math.floor(L.text.titleH / k) };
+  const fit = (text, label, dots, height, maxLines) => px.fitPixels(text, { width: box.w - 8, height: height - 6, dots, maxLines, label });
+  pixelCopy = {
+    box,
+    title: fit(copy.title, "title", [2, 1], box.titleH, 4),
+    captions: copy.captions.map((c) => fit(c, "caption", [1], box.h, 3)),
+    signoff: copy.signoff ? fit(copy.signoff, "sign-off", [2, 1], box.h, 3) : null,
+  };
+  const c = colours;
+  words = Object.fromEntries(Object.entries(c).map(([key, hex]) => [key, px.word(grunge && key === "skin" ? "#c4a08a" : grunge && key === "paper" ? "#cfc6b8" : hex)]));
+  const bands = grunge
+    ? [vg.mix(c.bg, "#000000", 0.5), c.bg, vg.mix(c.bg, c.ground, 0.55), vg.mix(c.bg, c.ground, 0.9)]
+    : [c.bg, vg.mix(c.bg, "#ffffff", 0.18), vg.mix(c.bg, "#ffffff", 0.36), vg.mix(c.bg, "#ffffff", 0.55)];
+  const r = vg.rng(seed + 23);
+  art = {
+    sky: bands.map(px.word),
+    far: px.word(vg.mix(c.ground, grunge ? c.bg : c.bg, grunge ? 0.45 : 0.6)),
+    near: px.word(grunge ? vg.mix(c.ground, "#000000", 0.35) : vg.mix(c.ground, c.bg, 0.25)),
+    window: px.word(grunge ? c.accent : vg.mix(c.accent, "#ffffff", 0.55)),
+    ground: px.word(c.ground), soil: px.word(vg.mix(c.ground, "#000000", 0.35)), top: px.word(vg.mix(c.ground, "#ffffff", grunge ? 0.12 : 0.28)),
+    cloud: px.word(grunge ? vg.mix(c.bg, "#ffffff", 0.1) : "#ffffff"), dark: px.word("#0b0c1a"),
+    // Grunge keeps silhouettes readable with a pale rim instead of a black edge.
+    outline: px.word(grunge ? "#9a8fb4" : c.ink),
+    boxFill: px.word(grunge ? "#08060c" : "#fffdf6"), boxEdge: px.word(grunge ? c.accent : c.ink),
+    boxText: px.word(grunge ? vg.readable("#08060c", ["#e9e2d0", "#ffffff"]) : vg.readable("#fffdf6", [c.ink, "#141018"])),
+    heights: Array.from({ length: 64 }, () => r()), stars: Array.from({ length: 60 }, () => [r(), r(), r()]),
+  };
+}
+
+function pixelScenery(t, pan) {
+  const { gw, gh } = g;
+  const bandH = ground / art.sky.length;
+  for (let y = 0; y < ground; y++) {
+    const at = y / bandH, i = Math.min(art.sky.length - 1, Math.floor(at)), next = Math.min(art.sky.length - 1, i + 1);
+    const blend = vg.clamp((at - i - 0.5) * 2);
+    for (let x = 0; x < gw; x++) g.set(x, y, px.dither(x, y, blend) ? art.sky[next] : art.sky[i]);
+  }
+  if (grunge) {
+    for (const [sx, sy, kind] of art.stars) g.set(Math.floor(sx * gw), Math.floor(sy * ground * 0.6), kind > 0.8 ? art.window : art.cloud);
+    const mx = Math.floor(gw * 0.78), my = Math.floor(ground * 0.34), mr = Math.max(4, Math.floor(ps * 0.11));
+    for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) if (x * x + y * y <= mr * mr) g.set(mx + x, my + y, px.dither(x, y, 0.2) ? art.far : art.cloud);
+  }
+  // Three parallax layers: clouds, a far skyline and near buildings.
+  const slab = (index, step, depth, base, tall, colour, windows) => {
+    const shift = Math.round((0.5 - pan) * depth * ps);
+    for (let i = -2; i * step < gw + step * 2; i++) {
+      const h = Math.round(base + art.heights[(i + 2 + index * 17) % 64] * tall);
+      const x = i * step + shift, w = step - (grunge ? 2 : 4);
+      g.rect(x, ground - h, w, h, colour);
+      if (!grunge && index === 1) g.rect(x + 2, ground - h - 3, w - 4, 3, colour);
+      if (grunge) g.rect(x + (i & 1 ? 1 : w - 4), ground - h - 3, 3, 3, colour);
+      if (windows) for (let wy = ground - h + 4; wy < ground - 6; wy += 7) for (let wx = x + 3; wx < x + w - 3; wx += 6) {
+        if (art.heights[(wx - shift + wy * 3 + 640) & 63] > (grunge ? 0.78 : 0.45)) g.rect(wx, wy, 2, 3, art.window);
+      }
+    }
+  };
+  if (!grunge) {
+    const shift = Math.round((0.5 - pan) * 0.15 * ps);
+    for (let i = 0; i < 4; i++) {
+      const x = Math.floor((i + art.heights[i] * 0.6) * gw / 3.4) + shift - 8, y = Math.floor(ground * (0.36 + art.heights[i + 8] * 0.22));
+      g.rect(x + 4, y, 10, 3, art.cloud); g.rect(x, y + 3, 20, 4, art.cloud); g.rect(x + 8, y - 3, 6, 3, art.cloud);
+    }
+  }
+  slab(0, 17, 0.3, ps * 0.16, ps * 0.22, art.far, false);
+  slab(1, 29, 0.6, ps * 0.08, ps * 0.2, art.near, true);
+  g.rect(0, ground, gw, gh - ground, art.ground);
+  g.rect(0, ground, gw, 2, art.top);
+  for (let y = ground + 7, row = 0; y < gh; y += 8, row++) {
+    g.rect(0, y, gw, 1, art.soil);
+    for (let x = (row % 2) * 8; x < gw; x += 16) g.rect(x, y - 7, 1, 7, art.soil);
+  }
+}
+
+function pixelBox(block, top, enter) {
+  const { box } = pixelCopy;
+  const w = block.width + 8, h = block.height + 6;
+  const x = Math.round(box.x + (box.w - w) / 2), y = Math.round(top - (1 - enter) * 6);
+  g.rect(x - 1, y - 1, w + 2, h + 2, art.boxEdge);
+  g.rect(x, y, w, h, art.boxFill);
+  block.lines.forEach((line, i) => {
+    const lx = x + Math.round((w - px.textWidth(line, block.dot)) / 2);
+    px.drawText(g, line, lx, y + 3 + i * px.LINE * block.dot, art.boxText, block.dot);
+  });
+}
+
+const sprites = pixelated ? px.layer(g) : null;
+function drawPixel(t) {
+  const sc = stageAt(t);
+  const pan = Math.round(camera(sc.time).pan * 40) / 40;   // the camera steps with the sprites
+  pixelScenery(sc.time, pan);
+  const lift = 1 - Math.min(0.6, sc.pose.lift * 1.6);
+  px.raster({ t: "ell", p: [sc.joints.hip[0], 0.02], rx: 0.18 * lift, ry: 0.026 * lift }, pmap, ps, g.gw, g.gh, (x, y) => g.set(x, y, art.soil));
+  for (const group of stg.groups(sc.parts)) {
+    const flat = group.shapes.every((s) => s.o === false || s.t === "line" || s.g === "face" || s.g === "fx");
+    for (const s of group.shapes) {
+      if (flat) px.raster(s, pmap, ps, g.gw, g.gh, (x, y) => g.set(x, y, words[s.c]));
+      else sprites.draw(s, pmap, ps, words[s.c]);
+    }
+    if (!flat) sprites.flush(art.outline);
+  }
+  if (sc.darkness > 0) {
+    // Solid black outside a lamp-sized circle with one dithered ring; the lights
+    // fade by dithering the whole outside in, then out.
+    const [hx, hy] = pmap([sc.joints.head[0], sc.joints.head[1] + 0.2]), reach = ps * 0.58, level = sc.darkness / 0.86;
+    for (let y = 0; y < g.gh; y++) for (let x = 0; x < g.gw; x++) {
+      const far = Math.hypot(x - hx, y - hy) / reach;
+      if (far > 1.3 ? px.dither(x, y, level) : far > 1 && px.dither(x, y, level * 0.5)) g.set(x, y, art.dark);
+    }
+  }
+  if (grunge) {
+    const rain = vg.rng(seed * 61 + Math.floor(sc.time * 12));
+    for (let i = 0; i < Math.round(g.gw * 0.35 * P.texture); i++) {
+      const x = Math.floor(rain() * g.gw), y = Math.floor(rain() * g.gh);
+      g.set(x, y, art.far); g.set(x, y + 1, art.far);
+    }
+    // A brief tape slip every few seconds: a handful of rows shift sideways.
+    if (Math.floor(sc.time * 12) % 33 === 32 && P.texture > 0) {
+      const y0 = Math.floor(rain() * (g.gh - 8)), shift = 2 + Math.floor(rain() * 3);
+      for (let y = y0; y < y0 + 5; y++) g.pixels.copyWithin(y * g.gw + shift, y * g.gw, (y + 1) * g.gw - shift);
+    }
+  }
+  const item = stg.copyFor(sc.segment, pixelCopy);
+  if (item) {
+    const room = item.kind === "title" ? pixelCopy.box.titleH : pixelCopy.box.h;
+    pixelBox(item.block, pixelCopy.box.y + Math.max(2, Math.floor((room - item.block.height - 6) / 2)), Math.min(1, Math.round(item.enter * 4) / 4));
+  }
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  g.present(ctx);
+  if (grunge && P.texture > 0) {
+    // CRT: scanlines on the lower edge of every grid row, and a heavy vignette.
+    ctx.fillStyle = `rgba(0,0,0,${0.42 * P.texture})`;
+    const line = Math.max(1, Math.round(g.scale / 3));
+    for (let y = g.offset[1] + g.scale - line; y < H; y += g.scale) ctx.fillRect(0, y, W, line);
+    vg.vignette(ctx, 0.6 * P.texture);
+  }
+}
+
+const draw = pixelated ? drawPixel : silent ? drawSilent : style === "stick" ? drawStick : drawLimited;
+vg.loop((t) => draw(t));
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.diorama-story",
+  "version": "0.1.0",
+  "title": "Diorama story: a character micro-story staged in 3D depth (Three.js)",
+  "description": "The character micro-story (title, setup, problem, payoff, sign-off) performed on a flat actor plane in a lit 3D set with layered hills, houses and trees, cast shadows and a drifting camera. sprite3d: high-resolution pixel sprites and pixel-textured flats with shallow-focus blur. cardboard: painted corrugated cut-outs with real thickness inside a card box. Same rig, beats and copy slots as scene.character-story. A rendered illustration of a diorama, not a photographed set. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene", "vg-story", "three"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "minLength": 1, "maxLength": 36, "default": "The seed that waited", "description": "Story title"},
+      "captions": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 52}, "default": ["Mina planted one tiny seed.", "Then the rain would not stop.", "One bright morning, it grew."], "description": "Setup, problem and payoff captions"},
+      "signoff": {"type": "string", "maxLength": 32, "default": "Grow something", "description": "Closing line (empty for none)"},
+      "problem": {"enum": ["rain", "wall", "tangle", "dark"], "default": "rain", "description": "The obstacle staged in the middle beat"},
+      "goal": {"enum": ["idea", "trophy", "sprout", "heart"], "default": "sprout", "description": "What the character wants and wins"},
+      "mode": {"enum": ["sprite3d", "cardboard"], "default": "sprite3d", "description": "Pixel sprites in a 3D set, or painted cardboard cut-outs in a box"},
+      "palette": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#8fc4ea", "#6fae5c", "#e4572e", "#f2b134", "#1d1a22"], "description": "Sky, ground, shirt, accent, ink"},
+      "cadence": {"type": "number", "minimum": 6, "maximum": 30, "default": 12, "description": "Drawings per second for the performance; the camera moves at the output rate"},
+      "camera": {"type": "number", "minimum": 0, "maximum": 1.5, "default": 1, "description": "Amount of camera drift and push (0 for a still camera)"}
+    }
+  },
+  "presets": {
+    "hd-pixel-3d": {},
+    "hd-pixel-dusk": {"palette": ["#6d5ca8", "#4f7d6a", "#e0607e", "#ffc857", "#1a1430"]},
+    "cardboard": {"mode": "cardboard", "palette": ["#9cc6d9", "#8aa85a", "#d4573b", "#e9ad3c", "#2b1d10"], "cadence": 10, "camera": 1.2},
+    "cardboard-evening": {"mode": "cardboard", "palette": ["#8a86b8", "#6f8a66", "#b8475a", "#e8b04a", "#221626"], "cadence": 10}
+  },
+  "tags": ["3d", "diorama", "pixel", "sprite", "cardboard", "story", "character"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "Beats as scene.character-story: intro = clamp(D/9, 1.4, 2.4), three equal beats, outro = clamp(D/7.5, 1.8, 3); the leap is at 44% of the payoff.",
+    "Renders on software WebGL when no GPU is present.",
+    "Simulated sprites and cardboard; not a game engine capture or a photographed physical set."
+  ],
+  "cost": {"seconds_per_output_second": 7}
+}

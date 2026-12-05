@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for educational.paper-popup: three sourced processes and one with no source.",
+  "briefs": [
+    {
+      "id": "seedling",
+      "template": "educational.paper-popup",
+      "brief": "From the Greenway Allotments seed card: sow in a small pot, keep it damp on a sunny sill, plant out after the last frost. Takeaway: small starts, big beds. Source: seed card. Kraft look."
+    },
+    {
+      "id": "letter",
+      "template": "educational.paper-popup",
+      "brief": "How a pen-pal letter travels, per the Post Club leaflet: you write it, the club checks the address, your friend opens it. Summary: slow mail, happy mail. Source: Post Club leaflet. Pastel origami please."
+    },
+    {
+      "id": "museum",
+      "template": "educational.paper-popup",
+      "brief": "Visiting the Harbour Museum, from the visitor sheet: collect a map, follow the blue arrows, finish in the boat hall. Point: one route sees it all. Source: visitor sheet. Midnight look."
+    },
+    {
+      "id": "missing-source",
+      "template": "educational.paper-popup",
+      "expect": "incomplete",
+      "brief": "Make a pop-up explainer about how bees make honey in three steps: collect nectar, fan it dry, seal the comb.",
+      "note": "No source is named; source is verbatim, so it must be reported missing rather than invented."
+    }
+  ]
+}

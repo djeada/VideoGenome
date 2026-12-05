@@ -1,0 +1,39 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "paper-craft",
+  "title": "Paper craft pop-up explainer",
+  "family": "explainer",
+  "summary": "A process told in a pop-up book: pages turn and layered, creased paper pieces fold up from their hinges, one figure per step.",
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1"
+  ],
+  "duration_seconds": [
+    18,
+    45
+  ],
+  "recipes": [
+    "scene.paper-popup"
+  ],
+  "templates": [
+    "educational.paper-popup"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "Three steps and the source they come from"
+  ],
+  "techniques": [
+    "hinged polygons rotated in 3D and perspective projected",
+    "projected shadows on the page",
+    "creased two-tone faces",
+    "page turns about the spine",
+    "cut-paper label cards"
+  ],
+  "gallery_share": "Pop-up and layered-paper looks suit warm explainers for schools, libraries and community groups.",
+  "limits": [
+    "Twelve paper figures (house, tree, sun, cloud, mountain, boat, bird, bulb, book, gear, person, envelope)",
+    "Exactly three steps",
+    "Simulated paper drawn by code; no photographed craft, paper physics or free-form origami folding sequences"
+  ]
+}

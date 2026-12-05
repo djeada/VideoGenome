@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "woodcut-print",
+  "version": "0.1.0",
+  "title": "Woodcut Print",
+  "aliases": [
+    "Woodcut Print",
+    "linocut",
+    "block print"
+  ],
+  "summary": "Hatched, limited-ink illustrations rolled onto aged paper with stamped dates.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "A simulated print drawn by code. The pictures are generic illustrations, not historical artefacts, period artwork or evidence.",
+  "look": {
+    "palette": [
+      "#efe5cf",
+      "#201a16",
+      "#8c2f22"
+    ],
+    "materials": "two inks on aged paper",
+    "texture": "carved hatching, pinholes, worn edges",
+    "lighting": "flat, engraved sunbursts",
+    "typography": "system serif",
+    "framing": "title page, one print per moment, recap"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased roller and stamp",
+    "poses": "roll on, stamp, hold",
+    "camera": "slow push on each print"
+  },
+  "narratives": [
+    "history",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.woodcut-history",
+      "preset": "oxblood"
+    }
+  ],
+  "fallbacks": [
+    "sketchnote",
+    "silent-film"
+  ],
+  "limits": [
+    "Nine generic motifs; no portraits, maps or specific places",
+    "Exactly three moments"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,24 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.woodcut-history",
+  "template": "educational.woodcut-history",
+  "template_version": "0.1.0",
+  "inputs": {
+    "title": "The light on Gannet Reef",
+    "date_1": "1759",
+    "line_1": "A stone tower first lights the reef",
+    "motif_1": "lighthouse",
+    "date_2": "1823",
+    "line_2": "A lens throws the beam much further",
+    "motif_2": "sun",
+    "date_3": "1990",
+    "line_3": "The last keeper locks the door",
+    "motif_3": "ship",
+    "summary": "The lamp still turns",
+    "source": "Invented sample history",
+    "look": "oxblood"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

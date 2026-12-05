@@ -1,0 +1,39 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.paper-popup",
+  "version": "0.1.0",
+  "title": "Paper pop-up explainer: hinged layers that fold up from a book (Canvas)",
+  "description": "A book lies open; for each of three steps a page turns and layered paper pieces fold up from it, each hinged on its own line, creased, edged and casting a shadow, with a cut-paper label card below. The recap stands all three on one spread under the summary and source. Hinged geometry is projected through a perspective camera; the paper itself is simulated. Twelve motifs. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "minLength": 1, "maxLength": 40, "default": "How rain becomes a river", "description": "What is being explained"},
+      "labels": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 22}, "default": ["Clouds gather", "Streams run", "A river forms"], "description": "The three step names, in order"},
+      "notes": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "maxLength": 44}, "default": ["Water vapour cools high up", "Rain flows downhill", "Streams join on the way"], "description": "One line per step (may be empty)"},
+      "motifs": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"enum": ["house", "tree", "sun", "cloud", "mountain", "boat", "bird", "bulb", "book", "gear", "person", "envelope"]}, "default": ["cloud", "mountain", "boat"], "description": "The paper figure for each step"},
+      "summary": {"type": "string", "maxLength": 48, "default": "Every drop finds the sea", "description": "Closing takeaway (empty for none)"},
+      "source": {"type": "string", "maxLength": 52, "default": "", "description": "Source line under the summary (empty for none)"},
+      "palette": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#2f5d73", "#f4ead8", "#e2674a", "#5b9b6b", "#f0b84b", "#5d86b8", "#2b2430"], "description": "Table, page, red, green, gold, blue and ink papers"}
+    }
+  },
+  "presets": {
+    "storybook": {},
+    "kraft": {"palette": ["#3a2e27", "#d9bc8f", "#a8442f", "#5f7248", "#d99a35", "#46607a", "#241a14"]},
+    "origami-pastel": {"palette": ["#8d84ad", "#fbf7f2", "#ef8fa0", "#86c7ad", "#f6cf7a", "#86aee0", "#332c46"]},
+    "midnight": {"palette": ["#12162a", "#e8e4f0", "#e0607e", "#3f9c8f", "#f2c14e", "#5a73c4", "#1a1830"]}
+  },
+  "tags": ["paper", "craft", "pop-up", "origami", "layered", "explainer", "storybook"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "Title until intro = clamp(D*0.11, 1.6, 2.6); three equal beats, each opening with a 0.55 s page turn and pieces rising from 0.46 s to about 1.4 s; the recap gets outro = clamp(D*0.2, 3, 4.5).",
+    "A simulated paper look drawn by code; not photographed paper craft or stop motion."
+  ],
+  "cost": {"seconds_per_output_second": 3}
+}

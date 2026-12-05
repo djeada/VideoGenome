@@ -178,6 +178,58 @@ def _render_recipe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _style_option(command: argparse.ArgumentParser) -> None:
+    command.add_argument("--style", help="Pin the look a named style needs (see `videogenome styles`)")
+
+
+def _pinned(args: argparse.Namespace) -> dict:
+    """``--set`` values plus the inputs ``--style`` needs; a template that cannot render it is refused."""
+    pinned = _pairs(args.set)
+    if not args.style:
+        return pinned
+    from videogenome import styles
+    template = args.template
+    if template.endswith(".json"):
+        template = read_json(Path(template))["template"]
+    return styles.pin(pinned, styles.resolve(args.style, template, template_dirs=args.templates)["inputs"])
+
+
+def _styles(args: argparse.Namespace) -> int:
+    from videogenome import styles
+    if args.gallery:
+        from videogenome.style_gallery import SIZES, build
+        aspects = list(SIZES) if "all" in args.format else args.format or ["16x9"]
+        names = [row["id"] for row in styles.library(
+            query=args.search, level=args.level, family=args.family, narrative=args.narrative,
+            aspect=args.aspect, max_cost=args.max_cost)]
+        if not names:
+            raise ProductionError("No style matches these filters")
+        print(f"Wrote {build(args.gallery, names=names, aspects=aspects, log=print)}")
+        return 0
+    rows = styles.library(query=args.search, level=args.level, family=args.family, narrative=args.narrative,
+                          aspect=args.aspect, max_cost=args.max_cost)
+    if args.json:
+        print(json.dumps(rows, indent=2, ensure_ascii=False))
+        return 0
+    for row in rows:
+        links = ", ".join(f"{t['id']} {' '.join(f'{k}={v}' for k, v in t['inputs'].items())}".strip()
+                          for t in row["templates"])
+        links = links or ", ".join(f"{i['recipe']} preset {i['preset']}" for i in row["implementations"])
+        print(f"{row['level'].upper():<9} {row['family']:<14} {row['id']:<28} {row['title']}\n"
+              f"{'':<24}{'/'.join(row['formats']) or '-':<15} -> "
+              f"{links or 'described only; nearest: ' + ', '.join(row['fallbacks'])}")
+    counts = {level: sum(r["level"] == level for r in rows) for level in styles.LEVELS}
+    print(f"\n{counts['template']} ready to fill, {counts['code']} ready code, {counts['prompt']} prompt only")
+    return 0
+
+
+def _style(args: argparse.Namespace) -> int:
+    from videogenome import styles
+    row = styles.detail(args.name)
+    print(styles.prompt(row) if args.prompt else json.dumps(row, indent=2, ensure_ascii=False))
+    return 0
+
+
 def _click(value: str) -> bool | list[float]:
     if value == "center":
         return True
@@ -293,6 +345,7 @@ def main(argv: list[str] | None = None) -> int:
     fill.add_argument("-o", "--output", type=Path, required=True, help="Job JSON to write")
     fill.add_argument("--id", help="Job id (default: derived from the template and brief)")
     fill.add_argument("--force", action="store_true", help="Overwrite an existing output file")
+    _style_option(fill)
     _template_option(fill)
     _pipeline_option(fill)
     create = commands.add_parser("create", help="Brief to finished video: fill, produce, render")
@@ -304,6 +357,7 @@ def main(argv: list[str] | None = None) -> int:
     create.add_argument("--no-deliverables", action="store_true", help="Skip sidecar exporters")
     _template_option(create)
     _format_option(create)
+    _style_option(create)
     _pipeline_option(create)
     bench = commands.add_parser("bench", help="Measure how reliably the pipeline's writer fills templates")
     bench.add_argument("suite", type=Path, help="Brief suite JSON (see examples/briefs/smoke.json)")
@@ -319,6 +373,22 @@ def main(argv: list[str] | None = None) -> int:
     genome = commands.add_parser("genome", help="Show one class: its templates, recipes and authoring prompt")
     genome.add_argument("genome_id")
     genome.add_argument("--prompt", action="store_true", help="Print only the authoring prompt")
+    looks = commands.add_parser("styles", help="Named looks and motion treatments, searchable, with a gallery")
+    looks.add_argument("--search", help="Words that must all appear (look, medium, motion, narrative)")
+    looks.add_argument("--level", choices=["template", "code", "prompt"])
+    looks.add_argument("--family")
+    looks.add_argument("--narrative", choices=["story", "explainer", "history", "data"])
+    looks.add_argument("--aspect", choices=["16:9", "9:16", "1:1"], help="Only styles a template delivers in this shape")
+    looks.add_argument("--max-cost", type=float, metavar="SECONDS",
+                       help="Only styles whose declared render cost per second of video is at most this")
+    looks.add_argument("--json", action="store_true", help="Full machine-readable descriptions")
+    looks.add_argument("--gallery", type=Path, metavar="DIR",
+                       help="Render stills with shared sample copy and write DIR/index.html (needs Chromium)")
+    looks.add_argument("--format", action="append", default=[], metavar="ID",
+                       help="Gallery stills: 16x9 (default), 9x16, 1x1 or all (repeatable)")
+    look = commands.add_parser("style", help="Show one style: templates, recipes, limits and fallbacks")
+    look.add_argument("name", help="Style id, title or alias")
+    look.add_argument("--prompt", action="store_true", help="Print an authoring prompt built from the style")
     scaffold_recipe = commands.add_parser("recipe-new", help="Start a clock-timed scene recipe from the toolkit")
     scaffold_recipe.add_argument("recipe_id", help="area.name, e.g. scene.my-reveal")
     scaffold_recipe.add_argument("-o", "--output", type=Path, required=True, help="New recipe directory")
@@ -432,6 +502,10 @@ def main(argv: list[str] | None = None) -> int:
             counts = {level: sum(r["level"] == level for r in rows) for level in badge}
             print(f"\n{counts['template']} ready to fill, {counts['code']} ready code, {counts['prompt']} prompt only")
             return 0
+        if args.command == "styles":
+            return _styles(args)
+        if args.command == "style":
+            return _style(args)
         if args.command == "genome":
             from videogenome.genomes import get
             entry = get(args.genome_id)
@@ -462,7 +536,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise ProductionError(f"Refusing to overwrite existing file: {args.output} (use --force)")
             profile = Profile.load(args.pipeline, search=args.pipelines)
             filler = make_filler(args.template, _brief(args), profile, template_dirs=args.templates,
-                                 pinned=_pairs(args.set), max_attempts=args.max_attempts, job_id=args.id)
+                                 pinned=_pinned(args), max_attempts=args.max_attempts, job_id=args.id)
             result = filler.run()
             record = save_fill(result, args.output)
             _print_fill(result, args.output, record)
@@ -483,7 +557,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 receipts, _, _ = create_video(
                     args.template, _brief(args), profile, args.output, template_dirs=args.templates,
-                    pinned=_pairs(args.set), max_attempts=args.max_attempts, workdir=args.workdir,
+                    pinned=_pinned(args), max_attempts=args.max_attempts, workdir=args.workdir,
                     write_deliverables=not args.no_deliverables, formats=args.format)
             except ProductionError as exc:
                 print(f"ERROR: {exc}", file=sys.stderr)
