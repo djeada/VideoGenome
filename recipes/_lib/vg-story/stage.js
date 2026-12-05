@@ -89,10 +89,11 @@ export function groups(parts) {
 }
 
 // A spotlight left in the dark: everything outside a soft circle dims by `amount`.
-export function darken(ctx, x, y, radius, amount, colour = "#02030a") {
+// `area` is [x, y, w, h] in current coordinates, for a view that shows more than one frame.
+export function darken(ctx, x, y, radius, amount, colour = "#02030a", area = null) {
   if (amount <= 0) return;
   const { width, height } = ctx.canvas;
   const g = ctx.createRadialGradient(x, y, radius * 0.35, x, y, radius);
   g.addColorStop(0, vg.rgba(colour, amount * 0.15)); g.addColorStop(1, vg.rgba(colour, amount));
-  ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = g; ctx.fillRect(...(area || [0, 0, width, height]));
 }

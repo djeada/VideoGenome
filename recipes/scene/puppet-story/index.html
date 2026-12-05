@@ -1,10 +1,12 @@
 <!doctype html>
 <!--
-  Puppet story: the character-story performance (vg-story/rig) staged in four
+  Puppet story: the character-story performance (vg-story/rig) staged in ten
   craft materials: jointed paper cut-outs with brass pins, coloured shadow
-  puppets on a backlit screen, a felt hand puppet in a curtained booth, and a
-  simulated clay figure animated on held frames. Code-drawn emulations: none of
-  this is photographed craft or stop motion.
+  puppets on a backlit screen, a felt hand puppet in a curtained booth, a
+  simulated clay figure on held frames, and (vg-story/craft) felt appliqué,
+  embroidery, torn-paper collage, a black silhouette theatre, sand on a light
+  box and folded paper. Code-drawn emulations: none of this is photographed
+  craft or stop motion.
 
   Beats match scene.character-story: intro = clamp(D/9, 1.4, 2.4),
   outro = clamp(D/7.5, 1.8, 3), three equal beats between.
@@ -20,6 +22,7 @@
 import * as vg from "../../_lib/vg-scene/vg-scene.js";
 import * as rig from "../../_lib/vg-story/rig.js";
 import * as stg from "../../_lib/vg-story/stage.js";
+import * as craft from "../../_lib/vg-story/craft.js";
 
 const { spec, P, W, H, D, unit, seed } = vg.setup({
   title: "The seed that waited",
@@ -97,7 +100,10 @@ function edge(y, rough, step, key, { from = -unit * 0.1, to = W + unit * 0.1, de
 
 // ---- copy --------------------------------------------------------------------------------------------------------
 const SERIF = 'Georgia, "Liberation Serif", "DejaVu Serif", serif';
-const blocks = stg.fitCopy(ctx, L.text, unit, copy, material === "shadow" ? { family: SERIF, weight: 700, titleWeight: 700 } : {});
+const serif = material === "shadow" || material === "silhouette";
+// The silhouette theatre's arch takes a little off the width available to copy.
+const box = material === "silhouette" ? { ...L.text, w: L.text.w * 0.92 } : L.text;
+const blocks = stg.fitCopy(ctx, box, unit, copy, serif ? { family: SERIF, weight: 700, titleWeight: 700 } : {});
 
 function card(sc, draw) {
   const item = stg.copyFor(sc.segment, blocks);
@@ -421,8 +427,12 @@ function drawClay(t) {
   vg.vignette(ctx, 0.4);
 }
 
-const draw = { cutout: drawCutout, shadow: drawShadow, hand: drawHand, clay: drawClay }[material];
-if (!draw) throw new Error(`puppet-story: unknown material "${material}"`);
+// Materials that live in the shared library take what the page has already set up.
+const env = { ctx, W, H, unit, seed, P, L, ST, map, colours, stageAt, card, tile, textured, edge, fibres, feltTile: felt };
+const own = { cutout: drawCutout, shadow: drawShadow, hand: drawHand, clay: drawClay }[material];
+const shared = { felt: craft.felt, embroidery: craft.embroidery, collage: craft.collage, silhouette: craft.silhouette, sand: craft.sand, origami: craft.origami }[material];
+if (!own && !shared) throw new Error(`puppet-story: unknown material "${material}"`);
+const draw = own || shared(env);
 vg.loop((t) => draw(t));
 </script>
 </body>

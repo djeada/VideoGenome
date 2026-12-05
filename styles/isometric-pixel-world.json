@@ -1,0 +1,44 @@
+{
+  "style_schema": "0.1.0",
+  "id": "isometric-pixel-world",
+  "version": "0.1.0",
+  "title": "Isometric Pixel World",
+  "aliases": [
+    "isometric pixel",
+    "iso pixel art"
+  ],
+  "summary": "A 2:1 isometric pixel map with tile buildings and small characters moving between places.",
+  "family": "pixel",
+  "production": "code-2d",
+  "emulation": "Pixel art by code; not a game capture.",
+  "look": {
+    "materials": "tile sprites on a 2:1 grid",
+    "texture": "hard pixels",
+    "lighting": "three-tone faces",
+    "typography": "bitmap font",
+    "framing": "isometric map"
+  },
+  "motion": {
+    "cadence": "8 to 12 steps per second",
+    "interpolation": "none",
+    "easing": "tile-to-tile steps",
+    "poses": "walk and idle",
+    "camera": "stepped pan"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "pixel-art",
+    "hd-pixel-sprite-3d"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "authoring": [
+    "Draw on vg-story/pixel's grid with integer 2:1 tile steps and sort tiles back to front."
+  ]
+}

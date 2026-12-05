@@ -2,7 +2,7 @@
   "job_schema": "0.1.0",
   "id": "sample.puppet-story",
   "template": "social.puppet-story",
-  "template_version": "0.1.0",
+  "template_version": "0.2.0",
   "inputs": {
     "title": "The knot that came loose",
     "setup_line": "Ade set out to finish a gift for Gran.",

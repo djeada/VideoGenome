@@ -1,11 +1,12 @@
 {
   "style_schema": "0.1.0",
   "id": "full-hand-drawn-animation",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Full Hand-Drawn Animation",
   "aliases": [
     "frame-by-frame",
-    "traditional animation"
+    "traditional animation",
+    "hand-drawn cel animation"
   ],
   "summary": "Every drawing made by an artist, with fluid posing, overlapping action and painted backgrounds.",
   "family": "drawn",

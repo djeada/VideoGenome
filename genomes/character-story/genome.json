@@ -2,7 +2,7 @@
   "genome_schema": "0.1.0",
   "id": "character-story",
   "title": "Character micro-story",
-  "summary": "A small code-drawn character acts out a three-beat story (setup, trouble, payoff) with a caption per beat, in limited cel animation, pixel art, dark pixel grunge, stick figure or silent film.",
+  "summary": "A small code-drawn character acts out a three-beat story (setup, trouble, payoff) with a caption per beat, in pixel, drawn, cel, vector, rubber-hose, comic, manga or silent-film looks.",
   "family": "story",
   "formats": [
     "9:16",
@@ -26,6 +26,8 @@
     "forward-kinematic character rig with keyframed poses",
     "held drawings independent of frame rate",
     "integer-scaled pixel grid and bitmap font",
+    "cel, rubber-hose, flat and contour painters over one rig",
+    "dot-screen comic panels and page assembly",
     "intertitles and iris transitions",
     "measured text fitting"
   ],
@@ -33,7 +35,8 @@
   "limits": [
     "One character, one performance: walk, hope, startle, struggle, idea, leap, celebrate; no dialogue or lip sync",
     "Four troubles and four prizes; other stories need new poses and props in recipes/_lib/vg-story",
-    "The looks are code emulations, not hand-drawn cels or scanned film",
-    "Pixel looks draw upper-case Latin text only"
+    "The looks are code emulations, not hand-drawn cels, printed comics or scanned film",
+    "Pixel looks draw upper-case Latin text only",
+    "Rotoscoping and isometric pixel worlds are described only (see videogenome styles)"
   ]
 }

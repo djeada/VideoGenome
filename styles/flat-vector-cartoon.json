@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "flat-vector-cartoon",
+  "version": "0.1.0",
+  "title": "Flat Vector Cartoon",
+  "aliases": [
+    "flat vector",
+    "flat design",
+    "vector cartoon"
+  ],
+  "summary": "Outline-free flat shapes with one shade step, geometric mountains and trees, and a long shadow across the ground.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native flat vector drawing by code; not an illustrator's hand-built artwork.",
+  "look": {
+    "palette": [
+      "#bfe3f0",
+      "#7cc5a2",
+      "#ff6b57",
+      "#3f64d8",
+      "#1f2440"
+    ],
+    "materials": "flat fills in two tones",
+    "texture": "very light grain",
+    "lighting": "a fixed side light with a long flat shadow",
+    "typography": "bold sans on solid cards",
+    "framing": "side-on stage"
+  },
+  "motion": {
+    "cadence": "24 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "pan"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "flat-vector"
+    }
+  ],
+  "fallbacks": [
+    "limited-animation",
+    "line-art"
+  ],
+  "limits": [
+    "One fixed landscape; no scene changes or icon morphing",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

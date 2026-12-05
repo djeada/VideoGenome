@@ -1,9 +1,11 @@
 <!doctype html>
 <!--
   Character story: one small character acts out setup, problem and payoff with a
-  caption per beat, in one of five looks (pixel, dark pixel grunge, stick figure,
-  limited cel animation, silent film). The acting and timing come from
-  vg-story/rig; only the painting changes between looks.
+  caption per beat, in one of twelve looks: pixel, dark pixel grunge, game
+  cutscene, stick figure, line art, limited cel animation, anime-style cel
+  shading, flat vector, rubber hose, silent film, comic panels and manga
+  screentone. The acting and timing come from vg-story/rig; only the painting
+  (and, for the comic looks, the page around it) changes between looks.
 
   Beats at duration D: title [0, intro), then three equal beats, then the
   sign-off, with intro = clamp(D/9, 1.4, 2.4) and outro = clamp(D/7.5, 1.8, 3).
@@ -21,6 +23,8 @@ import * as vg from "../../_lib/vg-scene/vg-scene.js";
 import * as rig from "../../_lib/vg-story/rig.js";
 import * as stg from "../../_lib/vg-story/stage.js";
 import * as px from "../../_lib/vg-story/pixel.js";
+import * as toon from "../../_lib/vg-story/toon.js";
+import { comic } from "../../_lib/vg-story/comic.js";
 
 const { spec, P, W, H, D, unit, seed } = vg.setup({
   title: "The seed that waited",
@@ -38,7 +42,8 @@ const tl = rig.timeline(D);
 const L = stg.layout(W, H);
 const colours = rig.roles(P.palette, vg.mix);
 const style = P.style;
-const pixelated = style === "pixel" || style === "grunge";
+const cutscene = style === "cutscene";
+const pixelated = style === "pixel" || style === "grunge" || cutscene;
 const silent = style === "silent";
 const ST = L.stage;
 const map = stg.toScreen(ST);
@@ -125,7 +130,7 @@ function celShapes(parts, c, line) {
 // ---- copy cards for the vector looks ---------------------------------------------------------------
 const blocks = pixelated || silent ? null : stg.fitCopy(ctx, L.text, unit, copy);
 
-function captionCard(sc, { fill, ink, border, tail }) {
+function captionCard(sc, { fill, ink, border, tail, radius: corner, underline }) {
   const item = stg.copyFor(sc.segment, blocks);
   if (!item) return;
   const { block, enter, kind } = item;
@@ -138,7 +143,7 @@ function captionCard(sc, { fill, ink, border, tail }) {
   ctx.save();
   ctx.translate(cx, top + h / 2); ctx.scale(k, k); ctx.translate(-cx, -(top + h / 2));
   ctx.globalAlpha = vg.clamp(enter * 2);
-  const radius = tail ? unit * 0.05 : unit * 0.022;
+  const radius = corner ?? (tail ? unit * 0.05 : unit * 0.022);
   if (tail && kind === "caption") {
     const [headX, headY] = map([sc.joints.head[0], sc.joints.head[1] - 0.25]);
     const baseX = vg.clamp(headX, cx - w / 2 + radius * 2, cx + w / 2 - radius * 2);
@@ -154,6 +159,11 @@ function captionCard(sc, { fill, ink, border, tail }) {
   ctx.fillStyle = fill; ctx.fill();
   ctx.lineWidth = unit * 0.006; ctx.strokeStyle = border; ctx.stroke();
   vg.drawLines(ctx, block, cx, top + padY, { color: ink, align: "center", alpha: vg.clamp(enter * 2) });
+  if (underline) {
+    const half = Math.min(block.width * 0.42, unit * 0.22) * vg.clamp(enter), y = top + padY + block.height + unit * 0.008;
+    ctx.strokeStyle = underline; ctx.lineWidth = unit * 0.008; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx - half, y); ctx.quadraticCurveTo(cx, y + unit * 0.007, cx + half, y - unit * 0.002); ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -342,7 +352,8 @@ if (pixelated) {
   ground = Math.round((ST.ground - g.offset[1]) / k);
   pmap = (p) => [cx + p[0] * ps, ground + p[1] * ps];
   const box = { x: Math.round(L.text.x / k), y: Math.round(L.text.y / k), w: Math.floor(L.text.w / k), h: Math.floor(L.text.h / k), titleH: Math.floor(L.text.titleH / k) };
-  const fit = (text, label, dots, height, maxLines) => px.fitPixels(text, { width: box.w - 8, height: height - 6, dots, maxLines, label });
+  const inset = cutscene ? 18 : 8;
+  const fit = (text, label, dots, height, maxLines) => px.fitPixels(text, { width: box.w - inset, height: height - (cutscene ? 10 : 6), dots, maxLines, label });
   pixelCopy = {
     box,
     title: fit(copy.title, "title", [2, 1], box.titleH, 4),
@@ -366,6 +377,7 @@ if (pixelated) {
     outline: px.word(grunge ? "#9a8fb4" : c.ink),
     boxFill: px.word(grunge ? "#08060c" : "#fffdf6"), boxEdge: px.word(grunge ? c.accent : c.ink),
     boxText: px.word(grunge ? vg.readable("#08060c", ["#e9e2d0", "#ffffff"]) : vg.readable("#fffdf6", [c.ink, "#141018"])),
+    paperWhite: px.word("#f4f4fb"), panel: px.word("#1b2058"),
     heights: Array.from({ length: 64 }, () => r()), stars: Array.from({ length: 60 }, () => [r(), r(), r()]),
   };
 }
@@ -426,6 +438,36 @@ function pixelBox(block, top, enter) {
   });
 }
 
+// A role-playing-game dialogue window: fixed width, double border, text typed out.
+function dialogueBox(item, top) {
+  const { box } = pixelCopy, { block, kind } = item;
+  const h = block.height + 10, x = box.x, y = Math.round(top);
+  g.rect(x - 2, y - 2, box.w + 4, h + 4, art.dark);
+  g.rect(x - 1, y - 1, box.w + 2, h + 2, art.paperWhite);
+  g.rect(x + 1, y + 1, box.w - 2, h - 2, art.window);
+  g.rect(x + 2, y + 2, box.w - 4, h - 4, art.panel);
+  // The title is whole from the first frame; captions arrive a letter at a time.
+  let left = kind === "title" ? Infinity : Math.floor(item.local * 40);
+  block.lines.forEach((line, i) => {
+    const shown = [...line].slice(0, Math.max(0, left)).join("");
+    left -= [...line].length;
+    const lx = x + Math.round((box.w - px.textWidth(line, block.dot)) / 2);
+    if (shown) px.drawText(g, shown, lx, y + 5 + i * px.LINE * block.dot, art.paperWhite, block.dot);
+  });
+  if (left >= 0 && Math.floor(item.time * 3) % 2 === 0) {   // "continue" marker
+    for (let row = 0; row < 3; row++) g.rect(x + box.w - 9 + row, y + h - 6 + row, 5 - row * 2, 1, art.window);
+  }
+}
+
+// Letterbox bars with one pip per beat reached.
+function letterbox(segment) {
+  const bar = Math.max(6, Math.round(g.gh * (L.shape === "portrait" ? 0.07 : 0.022)));
+  g.rect(0, 0, g.gw, bar, art.dark); g.rect(0, g.gh - bar, g.gw, bar, art.dark);
+  const reached = segment.name === "end" ? 3 : segment.index === undefined ? 0 : segment.index + 1;
+  const size = Math.max(2, Math.min(5, bar - 3)), y = L.shape === "portrait" ? g.gh - bar + 3 : g.gh - bar + 1;
+  for (let i = 0; i < 3; i++) g.rect(Math.round(g.gw / 2) + (i - 1) * size * 2, y, size, Math.min(size, bar - 2), i < reached ? art.window : art.panel);
+}
+
 const sprites = pixelated ? px.layer(g) : null;
 function drawPixel(t) {
   const sc = stageAt(t);
@@ -463,9 +505,13 @@ function drawPixel(t) {
     }
   }
   const item = stg.copyFor(sc.segment, pixelCopy);
+  if (cutscene) letterbox(sc.segment);
   if (item) {
     const room = item.kind === "title" ? pixelCopy.box.titleH : pixelCopy.box.h;
-    pixelBox(item.block, pixelCopy.box.y + Math.max(2, Math.floor((room - item.block.height - 6) / 2)), Math.min(1, Math.round(item.enter * 4) / 4));
+    const pad = cutscene ? 10 : 6;
+    const top = pixelCopy.box.y + Math.max(2, Math.floor((room - item.block.height - pad) / 2));
+    if (cutscene) dialogueBox({ ...item, local: sc.segment.local, time: t }, Math.max(top, Math.round(g.gh * 0.03)));
+    else pixelBox(item.block, top, Math.min(1, Math.round(item.enter * 4) / 4));
   }
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   g.present(ctx);
@@ -478,7 +524,16 @@ function drawPixel(t) {
   }
 }
 
-const draw = pixelated ? drawPixel : silent ? drawSilent : style === "stick" ? drawStick : drawLimited;
+// Painters that live in the shared library take what the page has already set up.
+const env = { ctx, W, H, unit, seed, P, L, ST, map, tl, colours, mono, stageAt, camera, scenery, shadowUnder, captionCard };
+const painters = {
+  limited: () => drawLimited, stick: () => drawStick, silent: () => drawSilent,
+  pixel: () => drawPixel, grunge: () => drawPixel, cutscene: () => drawPixel,
+  hose: () => toon.rubberHose(env), anime: () => toon.animeCel(env), flat: () => toon.flatVector(env),
+  lineart: () => toon.lineArt(env), comic: () => comic(env), manga: () => comic(env, { mono: true }),
+};
+if (!painters[style]) throw new Error(`character-story: unknown style "${style}"`);
+const draw = painters[style]();
 vg.loop((t) => draw(t));
 </script>
 </body>

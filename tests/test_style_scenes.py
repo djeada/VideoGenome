@@ -48,7 +48,7 @@ for (const D of [12, 18, 30]) for (const problem of PROBLEMS) {
 
 
 @contextlib.contextmanager
-def open_style(recipe_id: str, preset: str, size=(1280, 720), duration=None):
+def open_style(recipe_id: str, preset: str, size=(1280, 720), duration=None, params=None):
     """A recipe loaded exactly as the renderer loads it, on its virtual clock."""
     from playwright.sync_api import sync_playwright
     from videogenome.procedural.browser import _launch, _open_page
@@ -58,6 +58,7 @@ def open_style(recipe_id: str, preset: str, size=(1280, 720), duration=None):
     request |= {"width": size[0], "height": size[1], "media": "video"}
     if duration:
         request["duration_seconds"] = duration
+    request["params"] = {**request["params"], **(params or {})}
     spec = recipe_spec(recipe, request, "video", preset, request["params"])
     libraries = {name: Path(path).resolve()
                  for name, path in zip(recipe.data.get("libraries", []), recipe.libraries())}
@@ -75,6 +76,15 @@ def open_style(recipe_id: str, preset: str, size=(1280, 720), duration=None):
 
 def advance(page, seconds: float) -> None:
     page.evaluate("ms => window.__vgAdvance(ms)", seconds * 1000)
+
+
+def _contrast(first: str, second: str) -> float:
+    def luminance(colour: str) -> float:
+        channels = (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    high, low = sorted((luminance(first), luminance(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
 
 
 def worst_copy(length: int) -> str:
@@ -99,18 +109,17 @@ class StyleSceneTests(unittest.TestCase):
         recipe = catalog.get("scene.puppet-story")
         screen = re.search(r'const SCREEN = "(#[0-9a-f]{6})"', Path(recipe.entry).read_text(encoding="utf-8"))[1]
         _, _, shirt, trousers, ink = recipe.resolve("shadow-puppet", {})["palette"]
-
-        def luminance(colour: str) -> float:
-            channels = (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
-            r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
         for colour in (shirt, trousers, ink):   # palette ratio only; translucency can soften the drawn puppet
             with self.subTest(colour=colour):
-                self.assertGreaterEqual((luminance(screen) + 0.05) / (luminance(colour) + 0.05), 3.0)
+                self.assertGreaterEqual(_contrast(colour, screen), 3.0)
 
     def test_pixel_art_stays_on_its_whole_number_grid(self) -> None:
-        with open_style("scene.character-story", "pixel", duration=18) as page:
+        for preset in ("pixel", "game-cutscene"):
+            with self.subTest(preset=preset):
+                self._assert_on_grid(preset)
+
+    def _assert_on_grid(self, preset: str) -> None:
+        with open_style("scene.character-story", preset, duration=18) as page:
             advance(page, 9.0)
             shot = page.screenshot(type="png")
         raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "image2pipe", "-i", "-", "-f", "rawvideo",
@@ -126,13 +135,57 @@ class StyleSceneTests(unittest.TestCase):
         self.assertEqual(mixed, 0, "some pixels do not fill their whole grid cell")
 
     def test_stop_motion_holds_each_pose_regardless_of_frame_rate(self) -> None:
-        with open_style("scene.puppet-story", "stop-motion-clay", duration=18) as page:
-            shots = []
-            for seconds in (13.005, 13.04, 13.075, 13.095):   # three frames of one 1/12 s pose, then the next
-                advance(page, seconds)
-                shots.append(page.screenshot(type="png"))
-        self.assertTrue(shots[0] == shots[1] == shots[2], "the pose changed within one held step")
-        self.assertNotEqual(shots[2], shots[3])
+        # Sand re-settles its grains and collage tears its edges, but only when the pose steps.
+        for preset in ("stop-motion-clay", "sand-animation", "paper-collage"):
+            with self.subTest(preset=preset):
+                with open_style("scene.puppet-story", preset, duration=18) as page:
+                    cadence = catalog.get("scene.puppet-story").resolve(preset, {})["cadence"]
+                    start = int(13.0 * cadence + 1) / cadence   # the first held step after 13 s
+                    shots = []
+                    for share in (0.05, 0.5, 0.9, 1.1):   # three moments of one pose, then the next
+                        advance(page, start + share / cadence)
+                        shots.append(page.screenshot(type="png"))
+                self.assertTrue(shots[0] == shots[1] == shots[2], "the pose changed within one held step")
+                self.assertNotEqual(shots[2], shots[3])
+
+    def test_comic_ends_on_a_page_of_three_panels(self) -> None:
+        for preset in ("comic-panels", "manga-screentone"):
+            with self.subTest(preset=preset), open_style("scene.character-story", preset, duration=18) as page:
+                page.evaluate("""() => { const stroke = CanvasRenderingContext2D.prototype.strokeRect;
+                    window.__frames = new Set();
+                    CanvasRenderingContext2D.prototype.strokeRect = function (...box) {
+                      window.__frames.add(box.map(Math.round).join(",")); return stroke.apply(this, box); }; }""")
+                advance(page, 9.0)
+                self.assertEqual(page.evaluate("window.__frames.size"), 1, "a beat is one panel")
+                advance(page, 16.6)
+                page.evaluate("() => window.__frames.clear()")
+                advance(page, 17.0)
+                self.assertEqual(page.evaluate("window.__frames.size"), 3)
+
+    def test_a_blackout_panel_is_dark_to_its_edges(self) -> None:
+        # The page zooms out beyond the frame the stage was drawn for; the dark must follow.
+        with open_style("scene.character-story", "comic-panels", size=(1080, 1080), duration=18,
+                        params={"problem": "dark"}) as page:
+            page.evaluate("""() => { const stroke = CanvasRenderingContext2D.prototype.strokeRect;
+                window.__panels = new Map();
+                CanvasRenderingContext2D.prototype.strokeRect = function (x, y, w, h) {
+                  const m = this.getTransform(), box = [m.e + x * m.a, m.f + y * m.d, w * m.a, h * m.d];
+                  window.__panels.set(box.map(Math.round).join(","), [this.canvas, box]);
+                  return stroke.call(this, x, y, w, h); }; }""")
+            advance(page, 17.0)
+            edges = page.evaluate("""() => [...window.__panels.values()].sort((a, b) => a[1][0] - b[1][0])
+                .map(([canvas, [x, y, w, h]]) => [0.02, 0.98].map((share) => {
+                  const [r, g, b] = canvas.getContext("2d").getImageData(Math.round(x + w * 0.06),
+                    Math.round(y + h * share), 1, 1).data;
+                  return (r + g + b) / 3; }))""")
+        self.assertEqual(len(edges), 3)
+        for lit, blackout in zip(edges[0], edges[1]):   # top edge, then bottom edge
+            self.assertLess(blackout, lit * 0.6)
+
+    def test_silhouettes_stand_out_from_their_sunset(self) -> None:
+        sky, _, _, _, ink = catalog.get("scene.puppet-story").resolve("silhouette-theatre", {})["palette"]
+        for behind in (sky, "#ffd584"):   # the sky behind the head and the glow behind the body
+            self.assertGreaterEqual(_contrast(ink, behind), 3.0)
 
     def test_counters_end_on_the_exact_values(self) -> None:
         with open_style("scene.stat-reveal", "counter-story") as page:
@@ -193,6 +246,20 @@ class StyleSceneTests(unittest.TestCase):
                             takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
                     self.assertEqual(takes[0], takes[1])
         self.assertEqual(len(seen), 8)
+
+    def test_every_story_look_repeats_exactly(self) -> None:
+        from videogenome.providers.procedural import ProceduralProvider
+        provider = ProceduralProvider("procedural", {})
+        for recipe_id in ("scene.character-story", "scene.puppet-story"):
+            for preset in catalog.get(recipe_id).data["presets"]:
+                _, request = still_request(content(), {"recipe": recipe_id, "preset": preset}, "16x9")
+                request |= {"width": 640, "height": 360}   # the smallest size the pixel looks fit
+                with self.subTest(recipe=recipe_id, preset=preset):
+                    takes = []
+                    for _ in range(2):
+                        with tempfile.TemporaryDirectory() as directory:
+                            takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
+                    self.assertEqual(takes[0], takes[1])
 
     def test_gallery_writes_an_offline_page(self) -> None:
         from videogenome.style_gallery import build

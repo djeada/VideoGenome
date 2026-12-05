@@ -2,7 +2,7 @@
   "job_schema": "0.1.0",
   "id": "sample.character-story",
   "template": "social.character-story",
-  "template_version": "0.1.0",
+  "template_version": "0.2.0",
   "inputs": {
     "title": "The night the lights quit",
     "setup_line": "Noor sketched by the window each night.",

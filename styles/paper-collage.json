@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "paper-collage",
+  "version": "0.1.0",
+  "title": "Paper Collage",
+  "aliases": [
+    "collage",
+    "scrapbook",
+    "torn paper"
+  ],
+  "summary": "Torn patterned paper with white edges, pasted cuttings and taped caption slips, moved in coarse steps.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "Torn paper simulated by code; the newsprint is bars with no words and nothing is a real cutting or photograph.",
+  "look": {
+    "palette": [
+      "#e9ddbf",
+      "#5d8f6a",
+      "#d94f3a",
+      "#2f66a8",
+      "#231a22"
+    ],
+    "materials": "torn coloured and patterned paper, tape",
+    "texture": "paper fibre",
+    "lighting": "pasted-layer shadows",
+    "typography": "bold sans on torn slips",
+    "framing": "scrapbook page"
+  },
+  "motion": {
+    "cadence": "8 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "paper-collage"
+    }
+  ],
+  "fallbacks": [
+    "paper-cutout-puppet",
+    "felt-and-fabric"
+  ],
+  "limits": [
+    "No photographs, real publications or photomontage",
+    "Do not present the cuttings as real press material",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "comic-panels",
+  "version": "0.1.0",
+  "title": "Comic Panels",
+  "aliases": [
+    "comic book",
+    "motion comic",
+    "comic strip"
+  ],
+  "summary": "A motion comic: each beat fills an inked panel with dot-screen shading and a narration box, then all three gather on one page.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A comic look drawn by code; not a printed or artist-drawn comic and not any publisher's style.",
+  "look": {
+    "palette": [
+      "#8ed4ee",
+      "#6fbf4b",
+      "#e5342b",
+      "#2556c9",
+      "#15121a"
+    ],
+    "materials": "flat inks with heavy outlines",
+    "texture": "dot screens",
+    "lighting": "flat with dot-screen shadow",
+    "typography": "bold sans in yellow narration boxes",
+    "framing": "one panel per beat, then a three-panel page"
+  },
+  "motion": {
+    "cadence": "10 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "slow pan inside the panel; new panels slide in"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "comic-panels"
+    }
+  ],
+  "fallbacks": [
+    "manga-screentone",
+    "limited-animation"
+  ],
+  "limits": [
+    "No speech balloons with tails, sound-effect lettering or custom panel layouts",
+    "Panels read left to right, then top to bottom",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

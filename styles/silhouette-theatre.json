@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "silhouette-theatre",
+  "version": "0.1.0",
+  "title": "Silhouette Theatre",
+  "aliases": [
+    "silhouette",
+    "black silhouette",
+    "silhouette animation"
+  ],
+  "summary": "Black silhouettes with a thin lamp-lit rim against a sunset screen inside a gilt proscenium.",
+  "family": "puppet",
+  "production": "code-2d",
+  "emulation": "A silhouette look drawn by code; not a physical shadow play and not any film-maker's cut-outs.",
+  "look": {
+    "palette": [
+      "#d9603f",
+      "#7a3558",
+      "#f2c14e",
+      "#120a12"
+    ],
+    "materials": "flat black figures, gilt frame",
+    "texture": "faint paper screen",
+    "lighting": "backlight with a glowing rim",
+    "typography": "serif on dark plaques",
+    "framing": "arched proscenium"
+  },
+  "motion": {
+    "cadence": "24 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "silhouette-theatre"
+    }
+  ],
+  "fallbacks": [
+    "colored-shadow-puppetry",
+    "silent-film"
+  ],
+  "limits": [
+    "No control rods, filigree cut-outs or traditional character designs",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

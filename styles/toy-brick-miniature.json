@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "toy-brick-miniature",
+  "version": "0.1.0",
+  "title": "Toy Brick Miniature",
+  "aliases": [
+    "toy bricks",
+    "block toy",
+    "brick miniature"
+  ],
+  "summary": "A generic studded-block miniature world and figure.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "Generic blocks drawn by code; no toy brand's bricks, figures or marks.",
+  "look": {
+    "materials": "glossy studded blocks",
+    "texture": "smooth plastic",
+    "lighting": "tabletop key and fill",
+    "typography": "rounded sans",
+    "framing": "tilted tabletop"
+  },
+  "motion": {
+    "cadence": "12 poses per second",
+    "interpolation": "none",
+    "easing": "snapped assembly",
+    "poses": "block figure poses",
+    "camera": "slow orbit"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "cardboard-diorama",
+    "low-poly-neon-3d"
+  ],
+  "limits": [
+    "No recipe yet",
+    "Never use a toy brand's trade dress or figures"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "authoring": [
+    "Instance boxes and cylinder studs with the vendored three.js; keep proportions unlike any brand's parts."
+  ]
+}

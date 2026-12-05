@@ -18,6 +18,16 @@
       "brief": "Stick figure short from Byte Club: a student tries to fix a bug, the wires are in a knot, one clear idea sorts it out. Sign it Byte Club."
     },
     {
+      "id": "manga-club",
+      "template": "social.character-story",
+      "brief": "A manga-screentone short for the Tuesday Drawing Club: someone wants to finish a page, the lights go out, they find an idea and finish by lamplight. Sign it Tuesday Drawing Club."
+    },
+    {
+      "id": "hose-fair",
+      "template": "social.character-story",
+      "brief": "Rubber hose cartoon for Old Mill Fair: a runner wants the trophy, a brick wall drops in the way, one leap clears it. Closing line: See you at the fair."
+    },
+    {
       "id": "missing-signoff",
       "template": "social.character-story",
       "expect": "incomplete",

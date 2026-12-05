@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "manga-screentone",
+  "version": "0.1.0",
+  "title": "Manga Screentone",
+  "aliases": [
+    "screentone",
+    "manga-style",
+    "black and white comic"
+  ],
+  "summary": "A monochrome motion comic with screentone fills, focus and speed lines and a three-panel page at the end.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A generic screentone look drawn by code; not artist-drawn manga and not any magazine's or artist's style.",
+  "look": {
+    "palette": [
+      "#cccccc",
+      "#8a8a8a",
+      "#6a6a6a",
+      "#9a9a9a",
+      "#111111"
+    ],
+    "materials": "black ink and screentone",
+    "texture": "dot screens at three densities",
+    "lighting": "flat",
+    "typography": "bold sans in white narration boxes",
+    "framing": "one panel per beat, then a three-panel page"
+  },
+  "motion": {
+    "cadence": "10 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "slow pan inside the panel; new panels slide in"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "manga-screentone"
+    }
+  ],
+  "fallbacks": [
+    "comic-panels",
+    "stick-figure-story"
+  ],
+  "limits": [
+    "Latin text read left to right; no vertical lettering or right-to-left page order",
+    "No speech balloons or sound-effect lettering",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

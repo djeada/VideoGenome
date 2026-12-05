@@ -1,0 +1,57 @@
+{
+  "style_schema": "0.1.0",
+  "id": "game-cutscene",
+  "version": "0.1.0",
+  "title": "Game Cutscene",
+  "aliases": [
+    "rpg cutscene",
+    "visual novel pixel",
+    "retro game dialogue"
+  ],
+  "summary": "A pixel cutscene with letterbox bars, a double-bordered dialogue window that types each caption and a beat counter.",
+  "family": "pixel",
+  "production": "code-2d",
+  "emulation": "Rendered by code on a pixel grid; not captured from a game and not gameplay.",
+  "look": {
+    "palette": [
+      "#7a5fb0",
+      "#3f7d63",
+      "#d9573f",
+      "#f2c14e",
+      "#171228"
+    ],
+    "materials": "pixel sprites with a game dialogue window",
+    "texture": "hard pixels, ordered dither",
+    "lighting": "flat",
+    "typography": "built-in 5x7 bitmap font typed out",
+    "framing": "letterboxed stage"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "stepped pan"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "game-cutscene"
+    }
+  ],
+  "fallbacks": [
+    "pixel-art",
+    "hd-pixel-sprite-3d"
+  ],
+  "limits": [
+    "Latin letters only in the bitmap font",
+    "No choices, interaction, portraits or game assets",
+    "Must not be presented as footage of a real game",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

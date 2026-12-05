@@ -1,9 +1,9 @@
 {
   "recipe_schema": "0.1.0",
   "id": "scene.puppet-story",
-  "version": "0.1.0",
-  "title": "Puppet story in four craft materials (Canvas)",
-  "description": "The three-beat character micro-story of scene.character-story staged as craft: a jointed paper cut-out with brass pins and layered paper scenery, coloured shadow puppets with control rods on a backlit screen, a felt hand puppet with button eyes in a curtained booth, or a simulated clay figure with fingerprints and practical-light shading on held frames. Code-drawn emulations of craft materials, not photographed puppetry or stop motion. 16:9, 9:16 and 1:1.",
+  "version": "0.2.0",
+  "title": "Puppet story in ten craft materials (Canvas)",
+  "description": "The three-beat character micro-story of scene.character-story staged as craft: a jointed paper cut-out with brass pins and layered paper scenery, coloured shadow puppets with control rods on a backlit screen, a felt hand puppet with button eyes in a curtained booth, a simulated clay figure with fingerprints and practical-light shading on held frames, stitched felt appliqué, satin-stitch embroidery on linen, torn-paper collage with tape, a black silhouette theatre, sand drawn on a light box or a folded-paper figure. Code-drawn emulations of craft materials, not photographed puppetry or stop motion. 16:9, 9:16 and 1:1.",
   "media": ["video", "image"],
   "runtime": "browser",
   "entry": "index.html",
@@ -18,7 +18,7 @@
       "signoff": {"type": "string", "maxLength": 32, "default": "Grow something", "description": "Closing line on the last card (empty for none)"},
       "problem": {"enum": ["rain", "wall", "tangle", "dark"], "default": "rain", "description": "What goes wrong in the second beat"},
       "goal": {"enum": ["idea", "trophy", "sprout", "heart"], "default": "sprout", "description": "What the character wants and finally holds up"},
-      "material": {"enum": ["cutout", "shadow", "hand", "clay"], "default": "cutout", "description": "The craft material: paper cut-out, coloured shadow puppets, felt hand puppet or simulated clay"},
+      "material": {"enum": ["cutout", "shadow", "hand", "clay", "felt", "embroidery", "collage", "silhouette", "sand", "origami"], "default": "cutout", "description": "The simulated craft material"},
       "palette": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#f2d9a8", "#6f9a58", "#d8543f", "#3f6fb5", "#2b2230"], "description": "Backdrop, ground, character's top, accent, ink"},
       "cadence": {"type": "number", "minimum": 6, "maximum": 30, "default": 12, "description": "Held poses per second, independent of the output frame rate"},
       "texture": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.7, "description": "Strength of paper fibres, felt nap and fingerprints"}
@@ -28,14 +28,21 @@
     "paper-cutout": {"material": "cutout"},
     "shadow-puppet": {"material": "shadow", "cadence": 24, "palette": ["#d9822b", "#2f6b3f", "#c2233f", "#2b4a9b", "#241008"]},
     "hand-puppet": {"material": "hand", "cadence": 24, "palette": ["#8fc3d8", "#5f8f4e", "#3f6fb5", "#e0a52f", "#241822"]},
-    "stop-motion-clay": {"material": "clay", "cadence": 12, "palette": ["#a9d3d1", "#8fae52", "#e0663f", "#4a6fc2", "#2a1c26"]}
+    "stop-motion-clay": {"material": "clay", "cadence": 12, "palette": ["#a9d3d1", "#8fae52", "#e0663f", "#4a6fc2", "#2a1c26"]},
+    "felt-board": {"material": "felt", "palette": ["#2f5f86", "#5c9450", "#e2563f", "#f0b23e", "#26161e"]},
+    "embroidery": {"material": "embroidery", "texture": 0.8, "palette": ["#efe5cd", "#5f8a45", "#cc4a45", "#35639e", "#2c1d22"]},
+    "paper-collage": {"material": "collage", "cadence": 8, "palette": ["#e9ddbf", "#5d8f6a", "#d94f3a", "#2f66a8", "#231a22"]},
+    "silhouette-theatre": {"material": "silhouette", "cadence": 24, "texture": 0.5, "palette": ["#d9603f", "#7a3558", "#d9603f", "#f2c14e", "#120a12"]},
+    "sand-animation": {"material": "sand", "cadence": 12, "texture": 0.6, "palette": ["#f2c377", "#a8662a", "#8a5522", "#6e421c", "#3a1e0a"]},
+    "origami-figure": {"material": "origami", "palette": ["#a8c8e0", "#72a878", "#e4604e", "#4a78c4", "#2a1e30"]}
   },
-  "tags": ["character", "story", "puppet", "paper-cutout", "shadow-puppetry", "hand-puppet", "clay", "craft"],
+  "tags": ["character", "story", "puppet", "paper-cutout", "shadow-puppetry", "hand-puppet", "clay", "felt", "embroidery", "collage", "silhouette", "sand", "origami", "craft"],
   "license": "MIT",
   "authors": ["VideoGenome"],
   "notes": [
     "Same beats as scene.character-story; the payoff leap is at 44% of the third beat.",
     "These are emulations drawn by code. Do not describe them as photographed puppetry, paper craft or clay stop motion.",
+    "The folded-paper look draws faceted shapes; it does not show a folding sequence. Collage newsprint is rows of grey bars with no words.",
     "The hand puppet has no legs: it travels, pops up and gestures from behind the booth front."
   ],
   "cost": {"seconds_per_output_second": 4}

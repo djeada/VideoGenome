@@ -2,8 +2,9 @@
 
 Build a short micro-story performed by a puppet that looks made by hand, drawn
 entirely in code. Pick one material and commit to it: jointed paper with brass
-pins, coloured shadow puppets on a backlit screen, felt in a curtained booth, or
-clay. Separate the performance from the painting: poses, timing and an ordered
+pins, coloured shadow puppets on a backlit screen, felt in a curtained booth,
+clay, stitching, torn collage, black silhouette, sand or folded paper (see
+recipes/_lib/vg-story/craft.js for how each is built). Separate the performance from the painting: poses, timing and an ordered
 back-to-front list of shapes come from one rig (see recipes/_lib/vg-story), and
 the material only decides how a shape is filled, textured, lit and shadowed.
 Anchor textures to the shape they fill so they never swim. Hold poses at a low
