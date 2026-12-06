@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Cutaway explainer: narrated scene templates
+- New class `cutaway-explainer`: recipe `scene.cutaway-explainer` and template
+  `educational.cutaway-explainer` (9:16, 58 s). A narrated reel that cuts a
+  wild honeybee nest open: wax glands, combs growing down in a 3D cut-open
+  trunk (three.js) with festoons hanging between them, why cells are
+  hexagons and tilt about 13 degrees, brood, pollen and honey under a magnifier,
+  the honey cost of wax, and a recap. The drawn figures are sourced in the
+  recipe's notes. Presets: storybook, field-guide, night-hive.
+- The first code-animated template with narration: one speech slot per chapter
+  (Kokoro in `open-source-local`), the spoken line shown word for word on
+  screen, music ducked under the voice, and a source slot that is verbatim and
+  required. Music, the honeybee buzz and the page turn are `music` and `sound`
+  slots, filled from openly licensed stock (Wikimedia Commons, Openverse) by
+  `cc0-stock` or supplied as job assets.
+- `audio.transition` 0.3.0 adds a `buzz` kind and `bee-buzz` preset: a
+  synthesized insect flying past (wingbeat tone, Doppler bend, stereo pass).
+- Bench suite `examples/briefs/cutaway-explainer.json`.
+- `videogenome narration TAKE JOB` splits one reading, paused between
+  paragraphs, into a template's voice slots: one gain for the take, each clip
+  padded to its track and bound as an owned asset with the stated rights; a
+  missing pause or an over-long paragraph is refused.
+
 ### Drawn, data and motion-design looks (#14)
 - `scene.stat-reveal` 0.3.0 and `commercial.stat-highlights` 0.4.0 add `swiss`
   (flush-left type on a column grid), `editorial` (serif figures, hairline rules),

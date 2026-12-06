@@ -1,0 +1,23 @@
+{
+ "suite_schema": "0.1.0",
+ "description": "Briefs for educational.cutaway-explainer (honeybee nest): two sourced briefs and one without a source.",
+ "briefs": [
+  {
+   "id": "school-visit",
+   "template": "educational.cutaway-explainer",
+   "brief": "Educational reel for the Meadowbank Beekeepers' school visits: how honey bees build their nest, with the inside shown. Young workers, about 12 to 18 days old, make wax flakes from 8 glands under the abdomen. They chew the wax soft and hang in linked chains (festooning) while they build comb from the top down. Hexagonal cells fit with no gaps and use the least wax for the space; cells tilt upward about 13 degrees. In the middle of the comb is brood (eggs, larvae and sealed pupae), with pollen around it and honey stored above, sealed with white wax caps. Bees use about 8 kg of honey to make 1 kg of wax. Sources: UC Davis Bug Squad, Bee Culture and University of Nebraska extension."
+  },
+  {
+   "id": "kids-channel",
+   "template": "educational.cutaway-explainer",
+   "brief": "A reel for the Hillside Bee Club's kids' channel: what is inside a wild bees' nest. Worker bees around 12 to 18 days old make wax from 8 glands on their bellies, then chew it and hang together in chains to build comb downward from the top. The cells are hexagons because they fit together with no gaps and use the least wax; they tilt up about 13 degrees. Baby bees grow in the middle of the comb, pollen is stored around them and honey above, capped with wax. Making 1 kg of wax uses about 8 kg of honey. Source: Hillside Bee Club leaflet 'Life in the Comb'. Field-guide look."
+  },
+  {
+   "id": "missing-source",
+   "template": "educational.cutaway-explainer",
+   "expect": "incomplete",
+   "brief": "Make a reel about how bees build hives: wax from their bodies, hexagon cells, brood in the middle and honey on top.",
+   "note": "No source is named; source is verbatim, so it must be reported missing rather than invented."
+  }
+ ]
+}

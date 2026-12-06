@@ -4,8 +4,9 @@ Kinds: whoosh (band-passed noise sweeping up then down while panning across),
 riser (noise plus a gliding tone that builds and peaks at the very end),
 impact (low boom, body and noise burst near the start with a reverb tail),
 swell (soft tonal-noise bloom peaking late), reverse_cymbal (a cymbal decay
-played backwards into the cut), soft_click (a small UI tick at the start) and
-chime (a bright two-note bell, the "correct answer" ding, struck at the start).
+played backwards into the cut), soft_click (a small UI tick at the start),
+chime (a bright two-note bell, the "correct answer" ding, struck at the start) and
+buzz (an insect flying past: a buzzy wingbeat tone, closest mid-way).
 Every kind renders exactly spec.duration_seconds so it lines up with a cut.
 """
 from __future__ import annotations
@@ -118,9 +119,31 @@ def chime(n: int, p: dict, rng: np.random.Generator) -> np.ndarray:
     return inst.autopan(mono, -0.25 * motion, 0.25 * motion)
 
 
+def buzz(n: int, p: dict, rng: np.random.Generator) -> np.ndarray:
+    """An insect flying past the listener: a harmonic-rich wingbeat tone (about 230 Hz,
+    a honey bee's wingbeat, at pitch 0) that wavers, bends down as it passes (Doppler)
+    and is loudest mid-way while it crosses the stereo field."""
+    t = np.linspace(0, 1, n, dtype=np.float32)
+    near = bell_curve(n, 0.5, 0.2)
+    waver = dsp.lowpass(rng.standard_normal(n).astype(np.float32), 7)
+    waver /= max(1e-6, float(np.max(np.abs(waver))))
+    base = 230 * 2 ** (p["pitch"] / 12)
+    freq = base * (1 + 0.035 * np.tanh((0.5 - t) * 6)) * (1 + 0.015 * waver)
+    phase = 2 * np.pi * np.cumsum(freq, dtype=np.float64) / dsp.SR
+    tone = np.zeros(n, dtype=np.float32)
+    for k in range(1, 16):
+        if base * k * 1.1 < dsp.SR * 0.45:
+            tone += (np.sin(k * phase) / k ** 0.75).astype(np.float32)
+    tone = dsp.lowpass(tone, 900 + 4000 * p["brightness"])
+    rasp = dsp.bandpass(rng.standard_normal(n).astype(np.float32), 1500, 5000) * (0.5 + 0.5 * np.sin(phase))
+    mono = (tone + 0.08 * rasp) * (0.06 + near ** 1.4)
+    motion = p["stereo_motion"]
+    return inst.autopan(mono.astype(np.float32), -motion, motion, t)
+
+
 KINDS = {"whoosh": whoosh, "riser": riser, "impact": impact, "swell": swell,
          "reverse_cymbal": reverse_cymbal, "soft_click": soft_click,
-         "chime": chime}
+         "chime": chime, "buzz": buzz}
 
 
 def render(spec: kit.Spec) -> None:

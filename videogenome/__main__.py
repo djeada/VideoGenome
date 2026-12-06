@@ -389,6 +389,17 @@ def main(argv: list[str] | None = None) -> int:
     look = commands.add_parser("style", help="Show one style: templates, recipes, limits and fallbacks")
     look.add_argument("name", help="Style id, title or alias")
     look.add_argument("--prompt", action="store_true", help="Print an authoring prompt built from the style")
+    voice = commands.add_parser("narration", help="Split one reading, paused between paragraphs, into a job's voice slots")
+    voice.add_argument("recording", type=Path, help="Audio of every narration line read in order")
+    voice.add_argument("job", type=Path, help="Job to bind the clips in (rewritten in place)")
+    voice.add_argument("--speaker", required=True, help="Who reads, as the asset's origin names them")
+    voice.add_argument("--license", required=True, help="Terms the recording is used under")
+    voice.add_argument("--evidence", required=True, help="Where those rights are recorded")
+    voice.add_argument("--consent", help="The speaker's consent to this use of their voice")
+    voice.add_argument("-o", "--output", type=Path, help="Directory for the clips, inside the job's (default narration/)")
+    voice.add_argument("--noise-db", type=float, default=-40.0, help="Below this level counts as a pause (dBFS)")
+    voice.add_argument("--min-gap", type=float, default=1.0, help="Shortest pause between paragraphs, seconds")
+    _template_option(voice)
     scaffold_recipe = commands.add_parser("recipe-new", help="Start a clock-timed scene recipe from the toolkit")
     scaffold_recipe.add_argument("recipe_id", help="area.name, e.g. scene.my-reveal")
     scaffold_recipe.add_argument("-o", "--output", type=Path, required=True, help="New recipe directory")
@@ -513,6 +524,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(entry.prompt())
                 return 0
             print(json.dumps(entry.describe(), indent=2, ensure_ascii=False))
+            return 0
+        if args.command == "narration":
+            from videogenome.narration import split
+            rows = split(args.recording, args.job, speaker=args.speaker, license=args.license, evidence=args.evidence,
+                         consent=args.consent, out_dir=args.output, noise_db=args.noise_db, min_gap=args.min_gap,
+                         template_dirs=args.templates)
+            for row in rows:
+                print(f"{row['input']:<18} {row['from']:>7.2f}-{row['to']:<7.2f} {row['seconds']:5.2f}s of {row['holds']:.2f}s")
+            print(f"Bound {len(rows)} clips in {args.job}")
             return 0
         if args.command == "recipe-new":
             from videogenome.authoring import scaffold_recipe

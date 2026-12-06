@@ -1,0 +1,652 @@
+{
+ "schema_version": "0.6.0",
+ "id": "educational.cutaway-explainer",
+ "version": "0.1.0",
+ "title": "Cutaway explainer: how bees build their nest (9:16, narrated)",
+ "category": "educational",
+ "description": "A 58-second narrated vertical reel that cuts a wild bees' nest open: a tree hollow is cut away to show the combs, a worker makes wax flakes from eight glands, in a 3D cut-open trunk, seen wide, down the gaps and close on the rim, five combs grow downward while festoons of bees hang between them, hexagons are compared with circles and shown tilted about 13 degrees, a labelled comb shows brood, pollen and honey with a magnifier, eight jars of honey become one kilogram of wax, and a recap. Code-rendered (scene.cutaway-explainer, subject honeybee-nest), with narration from the pipeline's speech provider (Kokoro in open-source-local), an openly licensed acoustic guitar music bed ducked under the voice, and gentle CC0 honeybee and page-turn sounds.",
+ "tags": [
+  "educational",
+  "explainer",
+  "cutaway",
+  "nature",
+  "biology",
+  "bees",
+  "vertical",
+  "narration",
+  "code_animation",
+  "renderable",
+  "producible",
+  "speech"
+ ],
+ "inputs": {
+  "hook_head": {
+   "type": "string",
+   "required": true,
+   "description": "Opening question or promise about how bees build their nest, under 44 characters"
+  },
+  "hook_line": {
+   "type": "string",
+   "required": true,
+   "description": "The one sentence spoken and shown for the hook (outside the nest, cut open), at most 73 characters (4.9 s of narration). Only facts the brief states that agree with the drawing (see rules)"
+  },
+  "wax_head": {
+   "type": "string",
+   "required": true,
+   "description": "Headline for where wax comes from, under 44 characters; two lines at most on screen"
+  },
+  "wax_line": {
+   "type": "string",
+   "required": true,
+   "description": "The one sentence spoken and shown for where wax comes from, at most 102 characters (6.8 s of narration). Only facts the brief states that agree with the drawing (see rules)"
+  },
+  "building_head": {
+   "type": "string",
+   "required": true,
+   "description": "Headline for how bees build with it, under 44 characters; two lines at most on screen"
+  },
+  "building_line": {
+   "type": "string",
+   "required": true,
+   "description": "The one sentence spoken and shown for how bees build with it, at most 87 characters (5.8 s of narration). Only facts the brief states that agree with the drawing (see rules)"
+  },
+  "shape_head": {
+   "type": "string",
+   "required": true,
+   "description": "Headline for why the cells are hexagons and how they tilt, under 44 characters; two lines at most on screen"
+  },
+  "shape_line": {
+   "type": "string",
+   "required": true,
+   "description": "The one sentence spoken and shown for why the cells are hexagons and how they tilt, at most 124 characters (8.3 s of narration). Only facts the brief states that agree with the drawing (see rules)"
+  },
+  "inside_head": {
+   "type": "string",
+   "required": true,
+   "description": "Headline for what the comb holds: brood, pollen, honey, under 44 characters; two lines at most on screen"
+  },
+  "inside_line": {
+   "type": "string",
+   "required": true,
+   "description": "The one sentence spoken and shown for what the comb holds: brood, pollen, honey, at most 139 characters (9.3 s of narration). Only facts the brief states that agree with the drawing (see rules)"
+  },
+  "cost_head": {
+   "type": "string",
+   "required": true,
+   "description": "Headline for what wax costs, under 44 characters; two lines at most on screen"
+  },
+  "cost_line": {
+   "type": "string",
+   "required": true,
+   "description": "The one sentence spoken and shown for what wax costs, at most 79 characters (5.3 s of narration). Only facts the brief states that agree with the drawing (see rules)"
+  },
+  "closing_head": {
+   "type": "string",
+   "required": true,
+   "description": "Headline for the close, under 44 characters; two lines at most on screen"
+  },
+  "closing_line": {
+   "type": "string",
+   "required": true,
+   "description": "The one sentence spoken and shown for the close, at most 93 characters (6.2 s of narration). Only facts the brief states that agree with the drawing (see rules)"
+  },
+  "recap_1": {
+   "type": "string",
+   "required": true,
+   "description": "Recap takeaway 1, under 36 characters, restating chapter 1-2 without new claims"
+  },
+  "recap_2": {
+   "type": "string",
+   "required": true,
+   "description": "Recap takeaway 2, under 36 characters, restating chapter 3 without new claims"
+  },
+  "recap_3": {
+   "type": "string",
+   "required": true,
+   "description": "Recap takeaway 3, under 36 characters, restating chapter 4 without new claims"
+  },
+  "source": {
+   "type": "string",
+   "required": true,
+   "fill": "verbatim",
+   "description": "Where the facts come from, exactly as the brief names it, under 100 characters (shown under the recap)"
+  },
+  "look": {
+   "type": "string",
+   "required": false,
+   "enum": [
+    "storybook",
+    "field-guide",
+    "night-hive"
+   ],
+   "default": "storybook",
+   "description": "Palette: storybook (warm cream and brown), field-guide (sage paper, forest green), night-hive (pale paper, blue-black night)"
+  },
+  "hook_voice": {
+   "type": "audio",
+   "required": true,
+   "description": "Narration for the hook (outside the nest, cut open); supply a recording or let the pipeline's speech provider read hook_line",
+   "produce": {
+    "capability": "speech",
+    "voice": "narrator",
+    "request": {
+     "text": "{{hook_line}}"
+    }
+   }
+  },
+  "wax_voice": {
+   "type": "audio",
+   "required": true,
+   "description": "Narration for where wax comes from; supply a recording or let the pipeline's speech provider read wax_line",
+   "produce": {
+    "capability": "speech",
+    "voice": "narrator",
+    "request": {
+     "text": "{{wax_line}}"
+    }
+   }
+  },
+  "building_voice": {
+   "type": "audio",
+   "required": true,
+   "description": "Narration for how bees build with it; supply a recording or let the pipeline's speech provider read building_line",
+   "produce": {
+    "capability": "speech",
+    "voice": "narrator",
+    "request": {
+     "text": "{{building_line}}"
+    }
+   }
+  },
+  "shape_voice": {
+   "type": "audio",
+   "required": true,
+   "description": "Narration for why the cells are hexagons and how they tilt; supply a recording or let the pipeline's speech provider read shape_line",
+   "produce": {
+    "capability": "speech",
+    "voice": "narrator",
+    "request": {
+     "text": "{{shape_line}}"
+    }
+   }
+  },
+  "inside_voice": {
+   "type": "audio",
+   "required": true,
+   "description": "Narration for what the comb holds: brood, pollen, honey; supply a recording or let the pipeline's speech provider read inside_line",
+   "produce": {
+    "capability": "speech",
+    "voice": "narrator",
+    "request": {
+     "text": "{{inside_line}}"
+    }
+   }
+  },
+  "cost_voice": {
+   "type": "audio",
+   "required": true,
+   "description": "Narration for what wax costs; supply a recording or let the pipeline's speech provider read cost_line",
+   "produce": {
+    "capability": "speech",
+    "voice": "narrator",
+    "request": {
+     "text": "{{cost_line}}"
+    }
+   }
+  },
+  "closing_voice": {
+   "type": "audio",
+   "required": true,
+   "description": "Narration for the close; supply a recording or let the pipeline's speech provider read closing_line",
+   "produce": {
+    "capability": "speech",
+    "voice": "narrator",
+    "request": {
+     "text": "{{closing_line}}"
+    }
+   }
+  },
+  "scene": {
+   "type": "video",
+   "required": false,
+   "description": "The illustrated animation; rendered from the copy unless supplied",
+   "produce": {
+    "capability": "procedural",
+    "request": {
+     "recipe": "scene.cutaway-explainer",
+     "preset": "{{look}}",
+     "params": {
+      "subject": "honeybee-nest",
+      "heads": [
+       "{{hook_head}}",
+       "{{wax_head}}",
+       "{{building_head}}",
+       "{{shape_head}}",
+       "{{inside_head}}",
+       "{{cost_head}}",
+       "{{closing_head}}"
+      ],
+      "lines": [
+       "{{hook_line}}",
+       "{{wax_line}}",
+       "{{building_line}}",
+       "{{shape_line}}",
+       "{{inside_line}}",
+       "{{cost_line}}",
+       "{{closing_line}}"
+      ],
+      "recap": [
+       "{{recap_1}}",
+       "{{recap_2}}",
+       "{{recap_3}}"
+      ],
+      "source": "{{source}}"
+     }
+    }
+   }
+  },
+  "music": {
+   "type": "audio",
+   "required": false,
+   "description": "Gentle acoustic guitar music bed; retrieved from CC0/public-domain stock or produced procedurally unless supplied",
+   "produce": {
+    "capability": "music",
+    "style": "warm",
+    "request": {
+     "prompt": "gentle classical nylon guitar calm nature underscore",
+     "query": "Satie Gymnopedie No 2 performed by Michael Laucke"
+    }
+   }
+  },
+  "page_turn": {
+   "type": "audio",
+   "required": false,
+   "description": "Soft storybook page turn between chapters",
+   "produce": {
+    "capability": "sound",
+    "request": {
+     "prompt": "quiet soft book page turn",
+     "query": "Page Turn OwlStorm"
+    }
+   }
+  },
+  "buzz": {
+   "type": "audio",
+   "required": false,
+   "description": "Gentle honeybee buzzing recording",
+   "produce": {
+    "capability": "sound",
+    "request": {
+     "prompt": "honeybee gently buzzing around flowers",
+     "query": "Bees around flowers"
+    }
+   }
+  }
+ },
+ "copy_examples": [
+  {
+   "brief": "Educational reel for the Meadowbank Beekeepers' school visits: how honey bees build their nest, with the inside shown. Young workers, about 12 to 18 days old, make wax flakes from 8 glands under the abdomen. They chew the wax soft and hang in linked chains (festooning) while they build comb from the top down. Hexagonal cells fit with no gaps and use the least wax for the space; cells tilt upward about 13 degrees. In the middle of the comb is brood (eggs, larvae and sealed pupae), with pollen around it and honey stored above, sealed with white wax caps. Bees use about 8 kg of honey to make 1 kg of wax. Sources: UC Davis Bug Squad, Bee Culture and University of Nebraska extension.",
+   "inputs": {
+    "hook_head": "How do bees build a home?",
+    "hook_line": "Bees build their home from wax made by their own bodies.",
+    "wax_head": "Bees make wax with their bodies",
+    "wax_line": "Workers about 12 to 18 days old push wax flakes from 8 glands under the belly.",
+    "building_head": "They chew it soft and build in chains",
+    "building_line": "They chew the wax soft, then hang in linked chains to build comb downward.",
+    "shape_head": "Why six sides?",
+    "shape_line": "Hexagons fit with no gaps and use the least wax for the space. Cells also tilt up about 13 degrees.",
+    "inside_head": "A nursery in the middle, a pantry around it",
+    "inside_line": "In the middle grow eggs, larvae and sealed pupae. Pollen rings them, and honey is stored above, sealed with white wax.",
+    "cost_head": "Wax is expensive",
+    "cost_line": "Bees use about 8 kilograms of honey to make 1 kilogram of wax.",
+    "closing_head": "A hive, built from scratch",
+    "closing_line": "Wax from their bodies, hexagon cells, young in the middle, and food all around them.",
+    "recap_1": "Wax from their own bodies",
+    "recap_2": "Six sides: no gaps, little wax",
+    "recap_3": "Young in the middle, food around",
+    "source": "Sources: UC Davis Bug Squad, Bee Culture and University of Nebraska extension.",
+    "look": "storybook"
+   },
+   "note": "Each line is one spoken sentence carrying the brief's own facts for that chapter, inside its narration budget; numbers keep the brief's values (12 to 18 days, 8 glands, 13 degrees, 8 kg to 1 kg); the source is copied word for word."
+  },
+  {
+   "brief": "A reel for the Hillside Bee Club's kids' channel: what is inside a wild bees' nest. Worker bees around 12 to 18 days old make wax from 8 glands on their bellies, then chew it and hang together in chains to build comb downward from the top. The cells are hexagons because they fit together with no gaps and use the least wax; they tilt up about 13 degrees. Baby bees grow in the middle of the comb, pollen is stored around them and honey above, capped with wax. Making 1 kg of wax uses about 8 kg of honey. Source: Hillside Bee Club leaflet 'Life in the Comb'. Field-guide look.",
+   "inputs": {
+    "hook_head": "What is inside a wild bees' nest?",
+    "hook_line": "Wild bees build their nest from wax made by their bodies.",
+    "wax_head": "Young workers make the wax",
+    "wax_line": "Worker bees about 12 to 18 days old make wax from 8 glands on their bellies.",
+    "building_head": "Hanging in chains to build comb",
+    "building_line": "They chew the wax and hang in chains to build comb downward.",
+    "shape_head": "Why hexagons?",
+    "shape_line": "Hexagons fit together with no gaps and use the least wax, and the cells tilt up about 13 degrees.",
+    "inside_head": "Baby bees inside, food around",
+    "inside_line": "Baby bees grow in the middle of the comb, pollen is stored around them, and honey sits above, capped with wax.",
+    "cost_head": "The honey cost of wax",
+    "cost_line": "Making 1 kilogram of wax uses about 8 kilograms of honey.",
+    "closing_head": "Life inside the comb",
+    "closing_line": "Wax from their bellies, six-sided cells, baby bees in the middle and food around.",
+    "recap_1": "Wax made by young workers",
+    "recap_2": "Hexagons fit with no gaps",
+    "recap_3": "Baby bees inside, food around",
+    "source": "Hillside Bee Club leaflet 'Life in the Comb'",
+    "look": "field-guide"
+   },
+   "note": "Simpler phrasing for a kids' channel, using the field-guide look requested by the brief and copying the leaflet title verbatim."
+  }
+ ],
+ "style": {
+  "mood": "curious, warm, clear",
+  "palette": [
+   "#FFF5DC",
+   "#2F1E0E",
+   "#F0A202"
+  ],
+  "typography": "Inter ExtraBold headlines, Inter Medium spoken line",
+  "pacing": "measured"
+ },
+ "output": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "captions": false,
+  "poster_frame": 1242,
+  "review_frames": [
+   135,
+   360,
+   480,
+   600,
+   720,
+   882,
+   1008,
+   1236,
+   1332,
+   1476,
+   1674
+  ],
+  "loudness": {
+   "target_lufs": -14,
+   "max_true_peak_dbtp": -1.0
+  }
+ },
+ "engines": [
+  "ffmpeg",
+  "browser"
+ ],
+ "scenes": [
+  {
+   "id": "cutaway",
+   "role": "explanation",
+   "duration_frames": 1740,
+   "shots": [
+    {
+     "id": "cutaway_scene",
+     "kind": "animation",
+     "duration_frames": 1740,
+     "engine_hint": "browser",
+     "fit": "cover",
+     "direction": {
+      "action": "Seven chapters on the narration: cut open the nest, wax, building, hexagons, inside the comb, cost, recap"
+     },
+     "input_refs": [
+      "scene",
+      "hook_head",
+      "hook_line",
+      "wax_head",
+      "wax_line",
+      "building_head",
+      "building_line",
+      "shape_head",
+      "shape_line",
+      "inside_head",
+      "inside_line",
+      "cost_head",
+      "cost_line",
+      "closing_head",
+      "closing_line",
+      "recap_1",
+      "recap_2",
+      "recap_3",
+      "source"
+     ]
+    }
+   ]
+  }
+ ],
+ "timeline": {
+  "source_audio": "mute",
+  "fade_in_frames": 0,
+  "fade_out_frames": 12,
+  "audio_tracks": [
+   {
+    "id": "music_bed",
+    "input_ref": "music",
+    "start_frame": 0,
+    "in_frame": 45,
+    "duration_frames": 1740,
+    "gain_db": -13,
+    "fade_in_frames": 24,
+    "fade_out_frames": 60
+   },
+   {
+    "id": "narration_hook",
+    "input_ref": "hook_voice",
+    "start_frame": 9,
+    "duration_frames": 147,
+    "gain_db": 8,
+    "fade_out_frames": 4
+   },
+   {
+    "id": "narration_wax",
+    "input_ref": "wax_voice",
+    "start_frame": 177,
+    "duration_frames": 204,
+    "gain_db": 8,
+    "fade_out_frames": 4
+   },
+   {
+    "id": "narration_building",
+    "input_ref": "building_voice",
+    "start_frame": 402,
+    "duration_frames": 174,
+    "gain_db": 8,
+    "fade_out_frames": 4
+   },
+   {
+    "id": "narration_shape",
+    "input_ref": "shape_voice",
+    "start_frame": 792,
+    "duration_frames": 249,
+    "gain_db": 8,
+    "fade_out_frames": 4
+   },
+   {
+    "id": "narration_inside",
+    "input_ref": "inside_voice",
+    "start_frame": 1062,
+    "duration_frames": 279,
+    "gain_db": 8,
+    "fade_out_frames": 4
+   },
+   {
+    "id": "narration_cost",
+    "input_ref": "cost_voice",
+    "start_frame": 1362,
+    "duration_frames": 159,
+    "gain_db": 8,
+    "fade_out_frames": 4
+   },
+   {
+    "id": "narration_closing",
+    "input_ref": "closing_voice",
+    "start_frame": 1542,
+    "duration_frames": 186,
+    "gain_db": 8,
+    "fade_out_frames": 4
+   },
+   {
+    "id": "into_wax",
+    "input_ref": "page_turn",
+    "start_frame": 153,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
+   },
+   {
+    "id": "into_building",
+    "input_ref": "page_turn",
+    "start_frame": 378,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
+   },
+   {
+    "id": "into_shape",
+    "input_ref": "page_turn",
+    "start_frame": 768,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
+   },
+   {
+    "id": "into_inside",
+    "input_ref": "page_turn",
+    "start_frame": 1038,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
+   },
+   {
+    "id": "into_cost",
+    "input_ref": "page_turn",
+    "start_frame": 1338,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
+   },
+   {
+    "id": "into_closing",
+    "input_ref": "page_turn",
+    "start_frame": 1518,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
+   },
+   {
+    "id": "buzz_hook",
+    "input_ref": "buzz",
+    "start_frame": 12,
+    "in_frame": 120,
+    "duration_frames": 75,
+    "gain_db": -5,
+    "fade_in_frames": 20,
+    "fade_out_frames": 25
+   },
+   {
+    "id": "buzz_building_gap",
+    "input_ref": "buzz",
+    "start_frame": 582,
+    "in_frame": 195,
+    "duration_frames": 150,
+    "gain_db": -4,
+    "fade_in_frames": 30,
+    "fade_out_frames": 40
+   },
+   {
+    "id": "buzz_closing",
+    "input_ref": "buzz",
+    "start_frame": 1560,
+    "in_frame": 120,
+    "duration_frames": 84,
+    "gain_db": -6,
+    "fade_in_frames": 24,
+    "fade_out_frames": 30
+   }
+  ],
+  "ducking": [
+   {
+    "track": "music_bed",
+    "under": [
+     "narration_hook",
+     "narration_wax",
+     "narration_building",
+     "narration_shape",
+     "narration_inside",
+     "narration_cost",
+     "narration_closing"
+    ],
+    "depth_db": 5,
+    "ramp_frames": 24
+   }
+  ]
+ },
+ "rules": {
+  "allow_scene_reordering": false,
+  "locked_elements": [
+   "style",
+   "output",
+   "scenes",
+   "timeline"
+  ],
+  "notes": [
+   "Chapters start at 0, 5.5, 13, 19.5, 28.5, 38.5, 44.5 s; each narration starts 0.3-0.4 s into its chapter and must end before the next one. Generated speech that runs longer is rejected: shorten the line.",
+   "The on-screen line under each headline is the narration, word for word, so the two always match.",
+   "The drawing shows the subject's own figures: wax from 8 glands, active at about 12-18 days; festooning; hexagons and a tilt of about 13 degrees; brood in the middle, pollen around it, honey above; about 8 kg of honey per kg of wax. Copy must agree with them; a brief that contradicts them, or is about another animal, is out of scope for this template.",
+   "Sources for the drawn figures are in recipes/scene/cutaway-explainer/recipe.json. The source slot is VERBATIM: without a named source in the brief the job is incomplete.",
+   "Music and sound effects come from the pipeline's music and sound providers (openly licensed CC0 / public-domain recordings in open-source-local and cc0-stock, with procedural music and silent placeholders offline); narration comes from the operator's speech provider.",
+   "An illustration, simplified for clarity: not footage, a measured model or a scientific diagram; the building chapter is a stylised real-time 3D model, not a scan. 9:16 only."
+  ]
+ },
+ "quality_gates": [
+  {
+   "id": "programme_loudness",
+   "mode": "automated",
+   "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+   "check": {
+    "metric": "integrated_lufs",
+    "min": -15,
+    "max": -13
+   }
+  },
+  {
+   "id": "true_peak_headroom",
+   "mode": "automated",
+   "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+   "check": {
+    "metric": "true_peak_dbtp",
+    "max": -0.5
+   }
+  },
+  {
+   "id": "no_dead_picture",
+   "mode": "automated",
+   "description": "No stretch of blank picture longer than 0.5 seconds.",
+   "check": {
+    "metric": "longest_blank_seconds",
+    "max": 0.5
+   }
+  },
+  {
+   "id": "narration_matches_script",
+   "mode": "human",
+   "description": "Listen through: each chapter's narration says exactly its on-screen line, with numbers and names pronounced correctly."
+  },
+  {
+   "id": "accuracy_review",
+   "mode": "human",
+   "description": "A reviewer checks every line and label against the named sources and the recipe's sourced figures, and that the illustration does not mislead."
+  }
+ ]
+}
