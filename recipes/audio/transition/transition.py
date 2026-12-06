@@ -127,11 +127,12 @@ def buzz(n: int, p: dict, rng: np.random.Generator) -> np.ndarray:
     near = bell_curve(n, 0.5, 0.2)
     waver = dsp.lowpass(rng.standard_normal(n).astype(np.float32), 7)
     waver /= max(1e-6, float(np.max(np.abs(waver))))
-    freq = 230 * 2 ** (p["pitch"] / 12) * (1 + 0.035 * np.tanh((0.5 - t) * 6)) * (1 + 0.015 * waver)
-    phase = 2 * np.pi * np.cumsum(freq) / dsp.SR
+    base = 230 * 2 ** (p["pitch"] / 12)
+    freq = base * (1 + 0.035 * np.tanh((0.5 - t) * 6)) * (1 + 0.015 * waver)
+    phase = 2 * np.pi * np.cumsum(freq, dtype=np.float64) / dsp.SR
     tone = np.zeros(n, dtype=np.float32)
     for k in range(1, 16):
-        if 230 * k * 1.1 < dsp.SR * 0.45:
+        if base * k * 1.1 < dsp.SR * 0.45:
             tone += (np.sin(k * phase) / k ** 0.75).astype(np.float32)
     tone = dsp.lowpass(tone, 900 + 4000 * p["brightness"])
     rasp = dsp.bandpass(rng.standard_normal(n).astype(np.float32), 1500, 5000) * (0.5 + 0.5 * np.sin(phase))

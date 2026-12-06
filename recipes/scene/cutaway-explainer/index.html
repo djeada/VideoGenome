@@ -9,8 +9,10 @@
 
     0 hook     a tree trunk; the bark is cut away to show combs hanging in the hollow
     1 wax      a worker seen from below: four pairs of wax glands glow, flakes slide out
-    2 building festoons of linked bees hang from the roof while comb grows downward,
-               fresh wax white at the rim
+    2 building in 3D (nest3d.js, three.js): a trunk cut open to its hollow, where five
+               combs grow down from the ceiling, fresh wax white at the rim; festoons
+               of linked bees hang between them. Three shots: wide on the trunk, from
+               below looking up between the combs, close along the front comb's rim
     3 hexagons circles leave gaps, hexagons share walls; then a slice through the comb
                shows cells tilted up about 13 degrees from a midrib
     4 inside   one comb face: brood in the middle (eggs, larvae, tan-capped pupae),
@@ -42,10 +44,14 @@
 <html>
 <head>
 <meta charset="utf-8">
+<script type="importmap">
+{"imports": {"three": "../../_lib/three/three.module.min.js"}}
+</script>
 </head>
 <body>
 <script type="module">
 import * as vg from "../../_lib/vg-scene/vg-scene.js";
+import { createNest } from "./nest3d.js";
 
 const LABELS = ["Cut-away view", "Seen from below", "8 wax glands", "wax flakes", "a festoon", "fresh wax is white",
   "circles", "hexagons", "gaps waste space", "no gaps, shared walls", "a slice through the comb", "about 13°",
@@ -66,12 +72,12 @@ const { P, W, H, D, seed } = vg.setup({
   recap: ["Wax from their own bodies", "Six sides: no gaps, little wax", "Young in the middle, food around them"],
   source: "",
   labels: LABELS,
-  chapters: [5.5, 7.5, 6.5, 9, 10, 6, 7],
+  chapters: [5.5, 7.5, 13, 9, 10, 6, 7],
   palette: ["#FFF5DC", "#2F1E0E", "#2A1B0C", "#E2522B", "#2F8F83"],
-}, { width: 1080, height: 1920, duration_seconds: 51.5, seed: 1 });
+}, { width: 1080, height: 1920, duration_seconds: 58, seed: 1 });
 
 if (P.subject !== "honeybee-nest") throw new Error(`unknown subject "${P.subject}"`);
-const MIN = [4.5, 7, 6, 8.5, 9.5, 5, 5];
+const MIN = [4.5, 7, 12, 8.5, 9.5, 5, 5];
 for (const [name, n] of [["chips", 7], ["heads", 7], ["lines", 7], ["recap", 3], ["labels", LABELS.length], ["chapters", 7]])
   if (!Array.isArray(P[name]) || P[name].length !== n) throw new Error(`${name} needs exactly ${n} entries`);
 P.chapters.forEach((s, i) => { if (!(s >= MIN[i])) throw new Error(`chapter ${i} needs at least ${MIN[i]} s, got ${s}`); });
@@ -151,8 +157,17 @@ function chip(g, text, x, y, alpha, colour, fg) {
 function inBand(text, y0, y1) {
   if (y0 < LIMIT_TOP - 1 || y1 > LIMIT_BOTTOM + 1) throw new Error(`label "${text}" leaves the safe band (${Math.round(y0)}..${Math.round(y1)})`);
 }
+function contrastFg(hex) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return C.paper;
+  const [r, g, b] = [1, 2, 3].map((i) => {
+    const v = parseInt(m[i], 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? C.ink : C.paper;
+}
 // A pill label with a leader line from the point (ax, ay).
-function tag(g, text, x, y, ax, ay, alpha, { colour = C.ink, fg = C.paper, size = 32, align = "left" } = {}) {
+function tag(g, text, x, y, ax, ay, alpha, { colour = C.ink, fg = contrastFg(colour), size = 32, align = "left" } = {}) {
   g.save(); g.font = `700 ${size}px ${FONT}`;
   const w = g.measureText(text).width + 36, h = size + 26;
   const left = align === "left" ? x : align === "right" ? x - w : x - w / 2;
@@ -303,6 +318,8 @@ function band(g, hex, alpha) {   // keeps the caption readable over a busy drawi
 // ---- captions: chip, headline, the spoken line ---------------------------------------
 const COL = { x: 80, w: 920 };
 const CAPS = P.chips.map((chipText, i) => {
+  ctx.font = `800 30px ${FONT}`;
+  if (COL.x + ctx.measureText(chipText).width + 44 > DW - 60) throw new Error(`chip does not fit: "${chipText}"`);
   const head = fitBlock(P.heads[i], { size: 68, min: 50, weight: 800, maxW: COL.w, maxLines: 2 });
   const body = fitBlock(P.lines[i], { size: 40, min: 30, weight: 500, maxW: COL.w, maxLines: 3 });
   const bottom = TOP + 76 + head.height + 22 + body.height;
@@ -380,7 +397,7 @@ function drawHook(g, t) {
     bee(g, x, y, 16, Math.atan2(Math.cos(a * 1.3 + ph) * r0 * 1.17, -Math.sin(a) * r0 * 2.1), t, { alpha: 1 - reveal * 0.6 });
   }
   band(g, C.paper, 0.92);
-  tag(g, L[0], 760, 1330, 735, 1210, out(ramp(t, 3.2, 3.8)), { colour: C.paper, fg: C.ink });
+  tag(g, L[0], 1030, 1330, 735, 1210, out(ramp(t, 3.2, 3.8)), { align: "right", colour: C.paper, fg: C.ink });
   drawCaption(g, 0, t);
 }
 
@@ -428,7 +445,11 @@ function drawWax(g, t) {
   });
   g.fillStyle = "#B98A3E"; g.beginPath(); g.arc(540, 990, 120, 0, Math.PI * 2); g.fill();   // thorax
   const fuzz = rng(300);
-  g.fillStyle = "rgba(255,230,170,0.35)"; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(540 + (fuzz() - 0.5) * 200, 990 + (fuzz() - 0.5) * 200, 7, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "rgba(255,230,170,0.35)";
+  for (let i = 0; i < 40; i++) {
+    const fr = Math.sqrt(fuzz()) * 105, fa = fuzz() * Math.PI * 2;
+    g.beginPath(); g.arc(540 + Math.cos(fa) * fr, 990 + Math.sin(fa) * fr, 7, 0, Math.PI * 2); g.fill();
+  }
   g.fillStyle = "#2A1B0C"; g.beginPath(); g.ellipse(540, 825, 92, 78, 0, 0, Math.PI * 2); g.fill();   // head
   g.fillStyle = "#4A3420"; for (const side of [-1, 1]) { g.beginPath(); g.ellipse(540 + side * 62, 815, 30, 52, side * 0.2, 0, Math.PI * 2); g.fill(); }
   g.strokeStyle = "#2A1B0C"; g.lineWidth = 9;
@@ -440,45 +461,19 @@ function drawWax(g, t) {
   drawCaption(g, 1, t);
 }
 
-// ---- 2. festoons of bees shape the comb ----------------------------------------------
-const CEIL = 720;
-const chainCells = grid(300, CEIL + 10, 780, 1500, 24);
+// ---- 2. festoons of bees build the comb, in 3D ------------------------------------------
+// A cut-open trunk where five combs grow down from the ceiling (nest3d.js, three.js),
+// in three shots: wide on the trunk, from below between the combs, close on the rim.
+let nest = null;
 function drawChain(g, t) {
   paper(g);
-  g.fillStyle = "#8A5C33"; g.fillRect(0, CEIL - 60, DW, 70); g.fillStyle = "#A8743F"; g.fillRect(0, CEIL - 60, DW, 16);
-  g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(0, CEIL + 10, DW, 14);
-  const grow = CEIL + 180 + io(ramp(t, 0.2, 6.2)) * 560;   // the comb's lower edge
-  g.save();
-  g.beginPath(); g.moveTo(300, CEIL + 10); g.lineTo(780, CEIL + 10); g.lineTo(780, grow - 200); g.quadraticCurveTo(780, grow, 540, grow); g.quadraticCurveTo(300, grow, 300, grow - 200); g.closePath();
-  g.clip();
-  for (const c of chainCells) {   // older wax yellower; the fresh rim white
-    const age = clamp((grow - c.y) / 520);
-    g.fillStyle = vg.mix("#FFFBEC", "#EED68C", age);
-    hexPath(g, c.x, c.y, 23); g.fill();
-    g.strokeStyle = `rgba(160,120,50,${0.25 + 0.35 * age})`; g.lineWidth = 3; g.stroke();
-    const depth = clamp(age * 3);
-    g.fillStyle = `rgba(150,105,40,${0.18 * depth})`; hexPath(g, c.x + 2, c.y + 2, 14 * depth); g.fill();
-  }
-  g.restore();
-  for (let i = 0; i < 7; i++) {   // builders along the rim
-    const u = (i + 0.5) / 7, x = lerp(330, 750, u), edge = grow - 200 + Math.sin(u * Math.PI) * 184;
-    bee(g, x + Math.sin(t * 2 + i) * 6, edge - 8 + Math.cos(t * 3 + i) * 4, 17, -Math.PI / 2 + Math.sin(t * 2.4 + i) * 0.35, t, { flap: 0.15 });
-  }
-  for (const [x0, n, ph] of [[140, 6, 0], [940, 6, 1.3], [235, 4, 2.1], [845, 4, 0.7]]) {   // festoons, swaying
-    let x = x0, y = CEIL + 20;
-    const swing = Math.sin(t * 1.4 + ph) * 0.07;
-    for (let i = 0; i < n; i++) {
-      const a = Math.PI / 2 + swing * (i + 1) * 0.6, nx = x + Math.cos(a) * 104, ny = y + Math.sin(a) * 104;
-      g.strokeStyle = "#3A2614"; g.lineWidth = 6; g.lineCap = "round";
-      for (const side of [-1, 1]) {   // front legs hooked onto the bee above
-        g.beginPath(); g.moveTo(x + side * 12, y); g.lineTo(x + Math.cos(a) * 26 + side * 9, y + Math.sin(a) * 26); g.stroke();
-      }
-      bee(g, (x + nx) / 2 + Math.cos(a) * 10, (y + ny) / 2 + Math.sin(a) * 10, 27, a + Math.PI, t, { flap: 0.05 });
-      x = nx; y = ny;
-    }
-  }
-  tag(g, L[4], 60, 1360, 150, 1250, out(ramp(t, 2.4, 3.0)), { align: "left", colour: C.accent });
-  tag(g, L[5], 560, 1370, 640, Math.min(grow - 30, 1360), out(ramp(t, 4.2, 4.8)), { align: "left", colour: C.ink });
+  if (!nest) nest = createNest({ width: Math.round(DW * K), height: Math.round(DH * K), seed });
+  const len = P.chapters[2], close = nest.shotStart(2, len);
+  g.drawImage(nest.render(t, len), 0, 0, DW, DH);
+  band(g, C.paper, 0.92);
+  const [fx, fy] = nest.project("festoon"), [rx, ry] = nest.project("rim");
+  tag(g, L[4], 60, 1360, fx, fy, out(ramp(t, 2.4, 3.0)) * (1 - ramp(t, nest.shotStart(1, len) - 0.4, nest.shotStart(1, len))), { align: "left", colour: C.accent });
+  tag(g, L[5], 1030, 1370, rx, ry, out(ramp(t, close + 0.6, close + 1.2)), { align: "right", colour: C.paper, fg: C.ink });
   drawCaption(g, 2, t);
 }
 
@@ -517,15 +512,15 @@ function drawHex(g, t) {
   }
   if (part2 > 0) {   // a slice through the comb: cells on both faces tilt up from the midrib
     g.save(); g.globalAlpha = part2;
-    const mid = 540, top = BOX.y + 10, cw = 46, depth = 300, tilt = 13 * Math.PI / 180;
+    const mid = 540, top = BOX.y + 72, cw = 42, step = 58, depth = 270, tilt = 13 * Math.PI / 180;
     boxLabel(g, L[10], mid);
-    g.fillStyle = "#C9A24D"; g.fillRect(mid - 6, top, 12, 600);
-    for (const side of [-1, 1]) for (let i = 0; i < 9; i++) {
-      const y = top + 20 + i * 64, x1 = mid + side * 6, x2 = mid + side * (6 + depth * Math.cos(tilt)), lift = depth * Math.sin(tilt);
+    g.fillStyle = "#C9A24D"; g.fillRect(mid - 6, top, 12, 8 * step + 30);
+    for (const side of [-1, 1]) for (let i = 0; i < 8; i++) {
+      const y = top + 16 + i * step, x1 = mid + side * 6, x2 = mid + side * (6 + depth * Math.cos(tilt)), lift = depth * Math.sin(tilt);
       const pp = io(ramp(t, 5.0 + i * 0.07, 5.8 + i * 0.07));
       if (pp <= 0) continue;
       if (i === 4 && side === 1) {   // honey held at the back of a tilted cell
-        const hx = 120 * pp, hl = hx * Math.tan(tilt);
+        const hx = 115 * pp, hl = hx * Math.tan(tilt);
         g.beginPath(); g.moveTo(x1, y + 4); g.lineTo(x1 + hx, y + 4 - hl); g.lineTo(x1 + hx, y + cw * 1.25 - 4 - hl); g.lineTo(x1, y + cw * 1.25 - 4); g.closePath();
         g.fillStyle = C.honey; g.fill();
       }
@@ -533,14 +528,14 @@ function drawHex(g, t) {
       g.moveTo(x1, y); g.lineTo(lerp(x1, x2, pp), y - lift * pp); g.moveTo(x1, y + cw * 1.25); g.lineTo(lerp(x1, x2, pp), y + cw * 1.25 - lift * pp);
       g.strokeStyle = "#9C7322"; g.lineWidth = 7; g.lineCap = "round"; g.stroke();
     }
-    const ap = out(ramp(t, 6.0, 6.6)), y = top + 20 + 2 * 64 + cw * 1.25, x1 = mid + 6;
+    const ap = out(ramp(t, 6.0, 6.6)), y = top + 16 + 2 * step + cw * 1.25, x1 = mid + 6;
     g.save(); g.globalAlpha *= ap;
     g.setLineDash([12, 10]); g.strokeStyle = C.accent; g.lineWidth = 4;
     g.beginPath(); g.moveTo(x1, y); g.lineTo(x1 + depth, y); g.stroke(); g.setLineDash([]);
-    g.beginPath(); g.arc(x1, y, 230, -tilt, 0); g.stroke();
+    g.beginPath(); g.arc(x1, y, 210, -tilt, 0); g.stroke();
     g.restore();
-    tag(g, L[11], 900, 690, x1 + 236, y - 26, ap, { align: "center", colour: C.accent });
-    tag(g, L[12], 640, 1330, mid + 70, top + 20 + 4 * 64 + 30, out(ramp(t, 6.6, 7.2)), { align: "center", colour: C.ink });
+    tag(g, L[11], 1035, 820, x1 + 216, y - 24, ap, { align: "right", colour: C.accent });
+    tag(g, L[12], 640, 1330, mid + 66, top + 16 + 4 * step + 26, out(ramp(t, 6.6, 7.2)), { align: "center", colour: C.ink });
     g.restore();
   }
   drawCaption(g, 3, t);
@@ -672,6 +667,28 @@ function drawEnd(g, t) {
 }
 
 // ---- timeline ------------------------------------------------------------------------
+// Validate every drawn label eagerly so still-frame checks catch overflowing labels on frame 0.
+(() => {
+  const tags = [
+    [L[0], 1030, 1330, "right", 32], [L[1], 540, 1360, "center", 28], [L[2], 1000, 1370, "right", 32],
+    [L[3], 80, 1240, "left", 32], [L[4], 60, 1360, "left", 32], [L[5], 1030, 1370, "right", 32],
+    [L[8], LEFT.x + LEFT.w / 2, BOX.y + BOX.h + 50, "center", 32], [L[9], RIGHT.x + RIGHT.w / 2, BOX.y + BOX.h + 50, "center", 32],
+    [L[11], 1035, 820, "right", 32], [L[12], 640, 1330, "center", 32], [L[13], 540, 1290, "center", 32],
+    [L[14], 1040, 1330, "right", 32], [L[15], 540, 760, "center", 32],
+  ];
+  for (const [text, x, y, align, size] of tags) tag(ctx, text, x, y, x, y, 0, { align, size });
+  for (const i of [6, 7, 10]) {
+    ctx.font = `800 34px ${FONT}`;
+    if (ctx.measureText(L[i]).width > 440) throw new Error(`label does not fit: "${L[i]}"`);
+  }
+  for (const s of LENS) {
+    ctx.font = `800 36px ${FONT}`;
+    if (ctx.measureText(L[s.label]).width + 40 > DW - 80) throw new Error(`label does not fit: "${L[s.label]}"`);
+  }
+  fitLine(ctx, L[19], 180, 900, 900);
+  fitLine(ctx, L[20], 40, 700, 900);
+  fitLine(ctx, L[21], 56, 900, 560);
+})();
 const DRAW = [drawHook, drawWax, drawChain, drawHex, drawInside, drawCost, drawEnd];
 const FADE = 0.4;
 window.vgBeats = { chapters: STARTS };

@@ -27,7 +27,7 @@ def chapter_frames(fps: int) -> tuple[list[int], int]:
 
 
 @contextlib.contextmanager
-def open_page(params=None, duration=51.5, size=(540, 960)):
+def open_page(params=None, duration=58, size=(540, 960)):
     from playwright.sync_api import sync_playwright
     from videogenome.procedural.browser import _launch, _open_page
     from videogenome.providers.procedural import recipe_spec
@@ -78,11 +78,11 @@ class CutawayTemplateTests(unittest.TestCase):
                 self.assertEqual(inputs[f"{key}_voice"]["produce"]["request"]["text"], "{{" + key + "_line}}")
                 self.assertEqual(shown[i], "{{" + key + "_line}}")
 
-    def test_every_sound_is_procedural_or_spoken(self) -> None:
+    def test_every_audio_slot_uses_speech_music_or_sound(self) -> None:
         for name, slot in self.blueprint["inputs"].items():
             if slot["type"] == "audio":
                 with self.subTest(slot=name):
-                    self.assertIn(slot["produce"]["capability"], ("procedural", "speech"))
+                    self.assertIn(slot["produce"]["capability"], ("speech", "music", "sound"))
 
     def test_the_sample_job_compiles_and_a_missing_source_is_refused(self) -> None:
         plan = compile_job(JOB, allow_pending=True)
@@ -110,14 +110,22 @@ class CutawayPageTests(unittest.TestCase):
         from videogenome.plugins import PluginError
         from videogenome.providers.procedural import ProceduralProvider
         provider = ProceduralProvider("procedural", {})
-        heads = catalog.get("scene.cutaway-explainer").data["params"]["properties"]["heads"]["default"]
+        props = catalog.get("scene.cutaway-explainer").data["params"]["properties"]
+        heads = props["heads"]["default"]
+        chips = props["chips"]["default"]
+        labels = props["labels"]["default"]
         chapters = [5.5, 5, 6.5, 9, 10, 6, 7]
-        for params, message in (({"heads": ["W" * 48] + heads[1:]}, "does not fit"),
-                                ({"chapters": chapters}, "chapter 1 needs at least 7")):
+        for params, message in (
+            ({"heads": ["W" * 48] + heads[1:]}, "does not fit"),
+            ({"chips": chips[:5] + ["W" * 28] + chips[6:]}, "chip does not fit"),
+            ({"labels": labels[:21] + ["W" * 40] + labels[22:]}, "label does not fit"),
+            ({"chapters": chapters}, "chapter 1 needs at least 7"),
+            ({"chapters": [5.5, 7.5, 6.5, 9, 10, 6, 7]}, "chapter 2 needs at least 12"),   # three 3D shots
+        ):
             with self.subTest(message=message), tempfile.TemporaryDirectory() as directory:
                 with self.assertRaisesRegex(PluginError, message):
                     provider.generate("procedural", {"recipe": "scene.cutaway-explainer", "media": "image", "width": 540,
-                                                     "height": 960, "fps": 30, "duration_seconds": 51.5, "seed": 1,
+                                                     "height": 960, "fps": 30, "duration_seconds": 58, "seed": 1,
                                                      "still_seconds": 2.0, "params": params}, Path(directory))
 
 
@@ -140,6 +148,24 @@ class BeeBuzzTests(unittest.TestCase):
         self.assertAlmostEqual(dsp.loudness_lufs(audio), -18.0, delta=1.0)
         middle, edge = audio[len(audio) // 2 - 2400: len(audio) // 2 + 2400], audio[:4800]
         self.assertGreater(np.abs(middle).mean(), 3 * np.abs(edge).mean(), "loudest as it passes")
+
+    def test_long_high_pitched_buzz_stays_finite_and_normalised(self) -> None:
+        import wave
+        import numpy as np
+        from videogenome.procedural import dsp
+        from videogenome.providers.procedural import ProceduralProvider
+        with tempfile.TemporaryDirectory() as directory:
+            result = ProceduralProvider("procedural", {}).generate("procedural", {
+                "recipe": "audio.transition", "preset": "bee-buzz", "media": "audio", "duration_seconds": 6.0,
+                "seed": 5, "params": {"pitch": 12}}, Path(directory))
+            with wave.open(str(result.path)) as handle:
+                rate, frames = handle.getframerate(), handle.getnframes()
+                raw = np.frombuffer(handle.readframes(frames), np.uint8).reshape(-1, 3)
+        audio = ((raw[:, 0].astype(np.int32) | (raw[:, 1].astype(np.int32) << 8)
+                  | (raw[:, 2].astype(np.int8).astype(np.int32) << 16)).reshape(-1, 2) / 2 ** 23).astype(np.float32)
+        self.assertEqual(len(audio), round(6.0 * rate))
+        self.assertTrue(np.isfinite(audio).all())
+        self.assertAlmostEqual(dsp.loudness_lufs(audio), -18.0, delta=1.0)
 
 
 if __name__ == "__main__":

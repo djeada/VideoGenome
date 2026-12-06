@@ -2,8 +2,8 @@
   "recipe_schema": "0.1.0",
   "id": "scene.cutaway-explainer",
   "version": "0.1.0",
-  "title": "Cutaway explainer: how something is built, cut open (Canvas, 9:16)",
-  "description": "An illustrated vertical reel in seven chapters, each with a chip, a headline and one spoken line over a drawing that moves on the line's beats: an outside view cut away to show the inside, how the parts are made and built, why they are shaped that way, a labelled tour of the inside with a magnifier, one cost figure, and a recap. Drawings come from a subject; the first is honeybee-nest (tree hollow, wax glands, festoons, hexagon cells and their tilt, brood, pollen and honey, honey per wax). Drawn for 9:16 (other frames show it centred).",
+  "title": "Cutaway explainer: how something is built, cut open (Canvas and WebGL, 9:16)",
+  "description": "An illustrated vertical reel in seven chapters, each with a chip, a headline and one spoken line over a drawing that moves on the line's beats: an outside view cut away to show the inside, how the parts are made and built (a 3D scene), why they are shaped that way, a labelled tour of the inside with a magnifier, one cost figure, and a recap. Drawings come from a subject; the first is honeybee-nest (tree hollow, wax glands, combs growing down in a cut-open trunk in 3D with festoons, hexagon cells and their tilt, brood, pollen and honey, honey per wax). Drawn for 9:16 (other frames show it centred).",
   "media": [
     "video",
     "image"
@@ -12,7 +12,8 @@
   "entry": "index.html",
   "timing": "clock",
   "libraries": [
-    "vg-scene"
+    "vg-scene",
+    "three"
   ],
   "params": {
     "type": "object",
@@ -155,13 +156,13 @@
         "default": [
           5.5,
           7.5,
-          6.5,
+          13,
           9,
           10,
           6,
           7
         ],
-        "description": "Length of each chapter in seconds; each at least the subject's minimum (4.5, 7, 6, 8.5, 9.5, 5, 5)"
+        "description": "Length of each chapter in seconds; each at least the subject's minimum (4.5, 7, 12, 8.5, 9.5, 5, 5)"
       },
       "palette": {
         "type": "array",
@@ -212,6 +213,7 @@
     "bees",
     "honeycomb",
     "illustration",
+    "3d",
     "vertical",
     "educational"
   ],
@@ -220,11 +222,12 @@
     "VideoGenome"
   ],
   "notes": [
-    "Chapter beats (local seconds) for honeybee-nest: hook cut opens 1.8-3.4; wax glands glow 3.4, flakes 4.6, drift 5.8; festoon label 2.4, fresh wax 4.2; gap and wall labels 2.2 and 2.8, slice 4.6, 13 degree arc 6.0; brood 0.6, pollen 3.6, honey 4.8, magnifier 6.6 with stops at 7.0, 8.2, 9.2; jars 0.6-2.4, wax 3.0; recap lines 0.8, 2.0, 3.2.",
+    "Chapter beats (local seconds) for honeybee-nest: hook cut opens 1.8-3.4; wax glands glow 3.4, flakes 4.6, drift 5.8; building in three shots cut at 38.5% and 69% of the chapter (5.0 and 9.0 s at 13 s), festoon label 2.4, fresh wax 0.6 s into the close shot; gap and wall labels 2.2 and 2.8, slice 4.6, 13 degree arc 6.0; brood 0.6, pollen 3.6, honey 4.8, magnifier 6.6 with stops at 7.0, 8.2, 9.2; jars 0.6-2.4, wax 3.0; recap lines 0.8, 2.0, 3.2.",
     "Labels, in order: cut-away, seen from below, glands, flakes, festoon, fresh wax, circles, hexagons, gaps, shared walls, slice, angle, honey at the back, brood, pollen, honey, the three magnifier stops, the stat value, its unit line, the result, the illustration note. The stat value's leading number is replaced while it counts.",
     "Honeybee-nest figures and their sources (checked 2026-12-06): wax from eight glands on the underside of the abdomen, most active at about 12-18 days of age (Bee Culture, 'Beeswax, Wax Glands'; UC Davis Bug Squad); festooning (UC Davis Bug Squad); cells tilt upward about 13 degrees, reported 9-14 (Honey Bee Suite; Apidologie 2020, doi:10.1007/s13592-020-00807-9); brood in the centre, pollen around it, honey above (Britannica 'broodnest'; Honey Bee Suite 'brood pattern'); about 8 kg of honey per kg of wax, older estimates up to 10 (University of Nebraska extension G2362; Bees for Development).",
     "Hexagons: a regular hexagon tiling encloses equal areas with the least total wall (the honeycomb conjecture, proved by T. Hales, 1999).",
     "An illustration, simplified for clarity: not footage, a measured model or a scientific diagram. Bee counts, cell sizes and colours are stylised.",
+    "The building chapter is a real-time 3D render (three.js, nest3d.js): a trunk cut open to its hollow, five parallel combs growing down from the ceiling, six-sided cells tilted up 13 degrees, white at the rim and yellower with age, festoon chains hanging between the combs and builders on the rims, seen in three shots: wide on the cut-open trunk, from below looking up between the combs, and close along the front comb's rim. Cell width, cell depth, comb thickness and spacing (about 35 mm centre to centre) and bee length keep their real proportions to each other; the cavity is smaller than a real nest and bee counts are illustrative. It is a stylised 3D model, not a scan or footage.",
     "Drawn for 9:16: captions stay between 12% of the height and y = 640/1920, labels between 640 and 78%. Any other frame shows the 9:16 reel centred on a honeycomb surround (for previews); it is not laid out again. A duration shorter than the chapters plays them faster."
   ],
   "cost": {

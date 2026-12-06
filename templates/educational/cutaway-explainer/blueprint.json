@@ -4,7 +4,7 @@
  "version": "0.1.0",
  "title": "Cutaway explainer: how bees build their nest (9:16, narrated)",
  "category": "educational",
- "description": "A 51.5-second narrated vertical reel that cuts a wild bees' nest open: a tree hollow is cut away to show the combs, a worker makes wax flakes from eight glands, festoons of bees build comb downward, hexagons are compared with circles and shown tilted about 13 degrees, a labelled comb shows brood, pollen and honey with a magnifier, eight jars of honey become one kilogram of wax, and a recap. Code-rendered (scene.cutaway-explainer, subject honeybee-nest), with narration from the pipeline's speech provider (Kokoro in open-source-local), a procedural music bed ducked under the voice and synthesized effects.",
+ "description": "A 58-second narrated vertical reel that cuts a wild bees' nest open: a tree hollow is cut away to show the combs, a worker makes wax flakes from eight glands, in a 3D cut-open trunk, seen wide, down the gaps and close on the rim, five combs grow downward while festoons of bees hang between them, hexagons are compared with circles and shown tilted about 13 degrees, a labelled comb shows brood, pollen and honey with a magnifier, eight jars of honey become one kilogram of wax, and a recap. Code-rendered (scene.cutaway-explainer, subject honeybee-nest), with narration from the pipeline's speech provider (Kokoro in open-source-local), an openly licensed acoustic guitar music bed ducked under the voice, and gentle CC0 honeybee and page-turn sounds.",
  "tags": [
   "educational",
   "explainer",
@@ -248,72 +248,37 @@
   "music": {
    "type": "audio",
    "required": false,
-   "description": "Music bed; produced procedurally unless a cleared track is supplied",
+   "description": "Gentle acoustic guitar music bed; retrieved from CC0/public-domain stock or produced procedurally unless supplied",
    "produce": {
-    "capability": "procedural",
+    "capability": "music",
+    "style": "warm",
     "request": {
-     "recipe": "audio.ambient-pad",
-     "preset": "warm"
+     "prompt": "gentle classical nylon guitar calm nature underscore",
+     "query": "Satie Gymnopedie No 2 performed by Michael Laucke"
     }
    }
   },
-  "whoosh": {
+  "page_turn": {
    "type": "audio",
    "required": false,
-   "description": "Air between chapters",
+   "description": "Soft storybook page turn between chapters",
    "produce": {
-    "capability": "procedural",
+    "capability": "sound",
     "request": {
-     "recipe": "audio.transition",
-     "preset": "whoosh"
+     "prompt": "quiet soft book page turn",
+     "query": "Page Turn OwlStorm"
     }
    }
   },
   "buzz": {
    "type": "audio",
    "required": false,
-   "description": "A bee flying past (synthesized)",
+   "description": "Gentle honeybee buzzing recording",
    "produce": {
-    "capability": "procedural",
+    "capability": "sound",
     "request": {
-     "recipe": "audio.transition",
-     "preset": "bee-buzz"
-    }
-   }
-  },
-  "click": {
-   "type": "audio",
-   "required": false,
-   "description": "Soft tick as a label appears",
-   "produce": {
-    "capability": "procedural",
-    "request": {
-     "recipe": "audio.transition",
-     "preset": "soft-click"
-    }
-   }
-  },
-  "chime": {
-   "type": "audio",
-   "required": false,
-   "description": "Chime when the cost lands",
-   "produce": {
-    "capability": "procedural",
-    "request": {
-     "recipe": "audio.transition",
-     "preset": "chime"
-    }
-   }
-  },
-  "swell": {
-   "type": "audio",
-   "required": false,
-   "description": "Swell as the nest is cut open",
-   "produce": {
-    "capability": "procedural",
-    "request": {
-     "recipe": "audio.transition",
-     "preset": "swell"
+     "prompt": "honeybee gently buzzing around flowers",
+     "query": "Bees around flowers"
     }
    }
   }
@@ -343,6 +308,31 @@
     "look": "storybook"
    },
    "note": "Each line is one spoken sentence carrying the brief's own facts for that chapter, inside its narration budget; numbers keep the brief's values (12 to 18 days, 8 glands, 13 degrees, 8 kg to 1 kg); the source is copied word for word."
+  },
+  {
+   "brief": "A reel for the Hillside Bee Club's kids' channel: what is inside a wild bees' nest. Worker bees around 12 to 18 days old make wax from 8 glands on their bellies, then chew it and hang together in chains to build comb downward from the top. The cells are hexagons because they fit together with no gaps and use the least wax; they tilt up about 13 degrees. Baby bees grow in the middle of the comb, pollen is stored around them and honey above, capped with wax. Making 1 kg of wax uses about 8 kg of honey. Source: Hillside Bee Club leaflet 'Life in the Comb'. Field-guide look.",
+   "inputs": {
+    "hook_head": "What is inside a wild bees' nest?",
+    "hook_line": "Wild bees build their nest from wax made by their bodies.",
+    "wax_head": "Young workers make the wax",
+    "wax_line": "Worker bees about 12 to 18 days old make wax from 8 glands on their bellies.",
+    "building_head": "Hanging in chains to build comb",
+    "building_line": "They chew the wax and hang in chains to build comb downward.",
+    "shape_head": "Why hexagons?",
+    "shape_line": "Hexagons fit together with no gaps and use the least wax, and the cells tilt up about 13 degrees.",
+    "inside_head": "Baby bees inside, food around",
+    "inside_line": "Baby bees grow in the middle of the comb, pollen is stored around them, and honey sits above, capped with wax.",
+    "cost_head": "The honey cost of wax",
+    "cost_line": "Making 1 kilogram of wax uses about 8 kilograms of honey.",
+    "closing_head": "Life inside the comb",
+    "closing_line": "Wax from their bellies, six-sided cells, baby bees in the middle and food around.",
+    "recap_1": "Wax made by young workers",
+    "recap_2": "Hexagons fit with no gaps",
+    "recap_3": "Baby bees inside, food around",
+    "source": "Hillside Bee Club leaflet 'Life in the Comb'",
+    "look": "field-guide"
+   },
+   "note": "Simpler phrasing for a kids' channel, using the field-guide look requested by the brief and copying the leaflet title verbatim."
   }
  ],
  "style": {
@@ -360,17 +350,19 @@
   "height": 1920,
   "fps": 30,
   "captions": false,
-  "poster_frame": 1047,
+  "poster_frame": 1242,
   "review_frames": [
    135,
    360,
-   540,
-   687,
-   813,
-   1041,
-   1137,
-   1281,
-   1479
+   480,
+   600,
+   720,
+   882,
+   1008,
+   1236,
+   1332,
+   1476,
+   1674
   ],
   "loudness": {
    "target_lufs": -14,
@@ -385,12 +377,12 @@
   {
    "id": "cutaway",
    "role": "explanation",
-   "duration_frames": 1545,
+   "duration_frames": 1740,
    "shots": [
     {
      "id": "cutaway_scene",
      "kind": "animation",
-     "duration_frames": 1545,
+     "duration_frames": 1740,
      "engine_hint": "browser",
      "fit": "cover",
      "direction": {
@@ -414,7 +406,8 @@
       "closing_line",
       "recap_1",
       "recap_2",
-      "recap_3"
+      "recap_3",
+      "source"
      ]
     }
    ]
@@ -429,17 +422,18 @@
     "id": "music_bed",
     "input_ref": "music",
     "start_frame": 0,
-    "duration_frames": 1545,
-    "gain_db": -6,
-    "fade_in_frames": 20,
-    "fade_out_frames": 45
+    "in_frame": 45,
+    "duration_frames": 1740,
+    "gain_db": -13,
+    "fade_in_frames": 24,
+    "fade_out_frames": 60
    },
    {
     "id": "narration_hook",
     "input_ref": "hook_voice",
     "start_frame": 9,
     "duration_frames": 147,
-    "gain_db": 0,
+    "gain_db": 8,
     "fade_out_frames": 4
    },
    {
@@ -447,7 +441,7 @@
     "input_ref": "wax_voice",
     "start_frame": 177,
     "duration_frames": 204,
-    "gain_db": 0,
+    "gain_db": 8,
     "fade_out_frames": 4
    },
    {
@@ -455,243 +449,130 @@
     "input_ref": "building_voice",
     "start_frame": 402,
     "duration_frames": 174,
-    "gain_db": 0,
+    "gain_db": 8,
     "fade_out_frames": 4
    },
    {
     "id": "narration_shape",
     "input_ref": "shape_voice",
-    "start_frame": 597,
+    "start_frame": 792,
     "duration_frames": 249,
-    "gain_db": 0,
+    "gain_db": 8,
     "fade_out_frames": 4
    },
    {
     "id": "narration_inside",
     "input_ref": "inside_voice",
-    "start_frame": 867,
+    "start_frame": 1062,
     "duration_frames": 279,
-    "gain_db": 0,
+    "gain_db": 8,
     "fade_out_frames": 4
    },
    {
     "id": "narration_cost",
     "input_ref": "cost_voice",
-    "start_frame": 1167,
+    "start_frame": 1362,
     "duration_frames": 159,
-    "gain_db": 0,
+    "gain_db": 8,
     "fade_out_frames": 4
    },
    {
     "id": "narration_closing",
     "input_ref": "closing_voice",
-    "start_frame": 1347,
+    "start_frame": 1542,
     "duration_frames": 186,
-    "gain_db": 0,
+    "gain_db": 8,
     "fade_out_frames": 4
    },
    {
     "id": "into_wax",
-    "input_ref": "whoosh",
+    "input_ref": "page_turn",
     "start_frame": 153,
-    "duration_frames": 20,
-    "gain_db": -12
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
    },
    {
     "id": "into_building",
-    "input_ref": "whoosh",
+    "input_ref": "page_turn",
     "start_frame": 378,
-    "duration_frames": 20,
-    "gain_db": -12
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
    },
    {
     "id": "into_shape",
-    "input_ref": "whoosh",
-    "start_frame": 573,
-    "duration_frames": 20,
-    "gain_db": -12
+    "input_ref": "page_turn",
+    "start_frame": 768,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
    },
    {
     "id": "into_inside",
-    "input_ref": "whoosh",
-    "start_frame": 843,
-    "duration_frames": 20,
-    "gain_db": -12
+    "input_ref": "page_turn",
+    "start_frame": 1038,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
    },
    {
     "id": "into_cost",
-    "input_ref": "whoosh",
-    "start_frame": 1143,
-    "duration_frames": 20,
-    "gain_db": -12
+    "input_ref": "page_turn",
+    "start_frame": 1338,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
    },
    {
     "id": "into_closing",
-    "input_ref": "whoosh",
-    "start_frame": 1323,
-    "duration_frames": 20,
-    "gain_db": -12
+    "input_ref": "page_turn",
+    "start_frame": 1518,
+    "in_frame": 2,
+    "duration_frames": 18,
+    "gain_db": -14,
+    "fade_in_frames": 3,
+    "fade_out_frames": 6
    },
    {
     "id": "buzz_hook",
     "input_ref": "buzz",
-    "start_frame": 6,
+    "start_frame": 12,
+    "in_frame": 120,
     "duration_frames": 75,
-    "gain_db": -14
+    "gain_db": -5,
+    "fade_in_frames": 20,
+    "fade_out_frames": 25
    },
    {
-    "id": "cut_open",
-    "input_ref": "swell",
-    "start_frame": 48,
-    "duration_frames": 36,
-    "gain_db": -14
-   },
-   {
-    "id": "buzz_building",
+    "id": "buzz_building_gap",
     "input_ref": "buzz",
-    "start_frame": 420,
-    "duration_frames": 75,
-    "gain_db": -16
-   },
-   {
-    "id": "cost_lands",
-    "input_ref": "chime",
-    "start_frame": 1227,
-    "duration_frames": 30,
-    "gain_db": -14
+    "start_frame": 582,
+    "in_frame": 195,
+    "duration_frames": 150,
+    "gain_db": -4,
+    "fade_in_frames": 30,
+    "fade_out_frames": 40
    },
    {
     "id": "buzz_closing",
     "input_ref": "buzz",
-    "start_frame": 1350,
-    "duration_frames": 90,
-    "gain_db": -14
-   },
-   {
-    "id": "label_1",
-    "input_ref": "click",
-    "start_frame": 96,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_2",
-    "input_ref": "click",
-    "start_frame": 285,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_3",
-    "input_ref": "click",
-    "start_frame": 345,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_4",
-    "input_ref": "click",
-    "start_frame": 462,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_5",
-    "input_ref": "click",
-    "start_frame": 516,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_6",
-    "input_ref": "click",
-    "start_frame": 651,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_7",
-    "input_ref": "click",
-    "start_frame": 669,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_8",
-    "input_ref": "click",
-    "start_frame": 765,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_9",
-    "input_ref": "click",
-    "start_frame": 897,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_10",
-    "input_ref": "click",
-    "start_frame": 981,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_11",
-    "input_ref": "click",
-    "start_frame": 1023,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_12",
-    "input_ref": "click",
-    "start_frame": 1065,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_13",
-    "input_ref": "click",
-    "start_frame": 1101,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_14",
-    "input_ref": "click",
-    "start_frame": 1131,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_15",
-    "input_ref": "click",
-    "start_frame": 1245,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_16",
-    "input_ref": "click",
-    "start_frame": 1359,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_17",
-    "input_ref": "click",
-    "start_frame": 1395,
-    "duration_frames": 8,
-    "gain_db": -10
-   },
-   {
-    "id": "label_18",
-    "input_ref": "click",
-    "start_frame": 1431,
-    "duration_frames": 8,
-    "gain_db": -10
+    "start_frame": 1560,
+    "in_frame": 120,
+    "duration_frames": 84,
+    "gain_db": -6,
+    "fade_in_frames": 24,
+    "fade_out_frames": 30
    }
   ],
   "ducking": [
@@ -706,8 +587,8 @@
      "narration_cost",
      "narration_closing"
     ],
-    "depth_db": 10,
-    "ramp_frames": 8
+    "depth_db": 5,
+    "ramp_frames": 24
    }
   ]
  },
@@ -724,8 +605,8 @@
    "The on-screen line under each headline is the narration, word for word, so the two always match.",
    "The drawing shows the subject's own figures: wax from 8 glands, active at about 12-18 days; festooning; hexagons and a tilt of about 13 degrees; brood in the middle, pollen around it, honey above; about 8 kg of honey per kg of wax. Copy must agree with them; a brief that contradicts them, or is about another animal, is out of scope for this template.",
    "Sources for the drawn figures are in recipes/scene/cutaway-explainer/recipe.json. The source slot is VERBATIM: without a named source in the brief the job is incomplete.",
-   "Every sound is synthesized (procedural music, whooshes, ticks, a synthesized wingbeat buzz); narration comes from the operator's speech provider. Nothing is a field recording.",
-   "An illustration, simplified for clarity: not footage, a measured model or a scientific diagram. 9:16 only."
+   "Music and sound effects come from the pipeline's music and sound providers (openly licensed CC0 / public-domain recordings in open-source-local and cc0-stock, with procedural music and silent placeholders offline); narration comes from the operator's speech provider.",
+   "An illustration, simplified for clarity: not footage, a measured model or a scientific diagram; the building chapter is a stylised real-time 3D model, not a scan. 9:16 only."
   ]
  },
  "quality_gates": [

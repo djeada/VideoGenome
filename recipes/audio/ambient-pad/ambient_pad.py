@@ -29,14 +29,15 @@ def pad_note(note: int, seconds: float, release: float, brightness: float, rng: 
 
 
 def bell(note: int, rng: np.random.Generator) -> np.ndarray:
-    n = round(2.4 * dsp.SR)
+    n = round(2.2 * dsp.SR)
     t = dsp.t_axis(n)
     freq = dsp.midi_to_hz(note)
-    index = 2.2 * np.exp(-t / 0.35)
-    tone = np.sin(2 * np.pi * freq * t + index * np.sin(2 * np.pi * freq * 3.5 * t))
-    tone += 0.25 * np.sin(2 * np.pi * freq * 2.0 * t) * np.exp(-t / 0.6)
-    envelope = np.exp(-t / 0.9) * np.minimum(1, t / 0.004)
-    return (tone * envelope * rng.uniform(0.6, 1.0)).astype(np.float32)
+    # Harmonic 2:1 FM ratio gives a warm celesta/electric-piano overtone rather than an eerie metallic clang.
+    index = 0.7 * np.exp(-t / 0.25)
+    tone = np.sin(2 * np.pi * freq * t + index * np.sin(2 * np.pi * freq * 2.0 * t))
+    tone += 0.2 * np.sin(2 * np.pi * freq * 3.0 * t) * np.exp(-t / 0.35)
+    envelope = np.exp(-t / 0.75) * np.minimum(1, t / 0.008)
+    return (0.45 * tone * envelope * rng.uniform(0.6, 1.0)).astype(np.float32)
 
 
 def render(spec: kit.Spec) -> None:

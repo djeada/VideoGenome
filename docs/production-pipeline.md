@@ -73,6 +73,27 @@ The asset inventory must declare each ID, kind, job-relative path, origin descri
 
 For v0.1, still_image expects an image file, motion_graphics is programmatically produced, and footage/talking_head/screen_capture/generated_video/3d/animation/composite expect an already-rendered video file. The compiler never pretends to generate video with an AI prompt. Missing media fails preflight.
 
+### Your own narration
+
+A template's voice slots can take a person's reading instead of a speech
+provider. Read every line in order, pausing at least a second between them, then
+split the take into the job:
+
+~~~bash
+python -m videogenome narration take.mp3 job.json --speaker "Who reads" \
+  --license "Owned by the narrator" --evidence "Recorded for this video" \
+  --consent "The narrator agreed to this use of their voice"
+~~~
+
+It finds the paragraphs at the pauses and needs exactly one per voice slot (the
+template's speech inputs, in the order their narration tracks play). It gives
+the whole take one gain, so the reading sits at the level the template's mix
+expects (-26 LUFS) and keeps its own dynamics. Each paragraph is written to
+`narration/<slot>.wav`, padded with silence to its track, and bound as an
+`owned` asset with the rights you state. A paragraph longer than its track is
+refused and never cut: read it faster or shorten the line. The
+`narration_matches_script` gate stays a human check.
+
 ## Source asset and provider lifecycle (target state)
 
 The future architecture separates an asset requirement from an asset implementation:
