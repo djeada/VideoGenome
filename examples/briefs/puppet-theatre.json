@@ -18,6 +18,16 @@
       "brief": "Clay-style short from Green Ward Council: someone wants a tidy street, a wall of boxes is in the way, they flatten them for collection. Sign off Green Ward Council."
     },
     {
+      "id": "quilters",
+      "template": "social.puppet-story",
+      "brief": "Felt-board short from the Wednesday Quilters: a member wants to finish a blanket, the yarn knots up, patience frees it. Sign off Wednesday Quilters."
+    },
+    {
+      "id": "beach-school",
+      "template": "social.puppet-story",
+      "brief": "Sand animation for Shoreline Beach School: a pupil wonders what to build, rain arrives, an idea saves the afternoon. Sign it Shoreline Beach School."
+    },
+    {
       "id": "missing-signoff",
       "template": "social.puppet-story",
       "expect": "incomplete",

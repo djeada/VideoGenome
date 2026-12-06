@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "rotoscope",
+  "version": "0.1.0",
+  "title": "Rotoscope",
+  "aliases": [
+    "rotoscoped",
+    "traced footage"
+  ],
+  "summary": "Drawings traced frame by frame over filmed performance.",
+  "family": "drawn",
+  "production": "physical",
+  "emulation": "Needs real filmed footage to trace. VideoGenome does not trace video, and a rig performance is not rotoscoping.",
+  "look": {
+    "materials": "traced line and colour",
+    "texture": "from the tracing medium",
+    "lighting": "follows the footage",
+    "typography": "added in edit",
+    "framing": "as filmed"
+  },
+  "motion": {
+    "cadence": "8 to 24 traced frames per second",
+    "interpolation": "none",
+    "easing": "the performer's own timing",
+    "poses": "taken from the footage",
+    "camera": "as filmed"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "line-art",
+    "limited-animation"
+  ],
+  "limits": [
+    "No tracing recipe",
+    "Footage and the performer's likeness must be cleared"
+  ],
+  "rights": "The makers' rights apply to supplied material; record licences and consent.",
+  "needs": [
+    "Footage you own or are licensed to use",
+    "Consent from everyone filmed"
+  ],
+  "authoring": [
+    "Trace cleared footage with an external tool and supply the frames as media."
+  ]
+}

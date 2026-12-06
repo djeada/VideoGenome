@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "anime-cel",
+  "version": "0.1.0",
+  "title": "Anime-style Cel Shading",
+  "aliases": [
+    "anime",
+    "anime cel",
+    "cel shading"
+  ],
+  "summary": "Generic anime-inspired cel shading: hard two-tone shadows, rim light, large glossy eyes, speed lines and sparkles.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A generic cel-shaded look drawn by code; not hand-animated and not any studio's or series' style or character.",
+  "look": {
+    "palette": [
+      "#8fd0ff",
+      "#62b567",
+      "#e8455f",
+      "#2f6fe0",
+      "#221a36"
+    ],
+    "materials": "flat cel colour with hard shadow and rim light",
+    "texture": "light film grain",
+    "lighting": "one key from the upper left",
+    "typography": "bold sans on dark subtitle cards",
+    "framing": "side-on stage"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "pan and push-in with held drawings"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "anime-cel"
+    }
+  ],
+  "fallbacks": [
+    "limited-animation",
+    "flat-vector-cartoon"
+  ],
+  "limits": [
+    "No lip sync, hair simulation or background paintings",
+    "Do not imitate a named studio, series or artist",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

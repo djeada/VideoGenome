@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "felt-and-fabric",
+  "version": "0.1.0",
+  "title": "Felt and Fabric",
+  "aliases": [
+    "felt board",
+    "felt applique",
+    "flannel board",
+    "fabric collage"
+  ],
+  "summary": "Felt pieces with blanket stitching laid on a flannel board, a figure assembled from cut shapes.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "Felt and stitching simulated by code; not photographed fabric or stop motion.",
+  "look": {
+    "palette": [
+      "#2f5f86",
+      "#5c9450",
+      "#e2563f",
+      "#f0b23e",
+      "#26161e"
+    ],
+    "materials": "felt appliqué and thread",
+    "texture": "felt nap",
+    "lighting": "soft drop shadow",
+    "typography": "bold sans on a stitched felt patch",
+    "framing": "flannel board"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "felt-board"
+    }
+  ],
+  "fallbacks": [
+    "embroidery",
+    "paper-cutout-puppet"
+  ],
+  "limits": [
+    "No cloth physics or sewing sequence",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

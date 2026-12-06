@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "sand-animation",
+  "version": "0.1.0",
+  "title": "Sand Animation",
+  "aliases": [
+    "sand art",
+    "sand drawing",
+    "light box sand"
+  ],
+  "summary": "A figure and set in loose grains on a glowing light box, parts separated by finger-cleared edges.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "Sand simulated by code; not photographed sand animation and no hand is shown shaping it.",
+  "look": {
+    "palette": [
+      "#f2c377",
+      "#a8662a",
+      "#8a5522",
+      "#6e421c",
+      "#3a1e0a"
+    ],
+    "materials": "dark sand on lit glass",
+    "texture": "grain",
+    "lighting": "light from below",
+    "typography": "bold sans on a pale panel",
+    "framing": "framed light box"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "sand-animation"
+    }
+  ],
+  "fallbacks": [
+    "silhouette-theatre",
+    "stop-motion-clay"
+  ],
+  "limits": [
+    "No pouring, sweeping or morphing between drawings",
+    "Monochrome",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

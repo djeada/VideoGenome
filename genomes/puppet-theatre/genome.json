@@ -3,7 +3,7 @@
   "id": "puppet-theatre",
   "title": "Puppet and craft story",
   "family": "story",
-  "summary": "A three-beat micro-story performed by a handmade-looking puppet: paper cut-out, coloured shadow puppet, felt hand puppet or clay, with a caption per beat.",
+  "summary": "A three-beat micro-story performed by a handmade-looking figure: paper, shadow, felt, clay, embroidery, collage, silhouette, sand or folded paper, with a caption per beat.",
   "formats": [
     "9:16",
     "16:9",
@@ -25,6 +25,7 @@
     "Canvas 2D material shading and procedural textures",
     "jointed rig with explicit layer order",
     "held poses independent of frame rate",
+    "satin stitches, torn edges, grain piles and folded facets keyed to each shape",
     "stage lighting, soft shadows and translucent multiply",
     "measured text fitting"
   ],
@@ -33,6 +34,7 @@
     "Code emulations, not photographed craft; clay is shading and texture, not simulation or stop motion",
     "One puppet and the shared performance: four troubles, four prizes",
     "The hand puppet has no legs and cannot walk or jump off the booth floor",
-    "Origami, pop-up books, felt or embroidery scenes beyond this puppet need new code"
+    "No material shows how it is made: no sewing, folding, pouring or sweeping sequences",
+    "Toy-brick miniatures, object animation and cut-paper infographics are described only (see videogenome styles)"
   ]
 }

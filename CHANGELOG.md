@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Character and craft looks (#12, #13)
+- `scene.character-story` 0.2.0 and `social.character-story` 0.2.0 add
+  `game-cutscene`, `line-art`, `anime-cel`, `flat-vector`, `rubber-hose`,
+  `comic-panels` and `manga-screentone`. The comic looks give each beat a framed
+  panel and end on a three-panel page.
+- `scene.puppet-story` 0.2.0 and `social.puppet-story` 0.2.0 add `felt-board`,
+  `embroidery`, `paper-collage`, `silhouette-theatre`, `sand-animation` and
+  `origami-figure` (new library `vg-story/craft.js`).
+- 13 new renderable styles and six described-only ones (rotoscope, isometric
+  pixel world, toy-brick miniature, tilt-shift miniature, object animation,
+  cut-paper infographic).
+- **Compatibility:** jobs pinned to 0.1.0 of either template must update
+  `template_version`; the ten earlier looks draw the same pixels. The style
+  name "origami" now resolves to `origami-figure`, not `paper-craft`.
+
 ### Style library
 - **Style registry** (`styles/*.json`, `schemas/style.schema.json`): named,
   versioned looks with aliases, visual and motion tokens, an emulation statement,

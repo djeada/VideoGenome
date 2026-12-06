@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "origami-figure",
+  "version": "0.1.0",
+  "title": "Folded Paper Figure",
+  "aliases": [
+    "origami",
+    "paper folding",
+    "faceted paper"
+  ],
+  "summary": "A figure, mountains and sun built from folded paper facets that catch light from one side.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "Folded facets drawn by code; not real origami, and no folding sequence or foldable pattern is shown.",
+  "look": {
+    "palette": [
+      "#a8c8e0",
+      "#72a878",
+      "#e4604e",
+      "#4a78c4",
+      "#2a1e30"
+    ],
+    "materials": "faceted folded paper",
+    "texture": "paper fibre",
+    "lighting": "one key from the upper left",
+    "typography": "bold sans on a dog-eared sheet",
+    "framing": "paper landscape"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "origami-figure"
+    }
+  ],
+  "fallbacks": [
+    "paper-craft",
+    "paper-cutout-puppet"
+  ],
+  "limits": [
+    "Not a folding instruction: shapes never fold or unfold",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

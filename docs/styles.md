@@ -60,9 +60,32 @@ recipes and templates on disk. Another style is never substituted.
 | Woodcut Print | `educational.woodcut-history` `look=oxblood` | history, explainer |
 | Minimal Counter Story | `commercial.stat-highlights` `look=counter-story` | data |
 
+## Neighbouring styles (#12 and #13)
+
+| Style | Template and input |
+|---|---|
+| Game Cutscene | `social.character-story` `look=game-cutscene` |
+| Line Art | `social.character-story` `look=line-art` |
+| Anime-style Cel Shading | `social.character-story` `look=anime-cel` |
+| Flat Vector Cartoon | `social.character-story` `look=flat-vector` |
+| Rubber Hose | `social.character-story` `look=rubber-hose` |
+| Comic Panels | `social.character-story` `look=comic-panels` |
+| Manga Screentone | `social.character-story` `look=manga-screentone` |
+| Felt and Fabric | `social.puppet-story` `look=felt-board` |
+| Embroidery | `social.puppet-story` `look=embroidery` |
+| Paper Collage (also "scrapbook") | `social.puppet-story` `look=paper-collage` |
+| Silhouette Theatre | `social.puppet-story` `look=silhouette-theatre` |
+| Sand Animation | `social.puppet-story` `look=sand-animation` |
+| Folded Paper Figure (also "origami") | `social.puppet-story` `look=origami-figure` |
+
+All are narrative `story`, in 16:9, 9:16 and 1:1. Pop-up books are covered by
+Paper Craft, and hand-drawn cel animation by Full Hand-Drawn Animation, which is
+a person's work and stays described only.
+
 Described only, with their limits stated: photographed stop motion, full
-hand-drawn animation, archival documentary, watercolour storybook and isometric
-vector.
+hand-drawn animation, rotoscope, object animation, tilt-shift miniature,
+isometric pixel world, toy-brick miniature, cut-paper infographic, archival
+documentary, watercolour storybook and isometric vector.
 
 ## Truthfulness
 
@@ -75,10 +98,12 @@ a real shoot; validation refuses to attach a code recipe to it.
 ## What has and has not been checked
 
 Automated: every implementation and fallback exists; the shared rig never jumps a
-joint and keeps its body layers in order; shadow-puppet palette colours contrast
-with the screen; pixel art stays on its whole-number grid; stop-motion poses hold across
-frames; counters end on the exact values; the longest slot copy of the seven new
-templates fits in 16:9, 9:16 and 1:1; stills repeat byte for byte on one machine.
+joint and keeps its body layers in order; shadow-puppet and silhouette colours
+contrast with their screens; both pixel looks stay on their whole-number grid;
+stop-motion clay, sand and collage poses hold across frames; the comic looks end
+on a three-panel page; counters end on the exact values; the longest slot copy of
+the style templates fits in 16:9, 9:16 and 1:1; stills repeat byte for byte on
+one machine, including every story preset.
 
 Not automated and **not claimed**: whether a style looks good, reads comfortably
 or suits an audience; flicker or photosensitivity safety (the silent-film look
@@ -98,6 +123,11 @@ Diorama) use WebGL through Chromium's software rasteriser, run on the CPU withou
 needing a GPU, and are the slowest: expect several seconds of rendering per
 second of video and per delivery format.
 
+Measured once at 1080x1920 on a 20-core machine, picture only: the character
+looks took 1.3 to 2.1 s per second of video and the puppet looks 1.5 to 3.0 s.
+Film grain costs file size: the 18 s rubber-hose sample was about 14 MB, the
+other new looks 2 to 6 MB.
+
 ## Adding a style
 
 1. Add `styles/<id>.json` following `schemas/style.schema.json`. Names (id, title,
@@ -114,15 +144,20 @@ Extra style directories can be added with `VIDEOGENOME_STYLE_PATH`.
 
 ## Rollout and compatibility
 
-* Stage 1 (this change): the registry, 17 renderable starter styles and five
-  described-only neighbours.
-* Stage 2: human review of looks, comfort and audience fit; adjust presets.
-* Stage 3: more characters, sets and diagram shapes; recipes for the
+* Stage 1: the registry, 17 renderable starter styles and five described-only
+  neighbours.
+* Stage 2: neighbouring 2D and craft looks (#12, #13).
+* Stage 3: human review of looks, comfort and audience fit; adjust presets.
+* Stage 4: more characters, sets and diagram shapes; recipes for the
   described-only code styles.
 
 Existing genomes, recipes, templates and jobs keep working without a style
-entry: styles are a naming layer over recipe presets. Two changes to be aware of:
+entry: styles are a naming layer over recipe presets. Changes to be aware of:
 
 * `character-story` moved from prompt level to template level.
+* `social.character-story` and `social.puppet-story` are version 0.2.0 (new
+  looks; the earlier looks draw the same pixels). A job pinned to 0.1.0 must
+  update `template_version`.
+* The name "origami" now finds Folded Paper Figure instead of Paper Craft.
 * `commercial.stat-highlights` is now version 0.3.0 (new `counter-story` look). A
   job pinned to 0.2.0 must update `template_version`.

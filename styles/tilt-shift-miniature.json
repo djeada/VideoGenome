@@ -1,0 +1,44 @@
+{
+  "style_schema": "0.1.0",
+  "id": "tilt-shift-miniature",
+  "version": "0.1.0",
+  "title": "Tilt-shift Miniature",
+  "aliases": [
+    "tilt shift",
+    "miniature effect"
+  ],
+  "summary": "Real elevated footage graded and defocused so a scene reads as a model.",
+  "family": "cinematic",
+  "production": "physical",
+  "emulation": "An effect applied to real footage. A rendered diorama is not footage of a real place.",
+  "look": {
+    "materials": "real locations or models",
+    "texture": "saturated grade",
+    "lighting": "daylight",
+    "typography": "added in edit",
+    "framing": "high angle with a narrow focus band"
+  },
+  "motion": {
+    "cadence": "often sped up",
+    "interpolation": "continuous",
+    "easing": "as filmed",
+    "poses": "as filmed",
+    "camera": "locked off high angle"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "cardboard-diorama",
+    "hd-pixel-sprite-3d"
+  ],
+  "limits": [
+    "No grading or defocus recipe for supplied footage"
+  ],
+  "rights": "The makers' rights apply to supplied material; record licences and consent.",
+  "needs": [
+    "Elevated footage you own or are licensed to use"
+  ]
+}

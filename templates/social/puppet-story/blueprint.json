@@ -1,10 +1,10 @@
 {
   "schema_version": "0.6.0",
   "id": "social.puppet-story",
-  "version": "0.1.0",
-  "title": "Puppet theatre story: four craft materials (9:16)",
+  "version": "0.2.0",
+  "title": "Puppet theatre story: ten craft materials (9:16)",
   "category": "social",
-  "description": "An 18-second three-beat micro-story staged as craft: a jointed paper cut-out with brass pins, coloured shadow puppets on a backlit screen, a felt hand puppet in a curtained booth or a simulated clay figure on held frames. The character hopes, hits trouble, has an idea and holds the prize up, with one caption per beat and a sign-off. Code-rendered (scene.puppet-story) emulations with a procedural music bed and cued effects; not photographed puppetry or stop motion.",
+  "description": "An 18-second three-beat micro-story staged as craft: a jointed paper cut-out with brass pins, coloured shadow puppets on a backlit screen, a felt hand puppet in a curtained booth, a simulated clay figure on held frames, stitched felt, embroidery, torn-paper collage, black silhouette theatre, sand on a light box or folded paper. The character hopes, hits trouble, has an idea and holds the prize up, with one caption per beat and a sign-off. Code-rendered (scene.puppet-story) emulations with a procedural music bed and cued effects; not photographed puppetry or stop motion.",
   "tags": [
     "social",
     "vertical",
@@ -16,6 +16,12 @@
     "clay",
     "craft",
     "code_animation",
+    "felt",
+    "embroidery",
+    "collage",
+    "silhouette",
+    "sand",
+    "origami",
     "renderable"
   ],
   "inputs": {
@@ -76,10 +82,16 @@
         "paper-cutout",
         "shadow-puppet",
         "hand-puppet",
-        "stop-motion-clay"
+        "stop-motion-clay",
+        "felt-board",
+        "embroidery",
+        "paper-collage",
+        "silhouette-theatre",
+        "sand-animation",
+        "origami-figure"
       ],
       "default": "paper-cutout",
-      "description": "Craft material: paper-cutout (jointed paper with brass pins), shadow-puppet (coloured silhouettes on a lit screen), hand-puppet (felt puppet in a booth) or stop-motion-clay (simulated clay on held frames)"
+      "description": "Craft material: paper-cutout (jointed paper with brass pins), shadow-puppet (coloured silhouettes on a lit screen), hand-puppet (felt puppet in a booth), stop-motion-clay (simulated clay on held frames), felt-board (stitched felt appliqué), embroidery (satin stitch on linen), paper-collage (torn paper and tape), silhouette-theatre (black silhouettes at sunset), sand-animation (grains on a light box) or origami-figure (folded paper facets)"
     },
     "score": {
       "type": "string",
@@ -204,6 +216,21 @@
         "score": "warm"
       },
       "note": "The beats follow the brief's events; the number of torches is only stated if the brief states it, so check it; the sign-off is the school's name as written."
+    },
+    {
+      "brief": "An embroidery-style short for Oak Lane Primary: a child wants to give grandpa a flower, rain keeps falling, they grow one indoors by the window. Sign it Oak Lane Primary.",
+      "inputs": {
+        "title": "A flower for Grandpa",
+        "setup_line": "Someone small wanted a flower.",
+        "trouble_line": "The rain would not stop falling.",
+        "payoff_line": "So one grew by the window.",
+        "signoff": "Oak Lane Primary",
+        "trouble": "rain",
+        "prize": "sprout",
+        "look": "embroidery",
+        "score": "warm"
+      },
+      "note": "The child has no name in the brief, so none is invented."
     }
   ],
   "style": {
@@ -342,7 +369,8 @@
       "At 18 s the beats start at 2.0, 6.5 and 11.1 s and the sign-off at 15.6 s; the leap is at 13.1 s (chime).",
       "The sign-off is VERBATIM: without a name or approved line in the brief the job is incomplete.",
       "Copy is fitted with measured glyphs and the recipe throws rather than shrink below legibility.",
-      "These materials are drawn by code. They are not photographed puppetry, paper craft or clay stop motion and must not be described as such."
+      "These materials are drawn by code. They are not photographed puppetry, paper craft or clay stop motion and must not be described as such.",
+      "Every material is a code simulation: never describe it as photographed craft, sand art or origami."
     ]
   },
   "quality_gates": [

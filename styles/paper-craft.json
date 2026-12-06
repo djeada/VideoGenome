@@ -1,12 +1,11 @@
 {
   "style_schema": "0.1.0",
   "id": "paper-craft",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Paper Craft",
   "aliases": [
     "Paper Craft",
     "pop-up book",
-    "origami",
     "layered paper"
   ],
   "summary": "A pop-up book whose layered, creased paper figures fold up from their hinges, one per step.",

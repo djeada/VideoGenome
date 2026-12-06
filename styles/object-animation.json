@@ -1,0 +1,45 @@
+{
+  "style_schema": "0.1.0",
+  "id": "object-animation",
+  "version": "0.1.0",
+  "title": "Object Animation",
+  "aliases": [
+    "animated objects",
+    "pixilation"
+  ],
+  "summary": "Everyday objects moved by hand and photographed frame by frame.",
+  "family": "craft",
+  "production": "physical",
+  "emulation": "A physical technique. VideoGenome cannot render it; supply photographed frames.",
+  "look": {
+    "materials": "real objects",
+    "texture": "real surfaces",
+    "lighting": "controlled studio light",
+    "typography": "added in edit",
+    "framing": "tabletop"
+  },
+  "motion": {
+    "cadence": "8 to 12 photographed poses per second",
+    "interpolation": "none",
+    "easing": "animator's spacing",
+    "poses": "posed by hand",
+    "camera": "locked off"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "paper-collage",
+    "stop-motion-clay"
+  ],
+  "limits": [
+    "Needs a physical shoot",
+    "No recipe"
+  ],
+  "rights": "The makers' rights apply to supplied material; record licences and consent.",
+  "needs": [
+    "Photographed frames you own or are licensed to use"
+  ]
+}

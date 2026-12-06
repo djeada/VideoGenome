@@ -1,0 +1,44 @@
+{
+  "style_schema": "0.1.0",
+  "id": "cut-paper-infographic",
+  "version": "0.1.0",
+  "title": "Cut-paper Infographic",
+  "aliases": [
+    "paper infographic",
+    "paper charts"
+  ],
+  "summary": "Charts and counters built from layered cut paper that slides into place.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "Simulated paper by code; figures must be supplied, never invented.",
+  "look": {
+    "materials": "layered cut card",
+    "texture": "paper fibre",
+    "lighting": "one soft key with layer shadows",
+    "typography": "cut-paper labels",
+    "framing": "flat top-down board"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased slide and settle",
+    "poses": "build and hold",
+    "camera": "still"
+  },
+  "narratives": [
+    "data",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "minimal-counter-story",
+    "paper-craft"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "authoring": [
+    "Dress scene.stat-reveal or scene.chart-story data in paper layers; keep supplied values and units verbatim."
+  ]
+}

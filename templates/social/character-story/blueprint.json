@@ -1,10 +1,10 @@
 {
   "schema_version": "0.6.0",
   "id": "social.character-story",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Character micro-story: setup, trouble, payoff (9:16)",
   "category": "social",
-  "description": "An 18-second wordless-acting micro-story: a small code-drawn character walks on, hopes for something, hits trouble (rain, a falling wall, a knot or a blackout), has an idea, leaps and holds the prize up, with one caption per beat and a sign-off. The same performance renders as limited cel animation, pixel art, dark pixel grunge, a stick figure or a silent film. Code-rendered (scene.character-story) with a procedural music bed and cued effects; no footage, models or downloads.",
+  "description": "An 18-second wordless-acting micro-story: a small code-drawn character walks on, hopes for something, hits trouble (rain, a falling wall, a knot or a blackout), has an idea, leaps and holds the prize up, with one caption per beat and a sign-off. The same performance renders as limited cel animation, pixel art, dark pixel grunge, a game cutscene, a stick figure, line art, anime-style cel shading, flat vector, rubber hose, comic or manga panels, or a silent film. Code-rendered (scene.character-story) with a procedural music bed and cued effects; no footage, models or downloads.",
   "tags": [
     "social",
     "vertical",
@@ -16,6 +16,13 @@
     "limited_animation",
     "silent_film",
     "code_animation",
+    "comic",
+    "manga",
+    "rubber_hose",
+    "anime",
+    "flat_vector",
+    "line_art",
+    "game_cutscene",
     "renderable"
   ],
   "inputs": {
@@ -78,10 +85,17 @@
         "dark-pixel-grunge",
         "stick-figure",
         "silent-film",
-        "silent-film-steady"
+        "silent-film-steady",
+        "game-cutscene",
+        "line-art",
+        "anime-cel",
+        "flat-vector",
+        "rubber-hose",
+        "comic-panels",
+        "manga-screentone"
       ],
       "default": "limited",
-      "description": "How the same performance is drawn: limited (flat cel animation), pixel (16-bit style), dark-pixel-grunge (night, dither, scanlines), stick-figure (pencil on ruled paper), silent-film (intertitles, iris) or silent-film-steady (no flicker)"
+      "description": "How the same performance is drawn: limited (flat cel animation), pixel (16-bit style), dark-pixel-grunge (night, dither, scanlines), game-cutscene (pixel dialogue window), stick-figure (pencil on ruled paper), line-art (one pen weight, one accent), anime-cel (hard cel shading, speed lines), flat-vector (flat shapes, long shadow), rubber-hose (1930s black and white), comic-panels (inked panels and a page), manga-screentone (monochrome panels), silent-film (intertitles, iris) or silent-film-steady (no flicker)"
     },
     "score": {
       "type": "string",
@@ -206,6 +220,21 @@
         "score": "warm"
       },
       "note": "Each line is one beat of the brief's own story; the sign-off is the name exactly as written; the trouble picture matches the search getting knotted."
+    },
+    {
+      "brief": "A comic-style short from Harbour Bikes: Ana wanted to ride to work, a tangle of old cables was in the way of the shed door, she sorted them and rolled out. Sign off Harbour Bikes.",
+      "inputs": {
+        "title": "The shed door",
+        "setup_line": "Ana wanted to ride to work.",
+        "trouble_line": "Old cables blocked the shed door.",
+        "payoff_line": "She sorted them and rolled out.",
+        "signoff": "Harbour Bikes",
+        "trouble": "tangle",
+        "prize": "idea",
+        "look": "comic-panels",
+        "score": "hopeful"
+      },
+      "note": "The brief asks for a comic, so the look is comic-panels; no claim about bikes or the shop is added."
     }
   ],
   "style": {
@@ -344,7 +373,8 @@
       "At 18 s the beats start at 2.0, 6.5 and 11.1 s and the sign-off at 15.6 s; the leap is at 13.1 s (chime). In the silent-film looks each caption is an intertitle first, so the acting (not the sound cues) moves later within each beat.",
       "The sign-off is VERBATIM: without a name or approved line in the brief the job is incomplete.",
       "Copy is fitted with measured glyphs and the recipe throws rather than shrink below legibility. The pixel looks draw upper-case Latin text only.",
-      "These looks are drawn by code. They are not hand-drawn cels, sprite art from a game or scanned film, and must not be described as such."
+      "These looks are drawn by code. They are not hand-drawn cels, sprite art from a game or scanned film, and must not be described as such.",
+      "In the comic and manga looks the sign-off is shown over a page of three wordless panels, one from each beat."
     ]
   },
   "quality_gates": [

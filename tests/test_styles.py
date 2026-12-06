@@ -28,7 +28,32 @@ STARTER_LABELS = [
 ]
 
 
+# The neighbouring styles issues #12 and #13 list, split by what exists for them.
+NEIGHBOURS_THAT_RENDER = [
+    "anime-style cel shading", "comic panels", "manga-style screentone", "vector cartoon", "rubber hose", "line art",
+    "game cutscene", "collage", "scrapbook", "felt and fabric", "embroidery", "origami", "pop-up book",
+    "sand animation", "silhouette theatre",
+]
+NEIGHBOURS_DESCRIBED_ONLY = [
+    "hand-drawn cel animation", "rotoscope", "isometric pixel world", "toy brick miniature", "object animation",
+    "tilt shift", "cut-paper infographic",
+]
+
+
 class StyleRegistryTests(unittest.TestCase):
+    def test_every_neighbouring_label_resolves_honestly(self) -> None:
+        names = {"anime-style cel shading": "anime-cel", "manga-style screentone": "manga-screentone",
+                 "vector cartoon": "flat-vector-cartoon"}
+        for label in NEIGHBOURS_THAT_RENDER:
+            with self.subTest(label=label):
+                row = styles.detail(names.get(label, label))
+                self.assertEqual((row["level"], row["formats"]), ("template", ["16:9", "1:1", "9:16"]))
+        for label in NEIGHBOURS_DESCRIBED_ONLY:
+            with self.subTest(label=label):
+                row = styles.detail(label)
+                self.assertEqual((row["level"], row["implementations"]), ("prompt", []))
+                self.assertTrue(any(styles.detail(name)["level"] == "template" for name in row["fallbacks"]))
+
     def test_every_starter_label_fills_a_template(self) -> None:
         for label in STARTER_LABELS:
             with self.subTest(label=label):
@@ -69,7 +94,8 @@ class StyleRegistryTests(unittest.TestCase):
 
     def test_search_filters_by_words_narrative_delivery_and_cost(self) -> None:
         self.assertIn("paper-craft", {r["id"] for r in styles.library(query="pop-up book")})
-        self.assertEqual({r["id"] for r in styles.library(narrative="data")}, {"minimal-counter-story"})
+        self.assertEqual({r["id"] for r in styles.library(narrative="data")}, {"minimal-counter-story", "cut-paper-infographic"})
+        self.assertEqual([r["id"] for r in styles.library(narrative="data", level="template")], ["minimal-counter-story"])
         self.assertTrue(all("9:16" in r["formats"] for r in styles.library(aspect="9:16")))
         cheap = styles.library(max_cost=2)
         self.assertTrue(cheap and all(r["seconds_per_output_second"] <= 2 for r in cheap))

@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "embroidery",
+  "version": "0.1.0",
+  "title": "Embroidery",
+  "aliases": [
+    "needlework",
+    "stitched sampler",
+    "satin stitch"
+  ],
+  "summary": "A stitched sampler: satin-stitch figure on woven linen, running-stitch outlines, stitched flowers and a cross-stitch border.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "Stitches drawn by code; not photographed embroidery and not a stitchable pattern.",
+  "look": {
+    "palette": [
+      "#efe5cd",
+      "#5f8a45",
+      "#cc4a45",
+      "#35639e",
+      "#2c1d22"
+    ],
+    "materials": "satin, running and cross stitch",
+    "texture": "linen weave",
+    "lighting": "thread sheen and a short shadow",
+    "typography": "bold sans on a linen patch",
+    "framing": "bordered sampler"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold",
+    "camera": "still"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.puppet-story",
+      "preset": "embroidery"
+    }
+  ],
+  "fallbacks": [
+    "felt-and-fabric",
+    "paper-craft"
+  ],
+  "limits": [
+    "No thread-by-thread stitching-in animation or exportable pattern",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

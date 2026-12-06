@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "rubber-hose",
+  "version": "0.1.0",
+  "title": "Rubber Hose",
+  "aliases": [
+    "1930s cartoon",
+    "rubberhose",
+    "vintage toon"
+  ],
+  "summary": "A black-and-white 1930s-style cartoon: boneless hose limbs, white gloves, pie eyes, a bouncing body and film grain.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "A period cartoon style imitated by code; not archival film and not any studio's character.",
+  "look": {
+    "palette": [
+      "#b9b9b9",
+      "#7a7a7a",
+      "#6a6a6a",
+      "#9a9a9a",
+      "#141414"
+    ],
+    "materials": "black ink on cream",
+    "texture": "film grain and specks",
+    "lighting": "flat greys and a vignette",
+    "typography": "bold sans on cream cards",
+    "framing": "side-on stage"
+  },
+  "motion": {
+    "cadence": "12 drawings per second",
+    "interpolation": "none: held frames",
+    "easing": "poses ease in rig space before sampling",
+    "poses": "greet, wish, struggle, idea, leap, hold, with a two-per-second bounce",
+    "camera": "pan and gentle push-in"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.character-story",
+      "preset": "rubber-hose"
+    }
+  ],
+  "fallbacks": [
+    "limited-animation",
+    "silent-film"
+  ],
+  "limits": [
+    "No sound-synchronised acting beyond the cued effects",
+    "Do not present it as archival or period footage",
+    "One character, four obstacles and four prizes from the shared rig",
+    "A three-beat story with one caption per beat"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}
