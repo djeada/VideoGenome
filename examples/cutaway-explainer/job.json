@@ -1,0 +1,30 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.cutaway-explainer",
+  "template": "educational.cutaway-explainer",
+  "template_version": "0.1.0",
+  "inputs": {
+    "hook_head": "How do bees build a home?",
+    "hook_line": "Bees build their home from wax made by their own bodies.",
+    "wax_head": "Bees make wax with their bodies",
+    "wax_line": "Workers about 12 to 18 days old push wax flakes from 8 glands under the belly.",
+    "building_head": "They chew it soft and build in chains",
+    "building_line": "They chew the wax soft, then hang in linked chains to build comb downward.",
+    "shape_head": "Why six sides?",
+    "shape_line": "Hexagons fit with no gaps and use the least wax for the space. Cells also tilt up about 13 degrees.",
+    "inside_head": "A nursery in the middle, a pantry around it",
+    "inside_line": "In the middle grow eggs, larvae and sealed pupae. Pollen rings them, and honey is stored above, sealed with white wax.",
+    "cost_head": "Wax is expensive",
+    "cost_line": "Bees use about 8 kilograms of honey to make 1 kilogram of wax.",
+    "closing_head": "A hive, built from scratch",
+    "closing_line": "Wax from their bodies, hexagon cells, young in the middle, and food all around them.",
+    "recap_1": "Wax from their own bodies",
+    "recap_2": "Six sides: no gaps, little wax",
+    "recap_3": "Young in the middle, food around",
+    "source": "VideoGenome sample copy; figures as sourced in the recipe notes",
+    "look": "storybook"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

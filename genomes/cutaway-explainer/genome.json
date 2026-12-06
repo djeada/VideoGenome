@@ -1,0 +1,41 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "cutaway-explainer",
+  "title": "Cutaway explainer (how a thing is built, cut open)",
+  "family": "explainer",
+  "summary": "A narrated vertical reel that cuts something open to show how it is built and what is inside: outside view cut away, the material and how it is made, how it is assembled, why it has its shape, a labelled tour of the inside with a magnifier, one cost figure and a recap. Drawn subjects: a honeybee nest.",
+  "formats": [
+    "9:16"
+  ],
+  "duration_seconds": [
+    45,
+    60
+  ],
+  "recipes": [
+    "scene.cutaway-explainer"
+  ],
+  "templates": [
+    "educational.cutaway-explainer"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "The facts for each chapter and a named source, in the brief",
+    "A speech provider in the pipeline for narration (Kokoro in open-source-local)"
+  ],
+  "techniques": [
+    "even-odd cut through a filled shape to reveal an interior",
+    "hexagon cell grids with per-cell content by zone",
+    "a magnifier that redraws the scene at 2.7x inside a clip",
+    "chapter captions fitted with measured glyphs, refused if they do not fit",
+    "narration slots timed to chapters with ducked music",
+    "synthesized insect buzz (audio.transition bee-buzz)"
+  ],
+  "gallery_share": "Cutaway and inside-view explainers (anatomy, nests, machines) are a staple of educational short-form video.",
+  "limits": [
+    "One drawn subject so far (honeybee-nest); another subject needs new drawings in the recipe",
+    "The subject's figures are part of its drawing: copy must agree with them",
+    "Drawn for 9:16 only; other shapes show the reel centred, not re-laid out",
+    "Stylised illustration, not a measured or scientific diagram",
+    "Narration pace is set by the template's word budgets; slow voices may overrun a chapter and are rejected"
+  ]
+}
