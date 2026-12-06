@@ -1,0 +1,59 @@
+{
+  "style_schema": "0.1.0",
+  "id": "swiss-grid",
+  "version": "0.1.0",
+  "title": "Swiss Grid",
+  "aliases": [
+    "Swiss design",
+    "Swiss/grid design",
+    "international typographic style",
+    "grid design"
+  ],
+  "summary": "Flush-left sans type hung on a visible column grid: big numerals, beat numbers, a red accent and nothing decorative.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native motion graphics in the manner of grid-based typography; no historical poster is reproduced.",
+  "look": {
+    "palette": [
+      "#F2F0EB",
+      "#111111",
+      "#E30613",
+      "#5E5E5E"
+    ],
+    "materials": "flat colour",
+    "texture": "hairline column grid",
+    "lighting": "flat",
+    "typography": "bold grotesque (Inter or the system sans), flush left",
+    "framing": "asymmetric, on 6 or 12 columns"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "expo ease-out, hard cuts between beats",
+    "poses": "count, hold, slide out",
+    "camera": "still"
+  },
+  "narratives": [
+    "data",
+    "promo"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.stat-reveal",
+      "preset": "swiss"
+    },
+    {
+      "recipe": "scene.kinetic-type",
+      "preset": "swiss"
+    }
+  ],
+  "fallbacks": [
+    "editorial-typography",
+    "minimal-counter-story"
+  ],
+  "limits": [
+    "Uses the system's Inter when installed; another sans otherwise",
+    "Numbers and words come from the user verbatim"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

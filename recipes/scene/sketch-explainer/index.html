@@ -3,7 +3,7 @@
   Sketch explainer: a title and three or four steps drawn stroke by stroke with
   a hand-lettering stroke font: a loose loop and a line icon, the step's label
   and one note, and an arrow to the next; then a summary with an underline and a
-  source line. Looks: whiteboard, sketchnote, chalkboard, blueprint.
+  source line. Looks: whiteboard, sketchnote, chalkboard, blueprint, notebook.
 
   Beats at duration D: title [0, intro) with intro = clamp(D*0.11, 1.4, 2.6),
   then equal step beats, then the summary for outro = clamp(D*0.2, 3, 4.5).
@@ -19,6 +19,7 @@
 <script type="module">
 import * as vg from "../../_lib/vg-scene/vg-scene.js";
 import * as sk from "../../_lib/vg-draw/strokes.js";
+import * as bd from "../../_lib/vg-draw/board.js";
 
 const { P, W, H, D, unit, seed } = vg.setup({
   title: "How a sourdough rises",
@@ -85,12 +86,11 @@ const source = sourceText && sk.fitHand(sourceText, { maxSize: unit * 0.024, min
 const intro = vg.clamp(D * 0.11, 1.4, 2.6), outro = vg.clamp(D * 0.2, 3, 4.5);
 const beat = (D - intro - outro) / N;
 if (beat < 1.6) throw new Error(`sketch-explainer: ${D}s is too short for ${N} steps`);
-const jitter = look === "blueprint" ? 0.25 : unit * 0.0011;
-const weight = look === "blueprint" ? 0.7 : look === "chalkboard" ? 1.15 : 1;
+const { jitter, weight, slant } = bd.hand(look, unit);
 const items = [];
 let n = 0;
 const add = (start, end, strokes, colour, width) => items.push({ start, end, colour, width: width * weight, strokes: sk.handJitter(strokes, jitter, seed + ++n) });
-const text = (start, end, spec, colour, heft = 0.12) => spec && add(start, end, sk.letter(spec.block, spec.x, spec.y, { align: spec.align, slant: look === "sketchnote" ? 0.12 : 0 }), colour, Math.max(2, spec.block.size * heft));
+const text = (start, end, spec, colour, heft = 0.12) => spec && add(start, end, sk.letter(spec.block, spec.x, spec.y, { align: spec.align, slant }), colour, Math.max(2, spec.block.size * heft));
 
 text(0, intro * 0.8, { block: title, x: W / 2, y: zone.top + (zone.titleH - title.height) / 2, align: "center" }, INK, 0.13);
 const under = zone.top + (zone.titleH + title.height) / 2 + title.size * 0.42;
@@ -113,80 +113,14 @@ if (summary) {
 }
 if (source) text(sumAt + 1.3, sumAt + 2.0, { block: source, x: W / 2, y: zone.src, align: "center" }, INK, 0.1);
 
-// ---- boards ------------------------------------------------------------------------------------------------
-function makeBoard() {
-  const c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const g = c.getContext("2d"), r = vg.rng(seed + 41);
-  g.fillStyle = BOARD; g.fillRect(0, 0, W, H);
-  if (look === "whiteboard") {
-    const glare = g.createLinearGradient(0, 0, W, H);
-    glare.addColorStop(0, "rgba(255,255,255,0.7)"); glare.addColorStop(0.45, "rgba(255,255,255,0)"); glare.addColorStop(1, "rgba(60,80,100,0.08)");
-    g.fillStyle = glare; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 14; i++) {   // old wiped marks
-      g.strokeStyle = "rgba(70,90,120,0.035)"; g.lineWidth = unit * (0.01 + r() * 0.03); g.lineCap = "round";
-      const x = r() * W, y = r() * H;
-      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + unit * 0.1, y - unit * 0.05, x + unit * (0.1 + r() * 0.2), y); g.stroke();
-    }
-    g.strokeStyle = "#b9c0c6"; g.lineWidth = unit * 0.028; g.strokeRect(0, 0, W, H);
-    g.strokeStyle = "#e6eaed"; g.lineWidth = unit * 0.008; g.strokeRect(unit * 0.012, unit * 0.012, W - unit * 0.024, H - unit * 0.024);
-  } else if (look === "sketchnote") {
-    g.fillStyle = vg.rgba(INK, 0.13);
-    const step = unit * 0.036;
-    for (let y = step; y < H; y += step) for (let x = step; x < W; x += step) g.fillRect(x, y, unit * 0.0028, unit * 0.0028);
-    for (const [x, y, turn] of [[unit * 0.05, unit * 0.05, -0.7], [W - unit * 0.05, unit * 0.05, 0.7]]) {   // washi tape
-      g.save(); g.translate(x, y); g.rotate(turn); g.fillStyle = vg.rgba(A, 0.55); g.fillRect(-unit * 0.08, -unit * 0.016, unit * 0.16, unit * 0.032); g.restore();
-    }
-  } else if (look === "chalkboard") {
-    for (let i = 0; i < 60; i++) {   // chalk dust smears
-      const x = r() * W, y = r() * H, rad = unit * (0.04 + r() * 0.12), smear = g.createRadialGradient(x, y, 0, x, y, rad);
-      smear.addColorStop(0, "rgba(220,235,225,0.045)"); smear.addColorStop(1, "rgba(220,235,225,0)");
-      g.fillStyle = smear; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-    }
-    g.strokeStyle = "#8a5a30"; g.lineWidth = unit * 0.034; g.strokeRect(0, 0, W, H);
-    g.strokeStyle = "#5d3a1c"; g.lineWidth = unit * 0.006; g.strokeRect(unit * 0.019, unit * 0.019, W - unit * 0.038, H - unit * 0.038);
-  } else {
-    const step = unit * 0.045;
-    for (let x = 0, i = 0; x < W; x += step, i++) { g.fillStyle = i % 5 ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.2)"; g.fillRect(x, 0, 1.5, H); }
-    for (let y = 0, i = 0; y < H; y += step, i++) { g.fillStyle = i % 5 ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.2)"; g.fillRect(0, y, W, 1.5); }
-    g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = unit * 0.0024;
-    g.strokeRect(unit * 0.022, unit * 0.022, W - unit * 0.044, H - unit * 0.044);
-    for (let x = unit * 0.1; x < W - unit * 0.05; x += unit * 0.05) { g.beginPath(); g.moveTo(x, unit * 0.022); g.lineTo(x, unit * 0.034); g.stroke(); }
-  }
-  return c;
-}
-const board = makeBoard();
+// ---- board ----------------------------------------------------------------------------------------------
+const board = bd.surface(look, { W, H, unit, seed, board: BOARD, ink: INK, accent: A });
 
 // Chalk breaks up on the slate: speckle is erased from the drawn layer only.
 const layer = document.createElement("canvas");
 layer.width = W; layer.height = H;
 const pen = layer.getContext("2d");
-let speckle = null;
-if (look === "chalkboard") {
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 256;
-  const g = tile.getContext("2d"), r = vg.rng(seed + 3);
-  g.fillStyle = "#000";
-  for (let i = 0; i < 5200; i++) { g.globalAlpha = 0.35 + r() * 0.65; g.fillRect(r() * 256, r() * 256, 1 + r() * 1.6, 1 + r() * 1.6); }
-  speckle = pen.createPattern(tile, "repeat");
-}
-
-function marker(tip, colour) {
-  if (!P.pen || !tip || look === "blueprint") return;
-  ctx.save();
-  ctx.translate(tip[0], tip[1]); ctx.rotate(-0.7);
-  const s = unit * 0.001;
-  ctx.shadowColor = "rgba(0,0,0,0.28)"; ctx.shadowBlur = 14 * s; ctx.shadowOffsetX = 10 * s; ctx.shadowOffsetY = 18 * s;
-  if (look === "chalkboard") {
-    ctx.fillStyle = "#f1f1ea"; ctx.fillRect(0, -9 * s, 74 * s, 18 * s);
-  } else {
-    ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24 * s, -9 * s); ctx.lineTo(24 * s, 9 * s); ctx.fill();
-    ctx.fillStyle = look === "sketchnote" ? "#34323a" : "#eef0f2"; ctx.fillRect(22 * s, -17 * s, 118 * s, 34 * s);
-    ctx.shadowColor = "transparent";
-    ctx.fillStyle = colour; ctx.fillRect(118 * s, -18 * s, 34 * s, 36 * s);
-  }
-  ctx.restore();
-}
+const speckle = bd.speckle(pen, look, seed);
 
 function highlighter(t) {   // sketchnote: a wash of colour lands behind each icon
   steps.forEach((s, i) => {
@@ -224,7 +158,7 @@ vg.loop((t) => {
   if (look === "blueprint") { ctx.shadowColor = vg.rgba(INK, 0.55); ctx.shadowBlur = unit * 0.006; }
   ctx.drawImage(layer, 0, 0);
   ctx.restore();
-  marker(tip, tipColour);
+  if (P.pen) bd.pen(ctx, tip, tipColour, look, unit);
 });
 </script>
 </body>

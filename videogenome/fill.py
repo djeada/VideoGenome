@@ -228,10 +228,10 @@ def _slot_contracts(blueprint: dict) -> dict[str, dict]:
             if text_param:
                 limit, description = text_param
                 literal = _literal_length(template)
+                budget = min(limit, max(4, limit - literal))   # never more than the recipe accepts
                 for slot in set(slots):
                     use(slot, f"on-screen text in the {produce['request']['recipe']} animation ({description}; "
-                              f"at most {limit - literal} characters)", chars=max(4, limit - literal),
-                        on_screen=True)
+                              f"at most {budget} characters)", chars=budget, on_screen=True)
             elif capability == "speech" and leaf == "text":
                 need = timing_needs(blueprint, target)
                 if need:

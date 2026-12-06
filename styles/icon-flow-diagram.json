@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "icon-flow-diagram",
+  "version": "0.1.0",
+  "title": "Icon Flow Diagram",
+  "aliases": [
+    "icon-based explainer",
+    "diagram-driven storytelling",
+    "flow diagram",
+    "diagram explainer",
+    "process diagram"
+  ],
+  "summary": "Labelled cards with line icons spring in one per beat at the tips of self-drawing arrows, with packets flowing between them.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native motion graphics; the diagram shows the order the user gives, not a measured system.",
+  "look": {
+    "palette": [
+      "#F6F3EC",
+      "#17191E",
+      "#D9480F",
+      "#1C7ED6"
+    ],
+    "materials": "flat cards",
+    "texture": "graph-paper grid",
+    "lighting": "soft glow on the current node",
+    "typography": "sans labels and captions",
+    "framing": "row, column, snake or loop of nodes"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "springs",
+    "easing": "spring in, ease along arrows",
+    "poses": "node, arrow, packets, takeaway",
+    "camera": "leans and pushes towards the current node"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.how-it-works",
+      "preset": "paper"
+    }
+  ],
+  "fallbacks": [
+    "blueprint",
+    "whiteboard-explainer"
+  ],
+  "limits": [
+    "Two to six nodes, one path, no branches",
+    "Twenty built-in icons"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

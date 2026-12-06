@@ -11,6 +11,12 @@
   while the ring unwinds and refills for the next one. With two or more
   statistics, a closing recap sets every number side by side with its label.
 
+  Looks (param `look`): glow (centred sans over a soft glow), swiss (flush-left
+  sans hung on a visible column grid with "01 / 03" beat numbers), editorial
+  (light serif figures, italic labels, hairline rules), and board (hand.js: the
+  same beats written with the stroke font on a whiteboard, chalkboard or other
+  vg-draw surface, wiped by an eraser between numbers).
+
   Honesty rule: a meter only fills when the value is a share of a stated whole
   (`scales`, or a "%" suffix, which means "of 100"). Other statistics get a
   neutral frame that never implies a proportion.
@@ -36,8 +42,9 @@
 <body>
 <script type="module">
 import * as vg from "../../_lib/vg-scene/vg-scene.js";
+import { boardScene } from "./hand.js";
 
-const { P, W, H, D, unit, portrait } = vg.setup({
+const { P, W, H, D, unit, portrait, seed } = vg.setup({
   title: "Our year in numbers",
   values: [98, 4.2, 12000],
   labels: ["of orders shipped the same day", "raised to build the new depot", "volunteers across the network"],
@@ -45,6 +52,7 @@ const { P, W, H, D, unit, portrait } = vg.setup({
   source: "Source: VideoGenome sample data",
   meter: "ring", count: "roll", separator: ",", recap: true, tempo: 1.0,
   palette: ["#0B0F14", "#F3F5F7", "#3DDC97", "#7D8794"], grid: 0.25, grain: 0.03,
+  look: "glow", surface: "whiteboard", pen: true,
 });
 const ctx = vg.canvas2d();
 const [BG, INK0, ACCENT, MUTED0] = P.palette;
@@ -52,7 +60,14 @@ const INK = vg.readable(BG, [INK0, "#FFFFFF", "#000000"]);
 const MUTED = vg.readable(BG, [MUTED0, vg.mix(INK, BG, 0.3), vg.mix(INK, BG, 0.15), INK]);
 const ACCENT_TEXT = vg.contrast(ACCENT, BG) >= 3 ? ACCENT : INK;   // prefix/suffix (large text)
 const TRACK = vg.mix(BG, INK, 0.16);
-const CAP = 0.727;   // Inter cap height (em)
+const LOOK = P.look;
+const SERIF = 'Georgia, "DejaVu Serif", "Liberation Serif", serif';
+const FACE = LOOK === "editorial" ? SERIF : vg.FONT;
+// Weights: hero digits, small units, title and labels. Editorial sets light serif digits and italic labels.
+const WT = LOOK === "editorial" ? { num: 400, sub: 400, title: 700, label: "italic 400", source: 400 }
+  : { num: 800, sub: 700, title: 800, label: 600, source: 500 };
+const CAP = LOOK === "editorial" ? 0.7 : 0.727;   // cap height (em)
+const FLUSH = LOOK === "swiss";   // swiss sets every block flush left on the grid
 
 // ---- data --------------------------------------------------------------------
 const values = (P.values || []).map(Number);
@@ -99,14 +114,21 @@ function plan() {
 const T = plan();
 window.vgBeats = { starts: stats.map((_, k) => T.start(k)), lands: stats.map((_, k) => T.land(k)), recap: T.R ? T.recapAt : null };
 
+if (LOOK === "board") {
+  vg.loop(boardScene({ ctx, P, W, H, unit, seed, stats, T, fmt, title: P.title.trim(), source: P.source.trim() }));
+} else {
+  vg.loop(typeScene());
+}
+
+function typeScene() {
 // ---- type helpers ------------------------------------------------------------
-function width(text, size, weight) { vg.font(ctx, size, weight); return ctx.measureText(text).width; }
+function width(text, size, weight) { vg.font(ctx, size, weight, FACE); return ctx.measureText(text).width; }
 // The number block: [prefix small][core][suffix small], prefix/suffix aligned to the cap line.
 function block(stat, size) {
   const sub = size * 0.5, gap = size * 0.04;
-  const preW = stat.prefix ? width(stat.prefix, sub, 700) + gap : 0;
-  const coreW = width(stat.core, size, 800);
-  const sufW = stat.suffix ? width(stat.suffix, sub, 700) + gap : 0;
+  const preW = stat.prefix ? width(stat.prefix, sub, WT.sub) + gap : 0;
+  const coreW = width(stat.core, size, WT.num);
+  const sufW = stat.suffix ? width(stat.suffix, sub, WT.sub) + gap : 0;
   return { size, sub, gap, preW, coreW, sufW, w: preW + coreW + sufW };
 }
 function fitNumber(stat, maxW, maxSize, minSize, label) {
@@ -121,12 +143,12 @@ function fitNumber(stat, maxW, maxSize, minSize, label) {
 const m = Math.round(portrait ? W * 0.085 : W * 0.065);
 const minText = unit * 0.03;
 const title = P.title.trim() ? vg.fit(ctx, P.title, {
-  maxSize: unit * (portrait ? 0.075 : 0.062), minSize: minText * 1.2, weight: 800,
+  maxSize: unit * (portrait ? 0.075 : 0.062), minSize: minText * 1.2, weight: WT.title, family: FACE,
   maxWidth: portrait ? W - 2 * m : W * 0.55, maxLines: 2, label: "title" }) : null;
 const titleY = portrait ? H * 0.13 : H * 0.095;
 const titleBottom = title ? titleY + title.height + unit * 0.035 : titleY;
 const source = P.source.trim() ? vg.fit(ctx, P.source, {
-  maxSize: unit * 0.032, minSize: unit * 0.026, weight: 500, maxWidth: W - 2 * m, maxLines: 2, leading: 1.25,
+  maxSize: unit * 0.032, minSize: unit * 0.026, weight: WT.source, family: FACE, maxWidth: W - 2 * m, maxLines: 2, leading: 1.25,
   label: "source" }) : null;
 const sourceBottom = portrait ? H * 0.775 : H * 0.92;
 const sourceTop = source ? sourceBottom - source.height : sourceBottom;
@@ -139,18 +161,19 @@ const labelSize = { max: unit * (portrait ? 0.058 : 0.056), min: minText * 1.15 
 let hero;
 if (portrait) {
   const labelsFit = stats.map((s, i) => vg.fit(ctx, s.label, {
-    maxSize: labelSize.max, minSize: labelSize.min, weight: 600, maxWidth: area.w * 0.92, maxLines: 3,
+    maxSize: labelSize.max, minSize: labelSize.min, weight: WT.label, family: FACE, maxWidth: area.w * 0.92, maxLines: 3,
     maxHeight: area.h * 0.3, leading: 1.14, label: `label ${i + 1}` }));
   const labelH = Math.max(...labelsFit.map((l) => l.height));
   const gap = unit * 0.06;
   const vis = ring ? Math.min(area.w * 0.84, area.h - labelH - gap) : Math.min(unit * 0.42, area.h - labelH - gap);
   const groupH = vis + gap + labelH;
   const top = area.y + (area.h - groupH) / 2;
-  hero = { labels: labelsFit, cx: W / 2, cy: top + vis / 2, vis, labelX: W / 2, labelY: top + vis + gap, align: "center" };
+  hero = FLUSH ? { labels: labelsFit, cx: W / 2, cy: top + vis / 2, vis, labelX: m, labelY: top + vis + gap, align: "left" }
+    : { labels: labelsFit, cx: W / 2, cy: top + vis / 2, vis, labelX: W / 2, labelY: top + vis + gap, align: "center" };
 } else {
   // Landscape: the visual and the label sit side by side, centred as one group.
   const labelsFit = stats.map((s, i) => vg.fit(ctx, s.label, {
-    maxSize: unit * 0.07, minSize: labelSize.min, weight: 600, maxWidth: W * 0.34, maxLines: 3,
+    maxSize: unit * 0.07, minSize: labelSize.min, weight: WT.label, family: FACE, maxWidth: W * 0.34, maxLines: 3,
     maxHeight: area.h * 0.6, leading: 1.14, label: `label ${i + 1}` }));
   const lw = Math.max(...labelsFit.map((l) => l.width));
   const gap = unit * 0.13;
@@ -160,8 +183,11 @@ if (portrait) {
     vis = area.h * 0.5;
     visW = Math.max(...stats.map((s, i) => fitNumber(s, W - 2 * m - lw - gap, Math.min(area.h * 0.5, unit * 0.32), minText * 2, `value ${i + 1}`).w));
   }
-  const x0 = (W - (visW + gap + lw)) / 2;
-  hero = { labels: labelsFit, cx: x0 + visW / 2, cy: area.y + area.h / 2, vis, visW, x0, labelX: x0 + visW + gap, align: "left" };
+  const x0 = FLUSH ? m : (W - (visW + gap + lw)) / 2;
+  // Swiss: the label starts on the first grid column clear of the numbers.
+  const colW = (W - 2 * m) / (portrait ? 6 : 12);
+  const labelX = FLUSH ? Math.min(W - m - lw, m + colW * Math.ceil((visW + gap * 0.6) / colW)) : x0 + visW + gap;
+  hero = { labels: labelsFit, cx: x0 + visW / 2, cy: area.y + area.h / 2, vis, visW, x0, labelX, align: "left" };
 }
 hero.R = hero.vis / 2;
 hero.numbers = stats.map((s, i) => ring
@@ -179,14 +205,14 @@ if (T.R) {
     const size = Math.min(...stats.map((s, i) => fitNumber(s, colW - unit * 0.04, maxS, minText * 1.6, `value ${i + 1}`).size));
     const lw = area.w - colW;
     const labelFits = stats.map((s, i) => vg.fit(ctx, s.label, { maxSize: Math.min(unit * 0.048, rowH * 0.2), minSize: minText,
-      weight: 600, maxWidth: lw, maxLines: 3, maxHeight: rowH * 0.78, leading: 1.16, label: `label ${i + 1}` }));
+      weight: WT.label, family: FACE, maxWidth: lw, maxLines: 3, maxHeight: rowH * 0.78, leading: 1.16, label: `label ${i + 1}` }));
     const top = area.y + (area.h - rowH * N) / 2;
     recap = { size, rowH, colW, labels: labelFits, top };
   } else {
     const colW = area.w / N, inner = colW - unit * 0.06;
     const maxS = Math.min(unit * 0.2, area.h * 0.38);
     const size = Math.min(...stats.map((s, i) => fitNumber(s, inner, maxS, minText * 1.6, `value ${i + 1}`).size));
-    const labelFits = stats.map((s, i) => vg.fit(ctx, s.label, { maxSize: unit * 0.042, minSize: minText, weight: 600,
+    const labelFits = stats.map((s, i) => vg.fit(ctx, s.label, { maxSize: unit * 0.042, minSize: minText, weight: WT.label, family: FACE,
       maxWidth: inner, maxLines: 3, leading: 1.16, label: `label ${i + 1}` }));
     const labelH = Math.max(...labelFits.map((l) => l.height));
     const groupH = size * CAP + size * 0.32 + unit * 0.012 + unit * 0.05 + labelH;
@@ -199,11 +225,50 @@ if (T.R) {
 const TAU = Math.PI * 2;
 function background(t) {
   ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  if (LOOK === "swiss") return swissGrid(t);
+  if (LOOK === "editorial") return;
   const gx = hero.cx + Math.sin(t * 0.35) * unit * 0.04, gy = hero.cy + Math.cos(t * 0.27) * unit * 0.03;
   const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, unit * 0.75);
   glow.addColorStop(0, vg.rgba(ACCENT, 0.12)); glow.addColorStop(1, vg.rgba(ACCENT, 0));
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
   if (P.grid > 0) vg.dotGrid(ctx, t, INK, { alpha: P.grid * 0.3, spacing: 0.045, size: 0.0026, drift: 0.1 });
+}
+
+// Swiss: the column grid the type hangs on, drawn in at the start and then still.
+const COLS = portrait ? 6 : 12;
+function swissGrid(t) {
+  const colW = (W - 2 * m) / COLS, grow = vg.tween(t, 0, 0.9, vg.ease.outCubic);
+  ctx.fillStyle = vg.mix(BG, INK, 0.075);
+  const hair = Math.max(1, unit * 0.0012);
+  for (let i = 0; i <= COLS; i++) ctx.fillRect(Math.round(m + i * colW), 0, hair, H * grow);
+  ctx.fillRect(0, Math.round(titleY - unit * 0.05), W * grow, hair);
+  ctx.fillRect(0, Math.round(sourceTop - unit * 0.03), W * grow, hair);
+}
+
+// Swiss beat index ("01 / 03") on the grid above each number.
+function drawIndex(k, x, y, alpha) {
+  const size = Math.max(minText * 0.9, unit * 0.026);
+  vg.font(ctx, size, 700, FACE);
+  ctx.textBaseline = "alphabetic";
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = ACCENT_TEXT;
+  const n = String(k + 1).padStart(2, "0");
+  ctx.fillText(n, x, y);
+  ctx.fillStyle = MUTED;
+  ctx.fillText(` / ${String(N).padStart(2, "0")}`, x + ctx.measureText(n).width, y);
+  ctx.globalAlpha = 1;
+}
+
+// Editorial: hairline rules that frame the hero, drawn across from the left.
+function hairlines(y0, y1, p, alpha) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = INK;
+  const hair = Math.max(1, unit * 0.0016);
+  ctx.fillRect(m, Math.round(y0), (W - 2 * m) * p, hair);
+  ctx.fillRect(m, Math.round(y1), (W - 2 * m) * p, hair);
+  ctx.fillStyle = ACCENT;
+  ctx.fillRect(m, Math.round(y0) - hair * 2, unit * 0.06 * p, hair * 3);
+  ctx.globalAlpha = 1;
 }
 
 function drawHeader(t) {
@@ -231,9 +296,9 @@ function drawNumber(stat, b, x, y, e, alpha, stagger = 1) {
   ctx.globalAlpha = alpha;
   ctx.textBaseline = "alphabetic";
   const subY = y - b.size * CAP + b.sub * CAP;
-  if (stat.prefix) { vg.font(ctx, b.sub, 700); ctx.fillStyle = ACCENT_TEXT; ctx.fillText(stat.prefix, x, subY); }
+  if (stat.prefix) { vg.font(ctx, b.sub, WT.sub, FACE); ctx.fillStyle = ACCENT_TEXT; ctx.fillText(stat.prefix, x, subY); }
   const cx = x + b.preW;
-  vg.font(ctx, b.size, 800); ctx.fillStyle = INK;
+  vg.font(ctx, b.size, WT.num, FACE); ctx.fillStyle = INK;
   if (P.count === "count" || e >= 1) {
     const text = e >= 1 ? stat.core : fmt(stat.value * e, stat.dec);
     // Count mode keeps the right edge fixed so the unit never jumps.
@@ -263,7 +328,7 @@ function drawNumber(stat, b, x, y, e, alpha, stagger = 1) {
     });
   }
   // Units sit on the baseline (4.2M, 12 GW, 3.4x); marks like + and ° ride the cap line.
-  if (stat.suffix) { vg.font(ctx, b.sub, 700); ctx.fillStyle = ACCENT_TEXT; ctx.fillText(stat.suffix, cx + b.coreW + b.gap, /^[+*\u00b0\u2020]$/.test(stat.suffix) ? subY : y); }
+  if (stat.suffix) { vg.font(ctx, b.sub, WT.sub, FACE); ctx.fillStyle = ACCENT_TEXT; ctx.fillText(stat.suffix, cx + b.coreW + b.gap, /^[+*\u00b0\u2020]$/.test(stat.suffix) ? subY : y); }
   ctx.globalAlpha = 1;
 }
 
@@ -320,6 +385,10 @@ function drawBar(x, y, w, h, share, fill, alpha) {
 }
 
 function drawHero(t) {
+  if (LOOK === "editorial") {
+    const fade = T.R ? 1 - vg.tween(t, T.recapAt - 0.45, 0.45, vg.ease.inOutCubic) : 1;
+    hairlines(area.y, area.y + area.h, vg.tween(t, 0.25, 1.1, vg.ease.inOutCubic), fade);
+  }
   for (let k = 0; k < N; k++) {
     const s = T.start(k), local = t - s;
     const last = k === N - 1;
@@ -336,15 +405,16 @@ function drawHero(t) {
     // Visual.
     if (ring) drawRing(hero.cx, hero.cy, hero.R, stat.share, fill, vg.clamp((t - s) / 0.9) * (1 - exit), 1 - exit * 0.9);
     // Number, centred in the ring or the visual box (cap-height centred).
-    const nx = portrait || ring ? hero.cx - b.w / 2 : hero.x0;
+    const nx = FLUSH && !ring ? (portrait ? m : hero.x0) : portrait || ring ? hero.cx - b.w / 2 : hero.x0;
     const ny = hero.cy + (b.size * CAP) / 2 + (ring ? 0 : -b.size * 0.15) + lift;
     ctx.save(); ctx.beginPath();
     ctx.rect(0, hero.cy - b.size * 0.75 - unit * 0.02, W, b.size * 1.5 + unit * 0.04); ctx.clip();
     drawNumber(stat, b, nx, ny, e, alpha);
     ctx.restore();
+    if (FLUSH) drawIndex(k, ring ? m : nx, ny - b.size * CAP - unit * 0.05 - lift * 0.5, alpha);
     if (!ring) {
       const bw = portrait ? Math.min(area.w, Math.max(b.w, unit * 0.62)) : Math.max(b.w, hero.visW);
-      const bx = portrait ? hero.cx - bw / 2 : hero.x0, by = ny + b.size * 0.22;
+      const bx = FLUSH ? nx : portrait ? hero.cx - bw / 2 : hero.x0, by = ny + b.size * 0.22;
       // Meters only for shares; anything else stands alone (no bar that could be read as a quantity).
       if (P.meter === "bar" && stat.share !== null) drawBar(bx, by, bw, Math.max(6, unit * 0.016), stat.share, fill, alpha);
     }
@@ -360,7 +430,7 @@ function drawHero(t) {
                    { color: INK, align: hero.align, alpha: 1 - exit });
       ctx.restore();
     });
-    if (!portrait) {   // Accent rule on the label's left edge, a typographic anchor.
+    if (!portrait && LOOK !== "editorial") {   // Accent rule on the label's left edge, a typographic anchor.
       const p = vg.tween(t, s + 0.3, 0.6, vg.ease.outExpo) * (1 - exit);
       ctx.fillStyle = ACCENT;
       ctx.fillRect(hero.labelX - unit * 0.035, ly0, Math.max(3, unit * 0.006), L.height * p);
@@ -406,13 +476,14 @@ function drawRecap(t) {
   });
 }
 
-vg.loop((t) => {
+return (t) => {
   background(t);
   drawHero(t);
   drawRecap(t);
   drawHeader(t);
   if (P.grain > 0) vg.grain(ctx, t, P.grain);
-});
+};
+}
 </script>
 </body>
 </html>

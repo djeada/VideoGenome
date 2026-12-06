@@ -3,7 +3,7 @@
   "id": "sketch-explainer",
   "title": "Whiteboard and sketchnote explainer",
   "family": "explainer",
-  "summary": "A process or idea drawn stroke by stroke in front of the viewer: line icons, hand-lettered labels, arrows and an underlined takeaway.",
+  "summary": "A process or idea drawn stroke by stroke in front of the viewer: line icons, hand-lettered labels, arrows and an underlined takeaway, on a whiteboard, sketchnote page, chalkboard, blueprint or ruled notebook.",
   "formats": [
     "9:16",
     "16:9",
@@ -27,7 +27,7 @@
     "single-line stroke font revealed by pen length",
     "progressive path drawing with a moving pen",
     "hand jitter and loose loops",
-    "chalk and marker surfaces",
+    "chalk, marker and ballpoint surfaces (shared vg-draw/board.js)",
     "measured stroke-text fitting"
   ],
   "gallery_share": "Whiteboard explainers are among the most requested explainer looks.",

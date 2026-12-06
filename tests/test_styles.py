@@ -40,7 +40,38 @@ NEIGHBOURS_DESCRIBED_ONLY = [
 ]
 
 
+# The neighbouring styles issue #14 lists, as a person would type them.
+DRAWN_AND_MOTION_THAT_RENDER = [
+    "chalkboard", "notebook", "blueprint", "technical drawing", "animated map", "motion comic", "kinetic typography",
+    "editorial typography", "Swiss/grid design", "minimalist geometric graphics", "data visualization",
+    "UI microinteractions", "icon-based explainer", "diagram-driven storytelling",
+]
+DRAWN_AND_MOTION_DESCRIBED_ONLY = ["infographic", "collage motion", "dashboard", "split screen"]
+
+
 class StyleRegistryTests(unittest.TestCase):
+    def test_every_drawn_and_motion_design_label_resolves_honestly(self) -> None:
+        for label in DRAWN_AND_MOTION_THAT_RENDER:
+            with self.subTest(label=label):
+                row = styles.detail(label)
+                self.assertEqual(row["level"], "template")
+                # One chart template is 16:9 and 9:16 only; everything else delivers all three shapes.
+                expected = ["16:9", "9:16"] if row["id"] == "animated-chart" else ["16:9", "1:1", "9:16"]
+                self.assertEqual(row["formats"], expected)
+        for label in DRAWN_AND_MOTION_DESCRIBED_ONLY:
+            with self.subTest(label=label):
+                row = styles.detail(label)
+                self.assertEqual((row["level"], row["implementations"]), ("prompt", []))
+                self.assertTrue(all(styles.detail(name)["level"] == "template" for name in row["fallbacks"]))
+
+    def test_one_look_spans_two_narratives(self) -> None:
+        # A style is not a template: whiteboard draws an explainer and a set of numbers.
+        row = styles.detail("Whiteboard Explainer")
+        self.assertEqual({t["id"]: t["inputs"] for t in row["templates"]},
+                         {"educational.sketch-explainer": {"look": "whiteboard"},
+                          "commercial.stat-highlights": {"look": "whiteboard"}})
+        self.assertEqual(styles.resolve("whiteboard", "commercial.stat-highlights")["inputs"], {"look": "whiteboard"})
+
     def test_every_neighbouring_label_resolves_honestly(self) -> None:
         names = {"anime-style cel shading": "anime-cel", "manga-style screentone": "manga-screentone",
                  "vector cartoon": "flat-vector-cartoon"}
@@ -94,8 +125,12 @@ class StyleRegistryTests(unittest.TestCase):
 
     def test_search_filters_by_words_narrative_delivery_and_cost(self) -> None:
         self.assertIn("paper-craft", {r["id"] for r in styles.library(query="pop-up book")})
-        self.assertEqual({r["id"] for r in styles.library(narrative="data")}, {"minimal-counter-story", "cut-paper-infographic"})
-        self.assertEqual([r["id"] for r in styles.library(narrative="data", level="template")], ["minimal-counter-story"])
+        self.assertEqual({r["id"] for r in styles.library(narrative="data", level="template")},
+                         {"minimal-counter-story", "whiteboard-explainer", "chalkboard", "swiss-grid", "editorial-typography",
+                          "animated-chart"})
+        self.assertEqual({r["id"] for r in styles.library(narrative="data", level="prompt")},
+                         {"cut-paper-infographic", "animated-infographic", "live-dashboard", "split-screen-comparison"})
+        self.assertEqual([r["id"] for r in styles.library(narrative="journey")], ["animated-route-map"])
         self.assertTrue(all("9:16" in r["formats"] for r in styles.library(aspect="9:16")))
         cheap = styles.library(max_cost=2)
         self.assertTrue(cheap and all(r["seconds_per_output_second"] <= 2 for r in cheap))

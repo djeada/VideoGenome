@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Drawn, data and motion-design looks (#14)
+- `scene.stat-reveal` 0.3.0 and `commercial.stat-highlights` 0.4.0 add `swiss`
+  (flush-left type on a column grid), `editorial` (serif figures, hairline rules),
+  `whiteboard` and `chalkboard` (counts in hand lettering that land on the exact
+  value, a hatched meter only for shares, an eraser between beats).
+- `scene.sketch-explainer` 0.2.0 and `educational.sketch-explainer` 0.2.0 add
+  `notebook` (ruled page, ballpoint). Boards and pens move to `vg-draw/board.js`.
+- 11 new renderable styles (chalkboard, notebook doodle, blueprint, Swiss grid,
+  editorial typography, kinetic typography, minimal geometric motion, UI
+  microinteractions, icon flow diagram, animated chart, animated route map), most
+  of them existing recipes that had no style entry; Whiteboard Explainer now also
+  renders numbers. Four described-only ones: animated infographic, live
+  dashboard, split-screen comparison, collage motion.
+- Styles can tell `promo` and `journey` narratives; a gallery recipe whose slots
+  differ carries its own `sample`.
+- The stroke font accepts the minus sign and thin spaces (word units such as
+  "12 GW" no longer stop a hand-lettered count).
+- Fixed: a slot's character budget could exceed the recipe's own limit (the
+  four-character floor let a prefix take 4 characters where the recipe accepts 3).
+- **Compatibility:** jobs pinned to `commercial.stat-highlights` 0.3.0 or
+  `educational.sketch-explainer` 0.1.0 must update `template_version`; the
+  earlier looks draw the same pixels.
+
 ### Character and craft looks (#12, #13)
 - `scene.character-story` 0.2.0 and `social.character-story` 0.2.0 add
   `game-cutscene`, `line-art`, `anime-cel`, `flat-vector`, `rubber-hose`,

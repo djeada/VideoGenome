@@ -1,0 +1,59 @@
+{
+  "style_schema": "0.1.0",
+  "id": "chalkboard",
+  "version": "0.1.0",
+  "title": "Chalkboard",
+  "aliases": [
+    "chalkboard",
+    "blackboard",
+    "chalk talk"
+  ],
+  "summary": "Chalk on a green slate in a wooden frame: broken chalk lines, dust smears, loops and arrows written stroke by stroke.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "Chalk texture simulated by code; not a filmed board or a person's handwriting.",
+  "look": {
+    "palette": [
+      "#22403a",
+      "#f1f3ea",
+      "#f4d35e",
+      "#8fd3f4"
+    ],
+    "materials": "chalk on slate",
+    "texture": "chalk breakup, dust smears, wooden frame",
+    "lighting": "flat",
+    "typography": "built-in single-stroke hand lettering",
+    "framing": "title, steps or one number per beat, takeaway"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "stroke length revealed over time",
+    "easing": "ease per stroke",
+    "poses": "pen follows the stroke tip",
+    "camera": "still"
+  },
+  "narratives": [
+    "explainer",
+    "data"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.sketch-explainer",
+      "preset": "chalkboard"
+    },
+    {
+      "recipe": "scene.stat-reveal",
+      "preset": "chalkboard"
+    }
+  ],
+  "fallbacks": [
+    "whiteboard-explainer",
+    "notebook-doodle"
+  ],
+  "limits": [
+    "Latin letters, digits and common signs (the stroke font)",
+    "Explainers: sixteen built-in icons and a linear sequence",
+    "Numbers, units and source come from the user verbatim"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

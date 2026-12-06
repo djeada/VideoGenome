@@ -25,6 +25,9 @@ from videogenome.resources import DATA_ROOT, SCHEMAS, template_roots
 
 STYLE_SCHEMA = SCHEMAS / "style.schema.json"
 BUILTIN_STYLES = DATA_ROOT / "styles"
+# What a style can tell: one list, in the schema.
+NARRATIVES: tuple[str, ...] = tuple(
+    json.loads(STYLE_SCHEMA.read_text(encoding="utf-8"))["properties"]["narratives"]["items"]["enum"])
 STYLE_PATH_ENV = "VIDEOGENOME_STYLE_PATH"
 LEVELS = ("template", "code", "prompt")
 _PLACEHOLDER = re.compile(r"^\{\{(\w+)\}\}$")

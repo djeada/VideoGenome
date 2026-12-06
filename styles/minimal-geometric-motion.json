@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "minimal-geometric-motion",
+  "version": "0.1.0",
+  "title": "Minimal Geometric Motion",
+  "aliases": [
+    "minimalist geometric graphics",
+    "geometric motion",
+    "shape animation",
+    "abstract motion design"
+  ],
+  "summary": "Flat shapes spring, morph and iris between three words and a name, one focal point per beat in a five-colour palette.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native motion graphics.",
+  "look": {
+    "materials": "flat colour",
+    "texture": "dot grid, film grain",
+    "lighting": "flat",
+    "typography": "heavy sans words",
+    "framing": "one focal shape per beat"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "springs and morphs",
+    "easing": "spring and expo",
+    "poses": "dot, morph, wipe, word",
+    "camera": "still"
+  },
+  "narratives": [
+    "promo"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.motion-showreel",
+      "preset": "studio"
+    }
+  ],
+  "fallbacks": [
+    "kinetic-typography",
+    "swiss-grid"
+  ],
+  "limits": [
+    "Three words and a name; the beat order is fixed",
+    "Works from about 10 seconds"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

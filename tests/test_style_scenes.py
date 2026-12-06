@@ -188,17 +188,39 @@ class StyleSceneTests(unittest.TestCase):
             self.assertGreaterEqual(_contrast(ink, behind), 3.0)
 
     def test_counters_end_on_the_exact_values(self) -> None:
-        with open_style("scene.stat-reveal", "counter-story") as page:
-            page.evaluate("""() => { const draw = CanvasRenderingContext2D.prototype.fillText;
-                window.__drawn = [];
-                CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
-                  window.__drawn.push(String(text)); return draw.call(this, text, ...rest); }; }""")
-            advance(page, 10.0)
-            page.evaluate("() => { window.__drawn = []; }")
-            advance(page, 11.9)
-            drawn = page.evaluate("window.__drawn")
-        for value in ("24", "3.5", "1,200"):
-            self.assertIn(value, drawn)
+        for preset in ("counter-story", "swiss", "editorial"):
+            with self.subTest(preset=preset), open_style("scene.stat-reveal", preset) as page:
+                page.evaluate("""() => { const draw = CanvasRenderingContext2D.prototype.fillText;
+                    window.__drawn = [];
+                    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+                      window.__drawn.push(String(text)); return draw.call(this, text, ...rest); }; }""")
+                advance(page, 10.0)
+                page.evaluate("() => { window.__drawn = []; }")
+                advance(page, 11.9)
+                drawn = page.evaluate("window.__drawn")
+                for value in ("24", "3.5", "1,200"):
+                    self.assertIn(value, drawn)
+
+    def test_hand_drawn_counts_land_exactly_and_are_wiped_between_beats(self) -> None:
+        # Board looks draw strokes, not text; the page lists what is fully written in window.vgText.
+        beats = {"values": [860000, 92, 410], "suffixes": ["", "%", ""],
+                 "labels": ["meals served", "of donations handed out within a week", "volunteers every month"]}
+        for preset in ("whiteboard", "chalkboard"):
+            with self.subTest(preset=preset), open_style("scene.stat-reveal", preset, duration=13, params=beats) as page:
+                lands = page.evaluate("window.vgBeats.lands")
+                starts = page.evaluate("window.vgBeats.starts")
+                advance(page, (lands[0] + starts[0]) / 2)
+                counting = page.evaluate("window.vgText")
+                self.assertNotIn("860,000", counting, "a count still under way is already final")
+                advance(page, lands[0] + 0.05)
+                self.assertIn("860,000", page.evaluate("window.vgText"))
+                advance(page, starts[1] + 0.05)   # the eraser has crossed the board
+                self.assertNotIn("860,000", page.evaluate("window.vgText"))
+                advance(page, lands[1] + 0.3)   # landed and labelled, before the eraser
+                self.assertTrue({"92", "of donations handed out within a week"} <= set(page.evaluate("window.vgText")))
+                advance(page, 12.9)
+                recap = set(page.evaluate("window.vgText"))
+                self.assertTrue({"860,000", "92%", "410", "volunteers every month"} <= recap, recap)
 
     def test_every_style_template_fits_its_longest_copy_in_every_format(self) -> None:
         from videogenome.fill import slot_contracts
@@ -216,16 +238,31 @@ class StyleSceneTests(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertEqual([i["problem"] for i in issues], [])
 
-    def test_the_counter_story_look_fits_the_stat_template_copy(self) -> None:
-        # The older stat layout refuses extreme all-wide copy; its own sample and examples must fit this look.
+    def test_the_counter_looks_fit_the_stat_template_copy(self) -> None:
+        # The older stat layout refuses extreme all-wide copy; its own sample and examples must fit these looks.
         from videogenome.compiler import ROOT
         from videogenome.layout_check import layout_issues_many
         blueprint = read_json(find_template("commercial.stat-highlights", []))
         copies = [read_json(ROOT / "examples/stat-highlights/job.json")["inputs"],
                   *(example["inputs"] for example in blueprint.get("copy_examples", []))]
-        cases = [(blueprint, {**inputs, "look": "counter-story"}, None) for inputs in copies]
-        for issues in layout_issues_many(cases):
-            self.assertEqual([i["problem"] for i in issues], [])
+        looks = ("counter-story", "swiss", "editorial", "whiteboard", "chalkboard")
+        cases = [(blueprint, {**inputs, "look": look}, None) for look in looks for inputs in copies]
+        for (_, inputs, _), issues in zip(cases, layout_issues_many(cases)):
+            with self.subTest(look=inputs["look"], title=inputs["title"]):
+                self.assertEqual([i["problem"] for i in issues], [])
+
+    def test_hand_drawn_counters_fit_the_longest_copy_in_every_format(self) -> None:
+        from videogenome.compiler import ROOT
+        from videogenome.fill import slot_contracts
+        from videogenome.layout_check import layout_issues_many
+        blueprint = read_json(find_template("commercial.stat-highlights", []))
+        copy = {name: worst_copy(c["max_chars"]) for name, c in slot_contracts(blueprint).items()
+                if "enum" not in c and c.get("max_chars") and c["type"] == "string"}
+        base = read_json(ROOT / "examples/stat-highlights/job.json")["inputs"]
+        cases = [(blueprint, {**base, **copy, "look": look}, None) for look in ("whiteboard", "chalkboard")]
+        for (_, inputs, _), issues in zip(cases, layout_issues_many(cases)):
+            with self.subTest(look=inputs["look"]):
+                self.assertEqual([i["problem"] for i in issues], [])
 
     def test_style_stills_repeat_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
@@ -245,7 +282,7 @@ class StyleSceneTests(unittest.TestCase):
                         with tempfile.TemporaryDirectory() as directory:
                             takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
                     self.assertEqual(takes[0], takes[1])
-        self.assertEqual(len(seen), 8)
+        self.assertEqual(len(seen), 14)
 
     def test_every_story_look_repeats_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider

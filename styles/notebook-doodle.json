@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "notebook-doodle",
+  "version": "0.1.0",
+  "title": "Notebook Doodle",
+  "aliases": [
+    "notebook",
+    "lined paper",
+    "ballpoint doodle",
+    "exercise book"
+  ],
+  "summary": "Ballpoint doodles on a ruled notebook page with a red margin and punched holes: loops, icons and handwriting drawn as you watch.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "Paper and ballpoint simulated by code; not a scanned notebook or a person's handwriting.",
+  "look": {
+    "palette": [
+      "#fbfaf3",
+      "#1f3a93",
+      "#e0a526",
+      "#c8323c"
+    ],
+    "materials": "ballpoint on ruled paper",
+    "texture": "blue rules, red margin, punched holes, paper tooth",
+    "lighting": "flat",
+    "typography": "built-in single-stroke hand lettering with a slight slant",
+    "framing": "title, three or four steps, takeaway"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "stroke length revealed over time",
+    "easing": "ease per stroke",
+    "poses": "a ballpoint follows the stroke tip",
+    "camera": "still"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.sketch-explainer",
+      "preset": "notebook"
+    }
+  ],
+  "fallbacks": [
+    "sketchnote",
+    "whiteboard-explainer"
+  ],
+  "limits": [
+    "Latin letters, digits and common signs",
+    "Sixteen built-in icons; a linear sequence",
+    "Writing does not snap to the rules"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

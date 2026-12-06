@@ -1,7 +1,8 @@
 """Stills of every implemented style with the same sample copy, as one offline, searchable page.
 
-Cards of one narrative contract (story, explainer, history, data) share their
-text, so what differs is the style. The page shows what each recipe draws; it
+Cards of one narrative contract (story, explainer, history, data, promo, journey)
+share their text, so what differs is the style. A recipe whose slots differ (a
+flow diagram, a chart) carries its own ``sample`` on the same invented subject. The page shows what each recipe draws; it
 does not judge it. Looks, comfort and suitability stay a person's call.
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ from videogenome.formats import label
 
 SIZES = {"16x9": (1280, 720), "9x16": (720, 1280), "1x1": (1080, 1080)}
 CONTRACT_TITLES = {"story": "Character stories", "explainer": "Explainers", "history": "History",
-                   "data": "Numbers"}
+                   "data": "Numbers", "promo": "Promos and type", "journey": "Journeys"}
 
 
 def content(root: Path | None = None) -> dict:
@@ -33,12 +34,13 @@ def still_request(shared: dict, impl: dict, aspect: str) -> tuple[str, dict]:
         raise ProductionError(f"The gallery has no sample copy for {impl['recipe']}")
     contract = shared["contracts"][mapping["contract"]]
     width, height = SIZES[aspect]
+    params = mapping["sample"] if "sample" in mapping else {**contract["params"], **mapping.get("params", {})}
     return mapping["contract"], {
         "recipe": impl["recipe"], "preset": impl["preset"], "media": "image", "width": width, "height": height,
-        "fps": 24, "duration_seconds": contract["duration_seconds"],
+        "fps": 24, "duration_seconds": mapping.get("duration_seconds", contract["duration_seconds"]),
         "still_seconds": mapping.get("preset_still_seconds", {}).get(
             impl["preset"], mapping.get("still_seconds", contract["still_seconds"])),
-        "seed": 7, "params": {**contract["params"], **mapping.get("params", {})}}
+        "seed": 7, "params": params}
 
 
 def _render(request: dict, destination: Path) -> None:

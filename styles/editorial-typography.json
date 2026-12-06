@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "editorial-typography",
+  "version": "0.1.0",
+  "title": "Editorial Typography",
+  "aliases": [
+    "editorial",
+    "magazine typography",
+    "serif editorial"
+  ],
+  "summary": "Light serif numerals and italic labels between hairline rules on warm paper, like a magazine's figures page.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native motion graphics; the serif is the system's (Georgia, else DejaVu Serif), not a licensed magazine face.",
+  "look": {
+    "palette": [
+      "#F6F1E7",
+      "#1B1A17",
+      "#8E2C2C",
+      "#6A6359"
+    ],
+    "materials": "uncoated paper",
+    "texture": "faint grain",
+    "lighting": "flat",
+    "typography": "light serif numerals, italic serif labels",
+    "framing": "centred figures framed by hairlines"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "slow ease-out",
+    "poses": "count, hold, slide out",
+    "camera": "still"
+  },
+  "narratives": [
+    "data"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.stat-reveal",
+      "preset": "editorial"
+    }
+  ],
+  "fallbacks": [
+    "swiss-grid",
+    "minimal-counter-story"
+  ],
+  "limits": [
+    "The serif depends on the fonts installed; renders on machines without Georgia use DejaVu Serif",
+    "One to four numbers; numbers, units and source verbatim"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

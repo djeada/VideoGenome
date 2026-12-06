@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from videogenome import __version__
+from videogenome import __version__, styles
 from videogenome.catalog import discover, inspect_template, scaffold
 from videogenome.compiler import ProductionError, compile_job, job_format, read_json, resolve_template
 from videogenome.doctor import diagnose
@@ -377,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     looks.add_argument("--search", help="Words that must all appear (look, medium, motion, narrative)")
     looks.add_argument("--level", choices=["template", "code", "prompt"])
     looks.add_argument("--family")
-    looks.add_argument("--narrative", choices=["story", "explainer", "history", "data"])
+    looks.add_argument("--narrative", choices=styles.NARRATIVES)
     looks.add_argument("--aspect", choices=["16:9", "9:16", "1:1"], help="Only styles a template delivers in this shape")
     looks.add_argument("--max-cost", type=float, metavar="SECONDS",
                        help="Only styles whose declared render cost per second of video is at most this")

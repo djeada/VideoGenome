@@ -1,0 +1,44 @@
+{
+  "style_schema": "0.1.0",
+  "id": "animated-infographic",
+  "version": "0.1.0",
+  "title": "Animated Infographic",
+  "aliases": [
+    "infographic",
+    "infographic video",
+    "explainer infographic"
+  ],
+  "summary": "Icons, numbers, small charts and labels assembled into one designed page that builds piece by piece.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; figures and claims must come from the user with a source.",
+  "look": {
+    "materials": "flat vector",
+    "texture": "none",
+    "lighting": "flat",
+    "typography": "sans labels and numerals",
+    "framing": "one composed page"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "ease-out builds",
+    "poses": "build and hold",
+    "camera": "still or slow pan"
+  },
+  "narratives": [
+    "data",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "icon-flow-diagram",
+    "animated-chart",
+    "minimal-counter-story"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry",
+    "Cut-paper Infographic is the craft variant, also described only"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

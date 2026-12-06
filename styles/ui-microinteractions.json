@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "ui-microinteractions",
+  "version": "0.1.0",
+  "title": "UI Microinteractions",
+  "aliases": [
+    "UI motion",
+    "app interface animation",
+    "product UI",
+    "UI animation"
+  ],
+  "summary": "An abstract app window tilts into 3D while a cursor hovers, clicks a toggle and fires a toast, with numbered callouts.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "The interface is a code-drawn mock from skeleton bars; it never shows a real product's screens, data or features.",
+  "look": {
+    "materials": "flat UI panels",
+    "texture": "soft shadows and glow",
+    "lighting": "soft key",
+    "typography": "sans headlines and button",
+    "framing": "tilted window, callouts, call to action"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera glides",
+    "poses": "hover, click, toast",
+    "camera": "perspective glide to three regions"
+  },
+  "narratives": [
+    "promo"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.feature-launch",
+      "preset": "daylight"
+    }
+  ],
+  "fallbacks": [
+    "kinetic-typography",
+    "icon-flow-diagram"
+  ],
+  "limits": [
+    "One to three features; the window layout is fixed",
+    "Never a substitute for real screen recordings when a product is shown"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

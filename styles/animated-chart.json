@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "animated-chart",
+  "version": "0.1.0",
+  "title": "Animated Chart",
+  "aliases": [
+    "data visualization",
+    "dataviz",
+    "chart animation",
+    "bar chart race"
+  ],
+  "summary": "One chart that makes one point: bars, columns or a line grow from zero with counting values, then all but the key mark recede.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native motion graphics from the numbers supplied; no value is computed, smoothed or invented.",
+  "look": {
+    "palette": [
+      "#F4F0E8",
+      "#17181C",
+      "#E4572E",
+      "#6F6B63"
+    ],
+    "materials": "flat colour",
+    "texture": "dot grid",
+    "lighting": "soft glow on the key mark",
+    "typography": "sans titles, tabular values",
+    "framing": "headline, chart, takeaway, source"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "ease-out growth",
+    "poses": "grow, focus, takeaway",
+    "camera": "still"
+  },
+  "narratives": [
+    "data"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.chart-story",
+      "preset": "paper"
+    }
+  ],
+  "fallbacks": [
+    "minimal-counter-story",
+    "swiss-grid"
+  ],
+  "limits": [
+    "One chart of two to eight values; no negative values",
+    "A line joins only the points given and implies nothing between them"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

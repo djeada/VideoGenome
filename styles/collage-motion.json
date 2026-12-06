@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "collage-motion",
+  "version": "0.1.0",
+  "title": "Collage Motion",
+  "aliases": [
+    "photo collage motion",
+    "cut-out motion graphics",
+    "mixed-media collage"
+  ],
+  "summary": "Cut-out photographs, paper scraps and type layered and moved in steps, as in editorial collage animation.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; photographs must be rights-cleared and labelled as illustration.",
+  "look": {
+    "materials": "cut photographs and paper",
+    "texture": "torn edges, halftone",
+    "lighting": "flat",
+    "typography": "mixed type",
+    "framing": "layered, off-grid"
+  },
+  "motion": {
+    "cadence": "2 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "cut, place, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "paper-collage",
+    "kinetic-typography"
+  ],
+  "needs": [
+    "Rights-cleared photographs or cut-outs"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry",
+    "Paper Collage covers the character-story version with code-drawn paper"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,57 @@
+{
+  "style_schema": "0.1.0",
+  "id": "blueprint",
+  "version": "0.1.0",
+  "title": "Blueprint",
+  "aliases": [
+    "technical drawing",
+    "blueprint drawing",
+    "drafting"
+  ],
+  "summary": "White lines on drafting blue over a measured grid: plotted lettering and icons, or a flow diagram of glowing cards.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "A blueprint look drawn by code; not a scanned engineering drawing, and no dimension shown is measured.",
+  "look": {
+    "palette": [
+      "#1b4d86",
+      "#eef5fd",
+      "#ffd166",
+      "#a9d4ff"
+    ],
+    "materials": "white ink on cyanotype blue",
+    "texture": "drafting grid with major lines every fifth",
+    "lighting": "soft line glow",
+    "typography": "plotted single-stroke lettering, or sans in cards",
+    "framing": "title, steps, takeaway"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "lines plotted by length",
+    "easing": "ease per stroke",
+    "poses": "no pen: lines appear as if plotted",
+    "camera": "still, or a slow push to the current card"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.sketch-explainer",
+      "preset": "blueprint"
+    },
+    {
+      "recipe": "scene.how-it-works",
+      "preset": "blueprint"
+    }
+  ],
+  "fallbacks": [
+    "whiteboard-explainer",
+    "icon-flow-diagram"
+  ],
+  "limits": [
+    "Not to scale: no measurement or tolerance is drawn or implied",
+    "Sketch layout: sixteen icons, a linear sequence; flow layout: two to six nodes"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

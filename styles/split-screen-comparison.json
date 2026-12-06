@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "split-screen-comparison",
+  "version": "0.1.0",
+  "title": "Split-screen Comparison",
+  "aliases": [
+    "split screen",
+    "before and after",
+    "side by side comparison",
+    "versus"
+  ],
+  "summary": "Two panels side by side (or stacked on phones) comparing a before and after, or two options, beat by beat.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a comparison may only show what the user supplies for each side.",
+  "look": {
+    "materials": "flat panels",
+    "texture": "none",
+    "lighting": "flat",
+    "typography": "sans labels",
+    "framing": "two halves with a divider"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased wipes",
+    "poses": "reveal one side, then the other",
+    "camera": "still"
+  },
+  "narratives": [
+    "data",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "minimal-counter-story",
+    "animated-chart"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry",
+    "Both sides need the same unit and source"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "authoring": [
+    "Reuse scene.stat-reveal number blocks in two columns; stack them in 9:16."
+  ]
+}

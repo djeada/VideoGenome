@@ -1,14 +1,14 @@
 {
   "recipe_schema": "0.1.0",
   "id": "scene.stat-reveal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Stat reveal: headline numbers (Canvas)",
-  "description": "One to four headline statistics, each the hero of its own beat: digits roll like an odometer (or count up) and stop left to right, a gauge ring with lit ticks (or a bar) fills to the value when it is a share of a stated whole, the label rises in, and the hero slides out as the ring unwinds for the next number. A title and source line frame the piece, and a closing recap sets every number side by side. Any aspect ratio.",
+  "description": "One to four headline statistics, each the hero of its own beat: digits roll like an odometer (or count up) and stop left to right, a gauge ring with lit ticks (or a bar) fills to the value when it is a share of a stated whole, the label rises in, and the hero slides out as the ring unwinds for the next number. A title and source line frame the piece, and a closing recap sets every number side by side. Looks: glow, Swiss grid, editorial serif, or hand-drawn on a whiteboard or chalkboard (count in hand lettering, loop, hatched meter for shares, eraser wipe). Any aspect ratio.",
   "media": ["video", "image"],
   "runtime": "browser",
   "entry": "index.html",
   "timing": "clock",
-  "libraries": ["vg-scene"],
+  "libraries": ["vg-scene", "vg-draw"],
   "params": {
     "type": "object",
     "additionalProperties": false,
@@ -45,7 +45,12 @@
                   "default": ["#0B0F14", "#F3F5F7", "#3DDC97", "#7D8794"],
                   "description": "Ground, ink, accent (meters, units, rules) and muted (source line); ink and muted are checked for 4.5:1 contrast"},
       "grid": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.25, "description": "Opacity of the drifting dot grid"},
-      "grain": {"type": "number", "minimum": 0, "maximum": 0.12, "default": 0.03, "description": "Film grain amount"}
+      "grain": {"type": "number", "minimum": 0, "maximum": 0.12, "default": 0.03, "description": "Film grain amount"},
+      "look": {"enum": ["glow", "swiss", "editorial", "board"], "default": "glow",
+               "description": "glow: centred sans numbers over a soft glow; swiss: flush-left sans on a visible column grid with beat numbers; editorial: light serif numbers, italic labels and hairline rules; board: hand-lettered count, loop and hatched meter on a drawing surface, wiped by an eraser between numbers"},
+      "surface": {"enum": ["whiteboard", "chalkboard", "notebook", "sketchnote", "blueprint"], "default": "whiteboard",
+                  "description": "Drawing surface for the board look (ignored by the others); the palette is board, writing, accent (loops, hatching), muted (source, rules)"},
+      "pen": {"type": "boolean", "default": true, "description": "Board look: show the marker, chalk or ballpoint at the tip of the line being drawn"}
     }
   },
   "presets": {
@@ -54,13 +59,18 @@
     "ocean": {"palette": ["#06182A", "#EAF4FA", "#4CC9F0", "#86A3B8"]},
     "signal": {"palette": ["#0A0A0A", "#F2F2F2", "#C6FF3D", "#8C8C8C"], "meter": "bar", "grid": 0.15},
     "counter-story": {"palette": ["#FAFAF7", "#101114", "#E4572E", "#62646B"], "meter": "none", "count": "count", "grid": 0, "grain": 0},
-    "citrus": {"palette": ["#FFFCF3", "#1D1D1B", "#F29E0C", "#6E6A60"], "count": "count", "grain": 0.02}
+    "citrus": {"palette": ["#FFFCF3", "#1D1D1B", "#F29E0C", "#6E6A60"], "count": "count", "grain": 0.02},
+    "swiss": {"look": "swiss", "palette": ["#F2F0EB", "#111111", "#E30613", "#5E5E5E"], "meter": "bar", "count": "count", "grid": 0, "grain": 0},
+    "editorial": {"look": "editorial", "palette": ["#F6F1E7", "#1B1A17", "#8E2C2C", "#6A6359"], "meter": "bar", "count": "count", "grid": 0, "grain": 0.015},
+    "whiteboard": {"look": "board", "surface": "whiteboard", "palette": ["#F7F8F6", "#1F2430", "#1F6FD6", "#5C6470"], "count": "count", "grid": 0, "grain": 0},
+    "chalkboard": {"look": "board", "surface": "chalkboard", "palette": ["#22403A", "#F1F3EA", "#F4D35E", "#BFD3C9"], "count": "count", "grid": 0, "grain": 0}
   },
-  "tags": ["scene", "data", "statistics", "numbers", "counter", "kpi", "canvas"],
+  "tags": ["scene", "data", "statistics", "numbers", "counter", "kpi", "canvas", "swiss", "editorial", "whiteboard", "chalkboard"],
   "license": "MIT",
   "authors": ["VideoGenome contributors"],
   "notes": ["Needs `pip install playwright` and `playwright install chromium-headless-shell`.",
-            "Uses the system's Inter (fonts-inter) when installed, else Helvetica Neue/Arial.",
+            "Uses the system's Inter (fonts-inter) when installed, else Helvetica Neue/Arial; the editorial look uses Georgia, else DejaVu Serif. The board look draws its own stroke font (Latin letters, digits, common signs; other characters throw).",
+            "The board look publishes the strings fully drawn in the current frame as window.vgText.",
             "Beats: intro I = min(0.9, 0.1 D); recap R = clamp(0.22 D, 1.8, 3.2) when on and N > 1; beat b = (D - I - R) / N; stat k enters at I + k b and lands (count stops) at I + k b + 0.1 + clamp(0.45 b, 0.8, 1.6) / tempo; the page also publishes window.vgBeats."],
   "cost": {"seconds_per_output_second": 3.0}
 }
