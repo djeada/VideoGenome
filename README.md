@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="docs/media/showcase.gif" width="960" alt="Nine VideoGenome scenes playing at once: kinetic type, a comic-panel story, a shadow-puppet story, a low-poly 3D world, a whiteboard counter, a route map, a chalkboard explainer, a 3D product hero and a cardboard diorama">
-  <br><sub>Nine of 34 ready-to-fill video classes, rendered from code with invented sample copy. No footage, no API keys.</sub>
+  <br><sub>Nine of 35 ready-to-fill video classes, rendered from code with invented sample copy. No footage, no API keys.</sub>
 </p>
 
 Frontier models can write striking videos as code: kinetic type, data stories,
@@ -54,7 +54,7 @@ videogenome genome physics-sim --prompt   # the authoring prompt for an agent
 |---|---|
 | Typography | Kinetic type promo · title-card explainer |
 | Data | Headline stat reveal · animated chart with one takeaway |
-| Explainer | How-it-works system diagram · whiteboard and sketchnote · paper pop-up · history timeline · step-by-step · narrated slides · captioned still · software walkthrough (your recording) |
+| Explainer | Narrated cutaway (a bees' nest cut open, Kokoro voice) · how-it-works system diagram · whiteboard and sketchnote · paper pop-up · history timeline · step-by-step · narrated slides · captioned still · software walkthrough (your recording) |
 | Brand | Title sting · motion-design showreel |
 | Product | 3D product hero (three.js stand-in: bottle, can, jar, box, device) · app launch with stylised UI · product turntable (your .glb) · cinematic reveal (your footage) |
 | 3D | Cinematic title over a generated valley flyover or orbital sunrise · low-poly world explainer |

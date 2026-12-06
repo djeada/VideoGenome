@@ -1,0 +1,233 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.cutaway-explainer",
+  "version": "0.1.0",
+  "title": "Cutaway explainer: how something is built, cut open (Canvas, 9:16)",
+  "description": "An illustrated vertical reel in seven chapters, each with a chip, a headline and one spoken line over a drawing that moves on the line's beats: an outside view cut away to show the inside, how the parts are made and built, why they are shaped that way, a labelled tour of the inside with a magnifier, one cost figure, and a recap. Drawings come from a subject; the first is honeybee-nest (tree hollow, wax glands, festoons, hexagon cells and their tilt, brood, pollen and honey, honey per wax). Drawn for 9:16 (other frames show it centred).",
+  "media": [
+    "video",
+    "image"
+  ],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": [
+    "vg-scene"
+  ],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "subject": {
+        "enum": [
+          "honeybee-nest"
+        ],
+        "default": "honeybee-nest",
+        "description": "The drawn subject: its chapters, drawings and the figures they show"
+      },
+      "chips": {
+        "type": "array",
+        "minItems": 7,
+        "maxItems": 7,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 28
+        },
+        "default": [
+          "Inside a wild hive",
+          "1 · Wax",
+          "2 · Building",
+          "3 · Hexagons",
+          "4 · Inside the comb",
+          "5 · The cost",
+          "Recap"
+        ],
+        "description": "Small chapter chip above each headline"
+      },
+      "heads": {
+        "type": "array",
+        "minItems": 7,
+        "maxItems": 7,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "default": [
+          "How do bees build a home?",
+          "Bees make wax with their bodies",
+          "They chew it soft and build in chains",
+          "Why six sides?",
+          "A nursery in the middle, a pantry around it",
+          "Wax is expensive",
+          "A hive, built from scratch"
+        ],
+        "description": "One headline per chapter, at most two lines"
+      },
+      "lines": {
+        "type": "array",
+        "minItems": 7,
+        "maxItems": 7,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "default": [
+          "Bees build their home from wax made by their own bodies.",
+          "Workers about 12 to 18 days old push wax flakes from 8 glands under the belly.",
+          "They chew the wax soft, then hang in linked chains to build comb downward.",
+          "Hexagons fit with no gaps and use the least wax for the space. Cells also tilt up about 13 degrees.",
+          "In the middle grow eggs, larvae and sealed pupae. Pollen rings them, and honey is stored above, sealed with white wax.",
+          "Bees use about 8 kilograms of honey to make 1 kilogram of wax.",
+          "Wax from their bodies, hexagon cells, young in the middle, and food all around them."
+        ],
+        "description": "One line per chapter under the headline, at most three lines; a template speaks it as the narration"
+      },
+      "recap": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "default": [
+          "Wax from their own bodies",
+          "Six sides: no gaps, little wax",
+          "Young in the middle, food around them"
+        ],
+        "description": "Three checked takeaways on the last chapter"
+      },
+      "source": {
+        "type": "string",
+        "maxLength": 110,
+        "default": "",
+        "description": "Source line under the recap (empty for none)"
+      },
+      "labels": {
+        "type": "array",
+        "minItems": 23,
+        "maxItems": 23,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "default": [
+          "Cut-away view",
+          "Seen from below",
+          "8 wax glands",
+          "wax flakes",
+          "a festoon",
+          "fresh wax is white",
+          "circles",
+          "hexagons",
+          "gaps waste space",
+          "no gaps, shared walls",
+          "a slice through the comb",
+          "about 13°",
+          "honey sits at the back",
+          "brood",
+          "pollen",
+          "honey",
+          "egg, larva, sealed pupa",
+          "pollen: protein food",
+          "honey, sealed with wax",
+          "8 kg",
+          "of honey",
+          "1 kg of wax",
+          "Illustration, simplified for clarity"
+        ],
+        "description": "The subject's drawn labels, in its order (see notes); for translation, not for new claims"
+      },
+      "chapters": {
+        "type": "array",
+        "minItems": 7,
+        "maxItems": 7,
+        "items": {
+          "type": "number",
+          "minimum": 4.5,
+          "maximum": 15
+        },
+        "default": [
+          5.5,
+          7.5,
+          6.5,
+          9,
+          10,
+          6,
+          7
+        ],
+        "description": "Length of each chapter in seconds; each at least the subject's minimum (4.5, 7, 6, 8.5, 9.5, 5, 5)"
+      },
+      "palette": {
+        "type": "array",
+        "minItems": 5,
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "default": [
+          "#FFF5DC",
+          "#2F1E0E",
+          "#2A1B0C",
+          "#E2522B",
+          "#2F8F83"
+        ],
+        "description": "Paper, night (dark chapters), ink, accent, second accent; the subject's own colours (honey, wax, pollen, bark) stay fixed"
+      }
+    }
+  },
+  "presets": {
+    "storybook": {},
+    "field-guide": {
+      "palette": [
+        "#EEF0E2",
+        "#22302A",
+        "#1F2A22",
+        "#C8553D",
+        "#3D7A8C"
+      ]
+    },
+    "night-hive": {
+      "palette": [
+        "#F5EBDD",
+        "#161B26",
+        "#1A1F29",
+        "#F08A4B",
+        "#5BC0BE"
+      ]
+    }
+  },
+  "tags": [
+    "explainer",
+    "cutaway",
+    "cross-section",
+    "nature",
+    "biology",
+    "bees",
+    "honeycomb",
+    "illustration",
+    "vertical",
+    "educational"
+  ],
+  "license": "MIT",
+  "authors": [
+    "VideoGenome"
+  ],
+  "notes": [
+    "Chapter beats (local seconds) for honeybee-nest: hook cut opens 1.8-3.4; wax glands glow 3.4, flakes 4.6, drift 5.8; festoon label 2.4, fresh wax 4.2; gap and wall labels 2.2 and 2.8, slice 4.6, 13 degree arc 6.0; brood 0.6, pollen 3.6, honey 4.8, magnifier 6.6 with stops at 7.0, 8.2, 9.2; jars 0.6-2.4, wax 3.0; recap lines 0.8, 2.0, 3.2.",
+    "Labels, in order: cut-away, seen from below, glands, flakes, festoon, fresh wax, circles, hexagons, gaps, shared walls, slice, angle, honey at the back, brood, pollen, honey, the three magnifier stops, the stat value, its unit line, the result, the illustration note. The stat value's leading number is replaced while it counts.",
+    "Honeybee-nest figures and their sources (checked 2026-12-06): wax from eight glands on the underside of the abdomen, most active at about 12-18 days of age (Bee Culture, 'Beeswax, Wax Glands'; UC Davis Bug Squad); festooning (UC Davis Bug Squad); cells tilt upward about 13 degrees, reported 9-14 (Honey Bee Suite; Apidologie 2020, doi:10.1007/s13592-020-00807-9); brood in the centre, pollen around it, honey above (Britannica 'broodnest'; Honey Bee Suite 'brood pattern'); about 8 kg of honey per kg of wax, older estimates up to 10 (University of Nebraska extension G2362; Bees for Development).",
+    "Hexagons: a regular hexagon tiling encloses equal areas with the least total wall (the honeycomb conjecture, proved by T. Hales, 1999).",
+    "An illustration, simplified for clarity: not footage, a measured model or a scientific diagram. Bee counts, cell sizes and colours are stylised.",
+    "Drawn for 9:16: captions stay between 12% of the height and y = 640/1920, labels between 640 and 78%. Any other frame shows the 9:16 reel centred on a honeycomb surround (for previews); it is not laid out again. A duration shorter than the chapters plays them faster."
+  ],
+  "cost": {
+    "seconds_per_output_second": 2
+  }
+}
