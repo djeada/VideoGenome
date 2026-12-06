@@ -1,14 +1,14 @@
 {
   "style_schema": "0.1.0",
   "id": "whiteboard-explainer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Whiteboard Explainer",
   "aliases": [
     "Whiteboard Explainer",
     "whiteboard",
     "doodle explainer"
   ],
-  "summary": "A diagram drawn live on a whiteboard: hand-lettered heading, icons, labels and arrows revealed stroke by stroke with a marker.",
+  "summary": "Drawn live on a whiteboard: hand-lettered heading, icons, labels and arrows, or numbers counted in hand lettering, revealed stroke by stroke with a marker.",
   "family": "drawn",
   "production": "code-2d",
   "emulation": "Strokes animated by code; not a filmed hand or a real board.",
@@ -23,7 +23,7 @@
     "texture": "faint wipe marks",
     "lighting": "flat",
     "typography": "built-in single-stroke hand lettering",
-    "framing": "title, three or four steps, takeaway"
+    "framing": "title, three or four steps or one number per beat, takeaway"
   },
   "motion": {
     "cadence": "output frame rate",
@@ -33,11 +33,16 @@
     "camera": "still"
   },
   "narratives": [
-    "explainer"
+    "explainer",
+    "data"
   ],
   "implementations": [
     {
       "recipe": "scene.sketch-explainer",
+      "preset": "whiteboard"
+    },
+    {
+      "recipe": "scene.stat-reveal",
       "preset": "whiteboard"
     }
   ],
@@ -47,7 +52,8 @@
   ],
   "limits": [
     "Latin letters, digits and common signs",
-    "Sixteen built-in icons; a linear sequence"
+    "Explainers: sixteen built-in icons and a linear sequence",
+    "Numbers, units and source come from the user verbatim"
   ],
   "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
 }

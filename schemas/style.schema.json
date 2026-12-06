@@ -41,7 +41,7 @@
         "camera": {"$ref": "#/$defs/token"}
       }
     },
-    "narratives": {"type": "array", "items": {"enum": ["story", "explainer", "history", "data"]}, "minItems": 1, "uniqueItems": true},
+    "narratives": {"type": "array", "items": {"enum": ["story", "explainer", "history", "data", "promo", "journey"]}, "minItems": 1, "uniqueItems": true},
     "implementations": {
       "type": "array",
       "description": "Recipe presets that realise this style; empty for prompt-only styles",

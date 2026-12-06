@@ -22,7 +22,7 @@ import traceback
 from pathlib import Path
 from typing import Any, Callable, TextIO
 
-from videogenome import __version__
+from videogenome import __version__, styles
 from videogenome.compiler import ProductionError
 from videogenome.service import Service
 from videogenome.requests import (
@@ -63,7 +63,7 @@ TOOLS = [
     _tool("styles", "Named looks and motion treatments (pixel art, paper craft, whiteboard...), independent of "
           "story and delivery. Each says which template and input values render it, or that it is described only.",
           {"query": {"type": "string", "maxLength": 200}, "level": {"enum": ["template", "code", "prompt"]},
-           "narrative": {"enum": ["story", "explainer", "history", "data"]},
+           "narrative": {"enum": list(styles.NARRATIVES)},
            "aspect": {"enum": ["16:9", "9:16", "1:1"]}}),
     _tool("style", "One style by id, title or alias: look and motion tokens, truthfulness note, limits, nearest "
           "alternatives and the template inputs that select it.", {"name": IDENTIFIER}, ["name"]),

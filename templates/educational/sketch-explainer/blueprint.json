@@ -1,10 +1,10 @@
 {
   "schema_version": "0.6.0",
   "id": "educational.sketch-explainer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Sketch explainer: three steps drawn by hand (9:16)",
   "category": "educational",
-  "description": "A 20-second explainer drawn stroke by stroke: the title writes on and is underlined, then three steps each get a loose loop with a line icon, a label and one note, joined by curved arrows, and an underlined summary with its source. Looks: whiteboard, sketchnote, chalkboard or blueprint. Code-rendered (scene.sketch-explainer) with its own stroke lettering, a procedural beat and cued effects.",
+  "description": "A 20-second explainer drawn stroke by stroke: the title writes on and is underlined, then three steps each get a loose loop with a line icon, a label and one note, joined by curved arrows, and an underlined summary with its source. Looks: whiteboard, sketchnote, chalkboard, blueprint or a ruled notebook page. Code-rendered (scene.sketch-explainer) with its own stroke lettering, a procedural beat and cued effects.",
   "tags": [
     "educational",
     "explainer",
@@ -14,7 +14,8 @@
     "blueprint",
     "vertical",
     "code_animation",
-    "renderable"
+    "renderable",
+    "notebook"
   ],
   "inputs": {
     "title": {
@@ -145,10 +146,11 @@
         "whiteboard",
         "sketchnote",
         "chalkboard",
-        "blueprint"
+        "blueprint",
+        "notebook"
       ],
       "default": "whiteboard",
-      "description": "Surface: whiteboard (marker), sketchnote (dot grid and highlighter), chalkboard or blueprint (drafting grid, no pen)"
+      "description": "Surface: whiteboard (marker), sketchnote (dot grid and highlighter), chalkboard, blueprint (drafting grid, no pen) or notebook (ruled page, ballpoint)"
     },
     "scene": {
       "type": "video",

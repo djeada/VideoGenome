@@ -1,5 +1,5 @@
 {
-  "note": "One invented, rights-free text per narrative contract, so cards differ only by style. Nothing here is a fact or a claim.",
+  "note": "One invented, rights-free text per narrative contract, so cards differ only by style; a recipe with different slots carries its own sample on the same subject. Nothing here is a fact or a claim.",
   "contracts": {
     "story": {
       "duration_seconds": 18,
@@ -81,6 +81,46 @@
         ],
         "source": "Invented sample numbers"
       }
+    },
+    "promo": {
+      "duration_seconds": 12,
+      "still_seconds": 7.4,
+      "params": {
+        "phrases": [
+          "Plan a small garden",
+          "Start with easy herbs",
+          "Learn each season"
+        ]
+      }
+    },
+    "journey": {
+      "duration_seconds": 14,
+      "still_seconds": 9.6,
+      "params": {
+        "title": "Sample route on a map",
+        "stops": [
+          "Lisbon",
+          "Évora",
+          "Seville"
+        ],
+        "notes": [
+          "Start",
+          "",
+          "Finish"
+        ],
+        "lat": [
+          38.72,
+          38.57,
+          37.39
+        ],
+        "lon": [
+          -9.14,
+          -7.91,
+          -5.98
+        ],
+        "distance": 0,
+        "duration": 0
+      }
     }
   },
   "recipes": {
@@ -139,6 +179,88 @@
     },
     "scene.stat-reveal": {
       "contract": "data"
+    },
+    "scene.kinetic-type": {
+      "contract": "promo"
+    },
+    "scene.motion-showreel": {
+      "contract": "promo",
+      "duration_seconds": 15,
+      "still_seconds": 10.4,
+      "sample": {
+        "name": "Small Garden",
+        "words": [
+          "Look",
+          "Sketch",
+          "Plant"
+        ],
+        "kicker": "Invented sample"
+      }
+    },
+    "scene.feature-launch": {
+      "contract": "promo",
+      "still_seconds": 5.2,
+      "sample": {
+        "product": "Gardenly",
+        "headlines": [
+          "See where light falls",
+          "Draw your beds",
+          "Track each season"
+        ],
+        "details": [
+          "Invented sample feature",
+          "Invented sample feature",
+          "Invented sample feature"
+        ],
+        "cta": "Invented sample",
+        "disclaimer": "Illustrative interface"
+      }
+    },
+    "scene.route-map": {
+      "contract": "journey"
+    },
+    "scene.how-it-works": {
+      "contract": "explainer",
+      "sample": {
+        "title": "Plan a small garden",
+        "kicker": "How it works",
+        "nodes": [
+          "Look",
+          "Sketch",
+          "Plant"
+        ],
+        "captions": [
+          "Watch where the light falls",
+          "Draw the beds before digging",
+          "Start with a few easy herbs"
+        ],
+        "icons": [
+          "search",
+          "doc",
+          "leaf"
+        ],
+        "takeaway": "Start small and learn each season"
+      }
+    },
+    "scene.chart-story": {
+      "contract": "data",
+      "sample": {
+        "title": "Sample figures",
+        "subtitle": "Invented sample numbers",
+        "labels": [
+          "Seedlings",
+          "Herbs",
+          "Bulbs"
+        ],
+        "values": [
+          24,
+          12,
+          9
+        ],
+        "suffix": "",
+        "takeaway": "Seedlings fill most of the plot",
+        "source": "Invented sample numbers"
+      }
     }
   }
 }

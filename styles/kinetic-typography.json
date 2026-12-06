@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "kinetic-typography",
+  "version": "0.1.0",
+  "title": "Kinetic Typography",
+  "aliases": [
+    "kinetic type",
+    "animated typography",
+    "text animation",
+    "typographic motion"
+  ],
+  "summary": "Phrases rise word by word through line masks and an accent dot swells into the next phrase's background.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Native motion graphics.",
+  "look": {
+    "palette": [
+      "#111318",
+      "#F5F5F0",
+      "#FF5A36"
+    ],
+    "materials": "flat colour",
+    "texture": "drifting dot grid, film grain",
+    "lighting": "flat",
+    "typography": "heavy sans, one phrase at a time",
+    "framing": "one idea per beat"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "expo ease-out per word",
+    "poses": "rise, hold, wipe",
+    "camera": "still"
+  },
+  "narratives": [
+    "promo"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.kinetic-type",
+      "preset": "ink"
+    }
+  ],
+  "fallbacks": [
+    "swiss-grid",
+    "minimal-geometric-motion"
+  ],
+  "limits": [
+    "One to six phrases of up to 48 characters",
+    "Words only: no images or logos"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

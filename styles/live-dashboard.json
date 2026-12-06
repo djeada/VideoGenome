@@ -1,0 +1,45 @@
+{
+  "style_schema": "0.1.0",
+  "id": "live-dashboard",
+  "version": "0.1.0",
+  "title": "Live Dashboard",
+  "aliases": [
+    "dashboard",
+    "KPI dashboard",
+    "metrics dashboard"
+  ],
+  "summary": "Several charts and KPI tiles on one screen updating together, like an operations dashboard.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; any build would be a mock of a dashboard, never a live feed.",
+  "look": {
+    "materials": "flat tiles",
+    "texture": "none",
+    "lighting": "flat",
+    "typography": "tabular sans",
+    "framing": "grid of tiles"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "ease-out counts",
+    "poses": "tiles fill in",
+    "camera": "still"
+  },
+  "narratives": [
+    "data"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "animated-chart",
+    "minimal-counter-story"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry",
+    "Every figure must be supplied; no value may be simulated as live"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "authoring": [
+    "Compose scene.chart-story and scene.stat-reveal parts into tiles; keep supplied values verbatim and never imply continuous data from discrete facts."
+  ]
+}

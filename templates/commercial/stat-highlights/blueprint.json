@@ -1,10 +1,10 @@
 {
   "schema_version": "0.6.0",
   "id": "commercial.stat-highlights",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "title": "Three headline numbers (9:16)",
   "category": "commercial",
-  "description": "A 13-second vertical stat reveal: a heading and source line frame three headline numbers, each landing as the hero of its own beat with an odometer digit roll, a gauge ring that fills only for percentages, and its label rising in; a recap sets all three side by side. Code-rendered (scene.stat-reveal) with a procedural pulse bed, a riser under each count, a soft impact as each number lands and a whoosh on each exit.",
+  "description": "A 13-second vertical stat reveal: a heading and source line frame three headline numbers, each landing as the hero of its own beat with an odometer digit roll, a gauge ring that fills only for percentages, and its label rising in; a recap sets all three side by side. Looks range from glowing sans to a Swiss grid, editorial serif, or hand-drawn on a whiteboard or chalkboard. Code-rendered (scene.stat-reveal) with a procedural pulse bed, a riser under each count, a soft impact as each number lands and a whoosh on each exit.",
   "tags": [
     "commercial",
     "social",
@@ -15,7 +15,10 @@
     "kpi",
     "motion_graphics",
     "code_animation",
-    "renderable"
+    "renderable",
+    "swiss",
+    "editorial",
+    "whiteboard"
   ],
   "inputs": {
     "stat_1": {
@@ -119,10 +122,14 @@
         "ocean",
         "signal",
         "citrus",
-        "counter-story"
+        "counter-story",
+        "swiss",
+        "editorial",
+        "whiteboard",
+        "chalkboard"
       ],
       "default": "night",
-      "description": "Visual look: night (near-black, mint), paper (cream, vermilion), ocean (deep blue, cyan), signal (black, acid lime), citrus (warm white, amber), counter-story (flat off-white, plain count-up, no meters)"
+      "description": "Visual look: night (near-black, mint), paper (cream, vermilion), ocean (deep blue, cyan), signal (black, acid lime), citrus (warm white, amber), counter-story (flat off-white, plain count-up, no meters), swiss (flush-left sans on a column grid, red accent), editorial (light serif figures, italic labels, hairline rules), whiteboard or chalkboard (numbers counted in hand lettering, hatched meter for percentages, eraser between beats)"
     },
     "energy": {
       "type": "string",
@@ -239,6 +246,23 @@
         "energy": "calm-tech"
       },
       "note": "Every number, unit and label is copied from the brief in its order; 1.2 million becomes 1.2 with the unit M and 12,400 becomes 12400; each label is the words right after its number. The heading names who and when without adding a claim, and the source is the brief's own wording."
+    },
+    {
+      "brief": "Whiteboard-style numbers video for Hillside Library's annual meeting: 48,500 books lent in 2025, 73% of members visited at least twice, and 1,140 children joined the summer reading club. Source: Hillside Library annual report 2025.",
+      "inputs": {
+        "title": "Hillside Library in 2025",
+        "stat_1": 48500,
+        "stat_1_label": "books lent in 2025",
+        "stat_2": 73,
+        "stat_2_unit": "%",
+        "stat_2_label": "of members visited at least twice",
+        "stat_3": 1140,
+        "stat_3_label": "children joined the summer reading club",
+        "source": "Hillside Library annual report 2025",
+        "look": "whiteboard",
+        "energy": "calm-tech"
+      },
+      "note": "The brief asks for a whiteboard, so the look is whiteboard; 48,500 becomes 48500 and 73% becomes 73 with the unit %. Labels are the brief's words after each number and the source is copied as written."
     }
   ],
   "style": {

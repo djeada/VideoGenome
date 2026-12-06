@@ -82,9 +82,44 @@ All are narrative `story`, in 16:9, 9:16 and 1:1. Pop-up books are covered by
 Paper Craft, and hand-drawn cel animation by Full Hand-Drawn Animation, which is
 a person's work and stays described only.
 
+## Drawn, data and motion-design neighbours (#14)
+
+| Style | Template and input | Narrative |
+|---|---|---|
+| Whiteboard Explainer (numbers too) | `commercial.stat-highlights` `look=whiteboard` | data |
+| Chalkboard | `educational.sketch-explainer` `look=chalkboard`, `commercial.stat-highlights` `look=chalkboard` | explainer, data |
+| Notebook Doodle | `educational.sketch-explainer` `look=notebook` | explainer |
+| Blueprint (also "technical drawing") | `educational.sketch-explainer` `look=blueprint`, `educational.how-it-works` `look=blueprint` | explainer |
+| Swiss Grid | `commercial.stat-highlights` `look=swiss`, `social.kinetic-promo` `look=swiss` | data, promo |
+| Editorial Typography | `commercial.stat-highlights` `look=editorial` | data |
+| Kinetic Typography | `social.kinetic-promo` `look=ink` | promo |
+| Minimal Geometric Motion | `social.motion-showreel` `look=studio` | promo |
+| UI Microinteractions | `commercial.feature-launch` `look=daylight` | promo |
+| Icon Flow Diagram (also "diagram-driven storytelling") | `educational.how-it-works` `look=paper` | explainer |
+| Animated Chart (also "data visualization") | `educational.chart-story` `look=paper` | data |
+| Animated Route Map | `social.route-story` `look=atlas` | journey |
+
+Motion comics are Comic Panels. Animated Chart is 16:9 and 9:16 only (its
+template has no square format); everything else is 16:9, 9:16 and 1:1. A style
+names a look, not a story: Whiteboard draws an explainer and a set of numbers, and
+the narrative is the template's.
+
+The counter looks are new code in `scene.stat-reveal` 0.3.0. Swiss hangs
+flush-left type on a visible column grid with beat numbers (`01 / 03`). Editorial
+sets light serif figures, italic labels and hairline rules. Whiteboard and
+chalkboard write the count in the stroke font: the number counts in place and
+lands on its exact value, units are written on with the pen, a loop circles the
+number, a hatched box fills only for a share of a stated whole, and a felt
+eraser wipes the board for the next number. The board surfaces and pens are
+shared with the sketch explainer in `vg-draw/board.js`, which also adds the ruled
+notebook page.
+
+The other eight are existing recipes that had no style entry.
+
 Described only, with their limits stated: photographed stop motion, full
 hand-drawn animation, rotoscope, object animation, tilt-shift miniature,
-isometric pixel world, toy-brick miniature, cut-paper infographic, archival
+isometric pixel world, toy-brick miniature, cut-paper infographic, animated
+infographic, live dashboard, split-screen comparison, collage motion, archival
 documentary, watercolour storybook and isometric vector.
 
 ## Truthfulness
@@ -101,9 +136,14 @@ Automated: every implementation and fallback exists; the shared rig never jumps 
 joint and keeps its body layers in order; shadow-puppet and silhouette colours
 contrast with their screens; both pixel looks stay on their whole-number grid;
 stop-motion clay, sand and collage poses hold across frames; the comic looks end
-on a three-panel page; counters end on the exact values; the longest slot copy of
-the style templates fits in 16:9, 9:16 and 1:1; stills repeat byte for byte on
-one machine, including every story preset.
+on a three-panel page; counters end on the exact values in the counter-story,
+Swiss and editorial looks, and hand-drawn counts are never final before they land
+and are wiped before the next number; the longest slot copy of the style
+templates fits in 16:9, 9:16 and 1:1, and so does the longest stat copy in the
+board looks; stills repeat byte for byte on one machine, including every story
+preset. Moving the board code into `vg-draw/board.js` left the four earlier
+sketch looks, and the six earlier counter looks, byte for byte the same in 108
+sampled stills.
 
 Not automated and **not claimed**: whether a style looks good, reads comfortably
 or suits an audience; flicker or photosensitivity safety (the silent-film look
@@ -111,9 +151,12 @@ keeps exposure wander small and offers `silent-film-steady`, but nothing has bee
 measured against a flash standard); accuracy of anything a person writes into a
 slot. Those are human gates.
 
-The older `commercial.stat-highlights` layout refuses extreme copy (long runs of
-wide letters) in some formats, in every look. `check_inputs` reports it; shorten
-the copy.
+The typeset `commercial.stat-highlights` layout refuses extreme copy (long runs
+of wide letters in the title or source) in 9:16 and 1:1, in every look except the
+board looks. `check_inputs` reports it; shorten the copy.
+
+Editorial uses Georgia when it is installed and DejaVu Serif otherwise, so its
+figures differ between machines with different fonts.
 
 ## Performance
 
@@ -128,6 +171,13 @@ looks took 1.3 to 2.1 s per second of video and the puppet looks 1.5 to 3.0 s.
 Film grain costs file size: the 18 s rubber-hose sample was about 14 MB, the
 other new looks 2 to 6 MB.
 
+The #14 looks, measured once end to end with `videogenome make --pipeline
+procedural` (picture, procedural audio and mux) on the same machine, two or three
+jobs at a time: the 13 s stat template took 36 to 42 s per format for Swiss,
+editorial and chalkboard, and 83 s for whiteboard in all three formats; the 20 s
+notebook explainer took 121 s for all three. Every loudness, true-peak and
+no-dead-picture gate passed; files were 1.1 to 1.3 MB.
+
 ## Adding a style
 
 1. Add `styles/<id>.json` following `schemas/style.schema.json`. Names (id, title,
@@ -136,8 +186,9 @@ other new looks 2 to 6 MB.
    renderable `fallbacks` entry.
 3. To make it `template` level, add the preset to a template's look enum and
    render and review every format the template lists.
-4. For the gallery, give a new recipe its sample params in
-   `styles/gallery/content.json`.
+4. For the gallery, map a new recipe to a narrative contract in
+   `styles/gallery/content.json`, with extra `params`, or its own `sample` when
+   its slots differ from the contract's (keep the invented garden subject).
 5. Run `python -m tools.validate` and `python -m unittest tests.test_styles`.
 
 Extra style directories can be added with `VIDEOGENOME_STYLE_PATH`.
@@ -146,7 +197,8 @@ Extra style directories can be added with `VIDEOGENOME_STYLE_PATH`.
 
 * Stage 1: the registry, 17 renderable starter styles and five described-only
   neighbours.
-* Stage 2: neighbouring 2D and craft looks (#12, #13).
+* Stage 2: neighbouring 2D and craft looks (#12, #13); drawn, data and
+  motion-design looks (#14).
 * Stage 3: human review of looks, comfort and audience fit; adjust presets.
 * Stage 4: more characters, sets and diagram shapes; recipes for the
   described-only code styles.
@@ -159,5 +211,10 @@ entry: styles are a naming layer over recipe presets. Changes to be aware of:
   looks; the earlier looks draw the same pixels). A job pinned to 0.1.0 must
   update `template_version`.
 * The name "origami" now finds Folded Paper Figure instead of Paper Craft.
-* `commercial.stat-highlights` is now version 0.3.0 (new `counter-story` look). A
-  job pinned to 0.2.0 must update `template_version`.
+* `commercial.stat-highlights` is version 0.4.0 (new `swiss`, `editorial`,
+  `whiteboard` and `chalkboard` looks) and `educational.sketch-explainer` 0.2.0
+  (new `notebook` look). Jobs pinned to an earlier version must update
+  `template_version`; the earlier looks draw the same pixels.
+* Styles may now tell `promo` and `journey` narratives as well. The style
+  "Whiteboard Explainer" also renders numbers, so the name "whiteboard" with no
+  template resolves to the sketch explainer first.

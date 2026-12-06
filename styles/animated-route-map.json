@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "animated-route-map",
+  "version": "0.1.0",
+  "title": "Animated Route Map",
+  "aliases": [
+    "animated map",
+    "route map",
+    "journey map",
+    "travel map"
+  ],
+  "summary": "A journey drawn on real coastlines: the camera frames each leg as a marker travels, stops ripple and cards announce them.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Stylised map: arcs or rhumb lines between stops, not real roads, rails or flight paths; distances are shown as given.",
+  "look": {
+    "palette": [
+      "#CFDDE6",
+      "#F8F5EF",
+      "#151A21",
+      "#E4572E"
+    ],
+    "materials": "flat land and sea",
+    "texture": "graticule, faint borders",
+    "lighting": "flat",
+    "typography": "sans stop cards and counters",
+    "framing": "map with a side or top panel"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera per leg",
+    "poses": "depart, travel, arrive",
+    "camera": "eases to frame each leg, then pulls back"
+  },
+  "narratives": [
+    "journey"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.route-map",
+      "preset": "atlas"
+    }
+  ],
+  "fallbacks": [
+    "animated-chart",
+    "icon-flow-diagram"
+  ],
+  "limits": [
+    "Two to five stops by latitude and longitude",
+    "Coastlines are coarse below about two degrees of span",
+    "Borders are Natural Earth de facto lines; a reviewer should confirm they suit the audience"
+  ],
+  "rights": "Original code by VideoGenome contributors (MIT). Coastlines and borders from Natural Earth 1:50m (public domain)."
+}
