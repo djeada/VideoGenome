@@ -21,6 +21,9 @@
   "12 GW" no longer stop a hand-lettered count).
 - Fixed: a slot's character budget could exceed the recipe's own limit (the
   four-character floor let a prefix take 4 characters where the recipe accepts 3).
+- README: animated showcase, delivery-format and style GIFs, rendered from the
+  recipes by `python -m tools.readme_media`; the library table now lists the
+  story, craft, sketch, paper and woodcut classes.
 - **Compatibility:** jobs pinned to `commercial.stat-highlights` 0.3.0 or
   `educational.sketch-explainer` 0.1.0 must update `template_version`; the
   earlier looks draw the same pixels.

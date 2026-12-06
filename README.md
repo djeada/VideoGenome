@@ -2,6 +2,11 @@
 
 **Encode creativity. Generate anything.**
 
+<p align="center">
+  <img src="docs/media/showcase.gif" width="960" alt="Nine VideoGenome scenes playing at once: kinetic type, a comic-panel story, a shadow-puppet story, a low-poly 3D world, a whiteboard counter, a route map, a chalkboard explainer, a 3D product hero and a cardboard diorama">
+  <br><sub>Nine of 34 ready-to-fill video classes, rendered from code with invented sample copy. No footage, no API keys.</sub>
+</p>
+
 Frontier models can write striking videos as code: kinetic type, data stories,
 product launches, explainers, 3D scenes. Galleries such as
 [awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos)
@@ -21,6 +26,11 @@ The output is a frame-exact MP4 with measured loudness and gates, a provenance
 receipt and a review page. Names, quotes and numbers are copied from the brief,
 never invented. Add `--format all` and the same job is also laid out and
 rendered for 16:9 and 1:1 ([delivery formats](docs/delivery-formats.md)).
+
+<p align="center">
+  <img src="docs/media/formats.gif" width="860" alt="One sketchnote explainer drawn at the same moment in 16:9, 9:16 and 1:1: steps in a row on the wide frame, in a column on the tall and square ones">
+  <br><sub>One job, three shapes: the layout is solved again for each shape, not cropped.</sub>
+</p>
 
 ## The library: prompt, code or ready to fill
 
@@ -44,23 +54,46 @@ videogenome genome physics-sim --prompt   # the authoring prompt for an agent
 |---|---|
 | Typography | Kinetic type promo · title-card explainer |
 | Data | Headline stat reveal · animated chart with one takeaway |
-| Explainer | How-it-works system diagram · history timeline · step-by-step · narrated slides · captioned still · software walkthrough (your recording) |
+| Explainer | How-it-works system diagram · whiteboard and sketchnote · paper pop-up · history timeline · step-by-step · narrated slides · captioned still · software walkthrough (your recording) |
 | Brand | Title sting · motion-design showreel |
 | Product | 3D product hero (three.js stand-in: bottle, can, jar, box, device) · app launch with stylised UI · product turntable (your .glb) · cinematic reveal (your footage) |
-| 3D | Cinematic title over a generated valley flyover or orbital sunrise |
+| 3D | Cinematic title over a generated valley flyover or orbital sunrise · low-poly world explainer |
 | Social | Event teaser (3-2-1 and days-to-go) · vertical tips listicle · beat-the-clock quiz challenge · UGC testimonial (your footage) |
-| Story / maps | Route map on Natural Earth coastlines |
+| Story | Character micro-story · puppet and craft story · diorama story in 3D (HD pixel, cardboard) · route map on Natural Earth coastlines |
 | Generative / music | Quote or lyric loop over generative art · tempo-locked beat visualizer |
 | Code | Browser code reveal with syntax highlighting · typing reel (Type-Simulator) |
+| Documentary | Mini documentary from CC0 footage · woodcut print history |
 
 Every code-animated template above renders 16:9, 9:16 and 1:1 from one job
 (the chart story: 16:9 and 9:16), each format reviewed frame by frame.
-| Documentary | Mini documentary from CC0 footage |
 
 Ready code: generative backdrops (aurora, bokeh, dot wave, mesh-gradient shader,
 flow lines) and procedural music and sound (pads, lo-fi, pulse, transitions).
-Prompt only, for now: physics simulations, character micro-stories, games in
-attract mode, infinite zooms.
+Prompt only, for now: physics simulations, games in attract mode, infinite zooms.
+
+## One story, many looks
+
+A look is not a template. The same story, numbers or explainer can be drawn in
+pixel art, rubber-hose cartoon, shadow puppets, stop-motion clay, a Swiss grid or
+chalk on a board, and the copy, timing and sound cues stay the same:
+
+<p align="center">
+  <img src="docs/media/story-looks.gif" width="960" alt="One character story playing in eight looks at once: pixel art, stick figure, anime-style cel, rubber hose, shadow puppet, stop-motion clay, paper cut-out and sand animation">
+</p>
+<p align="center">
+  <img src="docs/media/counter-looks.gif" width="640" alt="The same three numbers counting up in four looks: whiteboard, Swiss grid, editorial serif and chalkboard">
+</p>
+
+~~~bash
+videogenome styles --search chalk                    # 41 renderable looks, 15 described only
+videogenome create social.character-story --style "Rubber Hose" \
+  --brief brief.txt --pipeline procedural-writer -o out/story.mp4
+~~~
+
+Every look says what it simulates: clay, paper, puppets, film and chalk here are
+code, never claimed as photographed craft or archival footage. Looks that need a
+real shoot or an artist stay described only and name their nearest renderable
+alternatives. See [styles](docs/styles.md).
 
 ## Four ways in
 
@@ -146,6 +179,7 @@ python -m pip install -r requirements-dev.txt && python -m playwright install ch
 python -m tools.validate                      # blueprints, copy examples, recipes, genomes
 python -m unittest discover -s tests -v
 videogenome recipe-new scene.my-scene -o recipes/scene/my-scene [--three]
+python -m tools.readme_media                  # re-render the GIFs in this README (docs/media/)
 ~~~
 
 CI validates everything, renders the reference examples, and renders every
