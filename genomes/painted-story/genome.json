@@ -1,0 +1,41 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "painted-story",
+  "title": "Painted story that draws itself",
+  "family": "story",
+  "summary": "A landscape is sketched and then painted far to near in a chosen medium while a title and three captions tell a short story.",
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1"
+  ],
+  "duration_seconds": [
+    16,
+    40
+  ],
+  "recipes": [
+    "scene.painted-story"
+  ],
+  "templates": [
+    "social.painted-story"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "A title and three short lines"
+  ],
+  "techniques": [
+    "underdrawing then draw-on passes",
+    "layered translucent washes",
+    "directional pencil hatching on paper tooth",
+    "tessera and stitch setting order",
+    "leaded panes",
+    "contact-print tones"
+  ],
+  "gallery_share": "Draw-on painting is a common showcase for model-written canvas code.",
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions",
+    "Eight simulated media; not real paint, glass, thread or photographic processes",
+    "System serif type"
+  ]
+}

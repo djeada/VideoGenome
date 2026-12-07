@@ -1,0 +1,24 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.collage-story",
+  "template": "social.collage-story",
+  "template_version": "0.1.0",
+  "inputs": {
+    "kicker": "Field notes",
+    "headline": "Three ways to slow down",
+    "label_1": "Walk",
+    "line_1": "Take the long way home once a week",
+    "label_2": "Read",
+    "line_2": "Keep one book within arm's reach",
+    "label_3": "Notice",
+    "line_3": "Name three things you can hear",
+    "motif_1": "leaf",
+    "motif_2": "book",
+    "motif_3": "eye",
+    "signoff": "Pick one and try it today",
+    "look": "american-retro"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

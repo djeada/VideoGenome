@@ -1,0 +1,43 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.painted-story",
+  "version": "0.1.0",
+  "title": "Painted story: a landscape that draws itself (Canvas)",
+  "description": "One original landscape (mountain lake, lighthouse coast or hill village) is drawn in outline and then painted far to near while a title, three captions and a sign-off are set around it. Eight media, each with its own mark-making: watercolour, ink wash, coloured pencil, graphite, cyanotype, mosaic, stained glass and cross-stitch. Code simulations, not real paint, glass, thread or photographic process, and not a picture of any real place. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "minLength": 1, "maxLength": 36, "default": "The morning crossing", "description": "Heading above the picture"},
+      "captions": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 56}, "default": ["Mist lifts off the far ridge.", "The water holds every colour.", "One boat is already out."], "description": "One line per passage: far, middle, near"},
+      "signoff": {"type": "string", "maxLength": 44, "default": "", "description": "Small closing line under the finished picture (empty for none)"},
+      "scene": {"enum": ["mountain-lake", "lighthouse-coast", "hill-village"], "default": "mountain-lake", "description": "The composition; an invented landscape"},
+      "medium": {"enum": ["watercolour", "ink-wash", "coloured-pencil", "graphite", "cyanotype", "mosaic", "stained-glass", "cross-stitch"], "default": "watercolour", "description": "How the picture is laid down (simulated)"},
+      "palette": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#f4efe2", "#2c3340", "#b4472f"], "description": "Mount paper, ink, accent"}
+    }
+  },
+  "presets": {
+    "watercolour": {"medium": "watercolour"},
+    "ink-wash": {"medium": "ink-wash", "palette": ["#efe9da", "#16171a", "#b3321f"]},
+    "coloured-pencil": {"medium": "coloured-pencil", "palette": ["#f7f4ec", "#2f2b33", "#c4492f"]},
+    "graphite": {"medium": "graphite", "palette": ["#f1efe9", "#26272b", "#8d3a2c"]},
+    "cyanotype": {"medium": "cyanotype", "palette": ["#eef0ea", "#123a6b", "#2b6ea3"]},
+    "mosaic": {"medium": "mosaic", "palette": ["#e9e0cc", "#2e261f", "#a8432b"]},
+    "stained-glass": {"medium": "stained-glass", "palette": ["#14121a", "#f1e9d6", "#c23a2b"]},
+    "cross-stitch": {"medium": "cross-stitch", "palette": ["#efe8d8", "#3a2f33", "#bd3b3b"]}
+  },
+  "tags": ["painting", "draw-on", "watercolour", "ink", "mosaic", "stained-glass", "cross-stitch", "cyanotype", "story"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "intro = clamp(D*0.11, 1.6, 2.4) shows the underdrawing; three equal beats paint far, middle and near; the outro = clamp(D*0.2, 3, 4) holds the picture.",
+    "Every medium is a code simulation. The landscapes are invented and must not be presented as a real place or as artwork made by hand.",
+    "Serif type comes from the system (Georgia, else Liberation or DejaVu Serif)."
+  ],
+  "cost": {"seconds_per_output_second": 2}
+}

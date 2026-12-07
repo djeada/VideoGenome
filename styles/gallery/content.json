@@ -261,6 +261,46 @@
         "takeaway": "Seedlings fill most of the plot",
         "source": "Invented sample numbers"
       }
+    },
+    "scene.painted-story": {
+      "contract": "story",
+      "duration_seconds": 18,
+      "still_seconds": 16,
+      "sample": {
+        "title": "The seed on the sill",
+        "captions": [
+          "Pip wants something green on the sill.",
+          "Then the rain will not let up.",
+          "A pot by the window does the trick."
+        ],
+        "signoff": "Invented sample story",
+        "scene": "hill-village"
+      }
+    },
+    "scene.collage-story": {
+      "contract": "promo",
+      "duration_seconds": 18,
+      "still_seconds": 16.5,
+      "sample": {
+        "kicker": "Window garden",
+        "headline": "Grow something this week",
+        "labels": [
+          "Plant",
+          "Water",
+          "Wait"
+        ],
+        "lines": [
+          "Press one seed into a pot of soil",
+          "Give it a little drink every morning",
+          "Watch the sill for the first green"
+        ],
+        "motifs": [
+          "leaf",
+          "clock",
+          "eye"
+        ],
+        "signoff": "Invented sample promo"
+      }
     }
   }
 }

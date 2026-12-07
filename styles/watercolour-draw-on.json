@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "watercolour-draw-on",
+  "version": "0.1.0",
+  "title": "Watercolour Draw-on",
+  "aliases": [
+    "watercolour painting",
+    "wash painting"
+  ],
+  "summary": "Transparent washes with pooled edges and blooms, painted over a pencil outline from the distance forward.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A simulation of watercolour draw-on drawn by code; not made with real materials and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#f4efe2",
+      "#8cbfe6",
+      "#4b9183",
+      "#2c7350"
+    ],
+    "materials": "transparent washes on warm paper",
+    "texture": "wet edges, blooms, granulation",
+    "lighting": "flat daylight",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "watercolour"
+    }
+  ],
+  "fallbacks": [
+    "watercolour-storybook",
+    "paper-craft"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

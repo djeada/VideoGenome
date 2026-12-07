@@ -1,0 +1,318 @@
+{
+  "schema_version": "0.6.0",
+  "id": "social.painted-story",
+  "version": "0.1.0",
+  "title": "Painted story: a picture that draws itself (9:16)",
+  "category": "social",
+  "description": "An 18-second story told over a landscape that is sketched and then painted far to near, one caption per passage. Choose one of three invented landscapes and one of eight simulated media (watercolour, ink wash, coloured pencil, graphite, cyanotype, mosaic, stained glass, cross-stitch). Code-rendered (scene.painted-story) with a procedural pad and brush cues. The picture is not of any real place and was not painted by hand.",
+  "tags": [
+    "social",
+    "story",
+    "painting",
+    "draw-on",
+    "watercolour",
+    "ink",
+    "poem",
+    "vertical",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "Heading above the picture, under 36 characters"
+    },
+    "line_1": {
+      "type": "string",
+      "required": true,
+      "description": "First caption, shown while the distance is painted; under 56 characters, only what the brief states"
+    },
+    "line_2": {
+      "type": "string",
+      "required": true,
+      "description": "Second caption, shown while the middle ground is painted; under 56 characters"
+    },
+    "line_3": {
+      "type": "string",
+      "required": true,
+      "description": "Third caption, shown while the foreground is painted; under 56 characters"
+    },
+    "signoff": {
+      "type": "string",
+      "required": false,
+      "description": "Optional small closing line, under 44 characters; a credit or source only if the brief gives one",
+      "default": "",
+      "fill": "verbatim"
+    },
+    "scene": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "mountain-lake",
+        "lighthouse-coast",
+        "hill-village"
+      ],
+      "default": "mountain-lake",
+      "description": "The invented landscape closest in mood; an illustration, not the real place"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "watercolour",
+        "ink-wash",
+        "coloured-pencil",
+        "graphite",
+        "cyanotype",
+        "mosaic",
+        "stained-glass",
+        "cross-stitch"
+      ],
+      "default": "watercolour",
+      "description": "Simulated medium the picture is drawn in"
+    },
+    "painting": {
+      "type": "video",
+      "required": false,
+      "description": "The drawn animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.painted-story",
+          "preset": "{{look}}",
+          "params": {
+            "title": "{{title}}",
+            "captions": [
+              "{{line_1}}",
+              "{{line_2}}",
+              "{{line_3}}"
+            ],
+            "signoff": "{{signoff}}",
+            "scene": "{{scene}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.ambient-pad",
+          "preset": "dreamy"
+        }
+      }
+    },
+    "brush": {
+      "type": "audio",
+      "required": false,
+      "description": "Soft pass as each new passage is laid in",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "whoosh"
+        }
+      }
+    },
+    "finish": {
+      "type": "audio",
+      "required": false,
+      "description": "Chime as the picture is complete",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "A card for the Tidewater Walking Club: we meet at dawn, follow the headland path, and finish under the lighthouse. Sign it 'Tidewater Walking Club'. Cyanotype, please.",
+      "inputs": {
+        "title": "The dawn walk",
+        "line_1": "We meet while the sky is still pale.",
+        "line_2": "We follow the headland path.",
+        "line_3": "We finish under the lighthouse.",
+        "signoff": "Tidewater Walking Club",
+        "scene": "lighthouse-coast",
+        "look": "cyanotype"
+      },
+      "note": "The sign-off is copied exactly; the captions keep to the three things the brief says happen."
+    }
+  ],
+  "style": {
+    "mood": "unhurried, tactile, reflective",
+    "palette": [
+      "#F4EFE2",
+      "#2C3340",
+      "#B4472F"
+    ],
+    "typography": "system serif (Georgia or Liberation Serif)",
+    "pacing": "slow"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 480,
+    "review_frames": [
+      15,
+      110,
+      240,
+      370,
+      440,
+      530
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "picture",
+      "role": "narrative",
+      "duration_frames": 540,
+      "shots": [
+        {
+          "id": "picture_draw",
+          "kind": "animation",
+          "duration_frames": 540,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Underdrawing and title; far, middle and near painted with one caption each; the finished picture holds with the sign-off"
+          },
+          "input_refs": [
+            "painting",
+            "title",
+            "line_1",
+            "line_2",
+            "line_3",
+            "signoff"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 540,
+        "gain_db": -3,
+        "fade_in_frames": 20,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "far_pass",
+        "input_ref": "brush",
+        "start_frame": 59,
+        "duration_frames": 30,
+        "gain_db": -14
+      },
+      {
+        "id": "middle_pass",
+        "input_ref": "brush",
+        "start_frame": 184,
+        "duration_frames": 30,
+        "gain_db": -14
+      },
+      {
+        "id": "near_pass",
+        "input_ref": "brush",
+        "start_frame": 308,
+        "duration_frames": 30,
+        "gain_db": -14
+      },
+      {
+        "id": "complete",
+        "input_ref": "finish",
+        "start_frame": 432,
+        "duration_frames": 60,
+        "gain_db": -13
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The picture is code (recipes/scene/painted-story); the content model supplies copy, one landscape and a medium.",
+      "At 18 s the passages start at 2.0, 6.1 and 10.3 s and the picture is complete at 14.4 s; the cues match.",
+      "The sign-off is VERBATIM: leave it empty rather than invent a credit or source.",
+      "Never describe the picture as painted by hand, as a photograph of a process, or as a view of a real place."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "copy_review",
+      "mode": "human",
+      "description": "A reviewer checks the captions and sign-off against the brief."
+    },
+    {
+      "id": "illustration_review",
+      "mode": "human",
+      "description": "A reviewer confirms the landscape does not imply a real place or hand-made artwork, and that the medium reads as intended."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "coloured-pencil",
+  "version": "0.1.0",
+  "title": "Coloured Pencil",
+  "aliases": [
+    "colored pencil",
+    "crayon sketch"
+  ],
+  "summary": "Directional hatching in several layers that leaves the tooth of the paper showing.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "A simulation of coloured pencil drawn by code; not made with real materials and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#f7f4ec",
+      "#8ea4bd",
+      "#3f6b54",
+      "#c4492f"
+    ],
+    "materials": "wax pencil on toothy paper",
+    "texture": "cross-hatching with paper holes",
+    "lighting": "flat daylight",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "coloured-pencil"
+    }
+  ],
+  "fallbacks": [
+    "notebook-doodle",
+    "sketchnote"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

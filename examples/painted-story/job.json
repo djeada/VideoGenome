@@ -1,0 +1,18 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.painted-story",
+  "template": "social.painted-story",
+  "template_version": "0.1.0",
+  "inputs": {
+    "title": "The morning crossing",
+    "line_1": "Mist lifts off the far ridge.",
+    "line_2": "The water holds every colour.",
+    "line_3": "One boat is already out.",
+    "signoff": "An invented morning",
+    "scene": "mountain-lake",
+    "look": "watercolour"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

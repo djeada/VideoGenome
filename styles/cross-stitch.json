@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "cross-stitch",
+  "version": "0.1.0",
+  "title": "Cross-stitch",
+  "aliases": [
+    "counted thread",
+    "needlepoint chart"
+  ],
+  "summary": "The picture appears stitch by stitch as crosses of thread on an even-weave cloth.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "A simulation of cross-stitch drawn by code; not made with real materials and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#efe8d8",
+      "#4d86ab",
+      "#3c7347",
+      "#bd3b3b"
+    ],
+    "materials": "thread on even-weave cloth",
+    "texture": "raised crosses, fabric holes",
+    "lighting": "flat daylight",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "cross-stitch"
+    }
+  ],
+  "fallbacks": [
+    "embroidery",
+    "pixel-art"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

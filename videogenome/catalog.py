@@ -5,6 +5,7 @@ provider or renderer can create an asset from scratch.
 """
 from __future__ import annotations
 
+import copy
 from math import gcd
 from pathlib import Path
 from typing import Iterable
@@ -17,7 +18,24 @@ from videogenome.resources import template_roots
 ASSET_TYPES = {"image", "image_array", "video", "video_array", "audio"}
 
 
+_DESCRIBED: dict[Path, tuple[tuple[int, int], dict]] = {}
+
+
 def describe_template(path: Path) -> dict:
+    """A catalog entry. Validated once per file version: Studio lists the catalog on every load."""
+    path = path.resolve()
+    try:
+        stat = path.stat()
+    except OSError:
+        return _describe(path)  # read_json reports the problem.
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    cached = _DESCRIBED.get(path)
+    if cached is None or cached[0] != stamp:
+        cached = _DESCRIBED[path] = (stamp, _describe(path))
+    return copy.deepcopy(cached[1])
+
+
+def _describe(path: Path) -> dict:
     data = read_json(path)
     errors = validate_blueprint(data)
     if errors:
