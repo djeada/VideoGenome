@@ -282,7 +282,7 @@ class StyleSceneTests(unittest.TestCase):
                         with tempfile.TemporaryDirectory() as directory:
                             takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
                     self.assertEqual(takes[0], takes[1])
-        self.assertEqual(len(seen), 14)
+        self.assertEqual(len(seen), 16)
 
     def test_every_story_look_repeats_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider

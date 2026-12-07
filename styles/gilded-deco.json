@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "gilded-deco",
+  "version": "0.1.0",
+  "title": "Gilded Deco",
+  "aliases": [
+    "art deco",
+    "gatsby style"
+  ],
+  "summary": "Gold fans and double rules on near-black with spaced serif capitals.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#14161c",
+      "#f2ead2",
+      "#c9a24b",
+      "#2b5d5a",
+      "#7b2f3b"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "fans, double rules",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system serif or sans by theme",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "gilded-deco"
+    }
+  ],
+  "fallbacks": [
+    "editorial-typography",
+    "minimal-geometric-motion"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

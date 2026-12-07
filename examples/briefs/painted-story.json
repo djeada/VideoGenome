@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for social.painted-story: three short pieces and one that asks for a real place to be shown.",
+  "briefs": [
+    {
+      "id": "walk",
+      "template": "social.painted-story",
+      "brief": "A card for the Fernhill Ramblers: we start at the church, cross the meadow and end with tea in the village. Sign it 'Fernhill Ramblers'. Coloured pencil."
+    },
+    {
+      "id": "poem",
+      "template": "social.painted-story",
+      "brief": "Set this three-line poem over a lake in ink wash. Title: Still water. Lines: The hills keep quiet. / A heron does not move. / Evening takes its time."
+    },
+    {
+      "id": "invite",
+      "template": "social.painted-story",
+      "brief": "Invite people to the Saltmarsh open day: boats at the slip, a talk on the lighthouse, and soup afterwards. Stained glass look, lighthouse scene."
+    },
+    {
+      "id": "no-content",
+      "template": "social.painted-story",
+      "expect": "incomplete",
+      "brief": "Make me something nice with a painting.",
+      "note": "Nothing to say is given: the title and lines must be reported missing rather than invented."
+    }
+  ]
+}

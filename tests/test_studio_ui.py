@@ -99,14 +99,59 @@ class StudioBrowserTests(unittest.TestCase):
         self.errors: list[str] = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.goto(self.studio.url)
-        self.page.locator("#library .tile").first.wait_for()
+        # The showcase is the landing view; the library is filled behind it.
+        self.page.locator("#library .tile").first.wait_for(state="attached")
         self.page.locator("#slot-headline").wait_for(state="attached")
 
     def tearDown(self) -> None:
         self.context.close()
         self.assertEqual(self.errors, [])
 
+    def until(self, script: str, seconds: float = 30) -> None:
+        """Poll a condition; wait_for_function would need eval, which our CSP forbids."""
+        for _ in range(int(seconds * 10)):
+            if self.page.evaluate(script):
+                return
+            self.page.wait_for_timeout(100)
+        self.fail(f"timed out waiting for: {script}")
+
+    def test_showcase_plays_rendered_samples_and_opens_them(self) -> None:
+        from playwright.sync_api import expect
+        expect(self.page.locator("#view-home")).to_be_visible()
+        self.assertGreaterEqual(self.page.locator("#wall .wall-tile").count(), 8)
+        # Reduced motion is honoured: posters only until the visitor asks.
+        toggle = self.page.locator("#motion-toggle")
+        self.assertEqual(toggle.get_attribute("aria-pressed"), "false")
+        self.assertEqual(self.page.evaluate(
+            "[...document.querySelectorAll('video')].filter(v => !v.paused).length"), 0)
+        toggle.click()
+        self.until("[...document.querySelectorAll('#view-home video')].some(v => !v.paused && v.currentTime > 0)")
+        self.page.locator("#wall .wall-tile").first.click()
+        expect(self.page.locator("#watch-dialog")).to_be_visible()
+        self.until("document.querySelector('#watch-dialog video').readyState >= 2")
+
+    def test_two_looks_can_be_compared_side_by_side(self) -> None:
+        from playwright.sync_api import expect
+        self.page.locator('.tab[data-view="styles"]').click()
+        for style in ("pixel-art", "ink-wash"):
+            self.page.locator(f'#styles [data-style="{style}"] [data-compare]').click()
+        self.assertEqual(self.page.locator("#compare-tray figure").count(), 2)
+        self.page.locator("#compare-tray .text-button", has_text="Remove").first.click()
+        self.assertEqual(self.page.locator("#compare-tray figure").count(), 1)
+        expect(self.page.locator("#compare-tray")).to_be_visible()
+
+    def test_looks_are_chosen_from_pictures(self) -> None:
+        self.page.locator('.tab[data-view="make"]').click()
+        self.page.locator("#template-select").select_option("social.painted-story")
+        picker = self.page.locator(".look-picker").first
+        picker.wait_for()
+        self.assertGreaterEqual(picker.locator("img").count(), 8)
+        picker.get_by_role("button", name="Mosaic").click()
+        self.assertEqual(json.loads(self.page.locator("#slot-look").input_value()), "mosaic")
+        self.assertEqual(picker.locator('[aria-pressed="true"]').count(), 1)
+
     def test_search_filter_save_and_empty_state_recovery(self) -> None:
+        self.page.locator('.tab[data-view="library"]').click()
         total = self.page.locator("#library .tile").count()
         self.assertGreater(total, 20)
         self.page.get_by_label("Search the library").fill("Kinetic typography reel")
@@ -186,9 +231,16 @@ class StudioBrowserTests(unittest.TestCase):
         destination = Path(os.environ.get("VIDEOGENOME_UI_ARTIFACTS", self.temp.name))
         destination.mkdir(parents=True, exist_ok=True)
         self.page.evaluate("document.fonts.ready")
+        self.page.screenshot(path=str(destination / "studio-showcase-desktop.png"))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.screenshot(path=str(destination / "studio-showcase-mobile.png"))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        self.page.set_viewport_size({"width": 1440, "height": 1080})
+        self.page.locator('.tab[data-view="library"]').click()
         self.page.screenshot(path=str(destination / "studio-library-desktop.png"))
         self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
-        self.page.get_by_role("button", name="Make your first video", exact=True).click()
+        self.page.locator('.tab[data-view="make"]').click()
         self.page.get_by_role("button", name="Try sample copy", exact=True).click()
         self.page.get_by_text("Sample copy added. Make it your own.", exact=True).wait_for(state="detached")
         self.page.screenshot(path=str(destination / "studio-editor-desktop.png"))

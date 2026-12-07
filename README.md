@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="docs/media/showcase.gif" width="960" alt="Nine VideoGenome scenes playing at once: kinetic type, a comic-panel story, a shadow-puppet story, a low-poly 3D world, a whiteboard counter, a route map, a chalkboard explainer, a 3D product hero and a cardboard diorama">
-  <br><sub>Nine of 35 ready-to-fill video classes, rendered from code with invented sample copy. No footage, no API keys.</sub>
+  <br><sub>Nine of 37 ready-to-fill video classes, rendered from code with invented sample copy. No footage, no API keys.</sub>
 </p>
 
 Frontier models can write striking videos as code: kinetic type, data stories,
@@ -32,6 +32,22 @@ rendered for 16:9 and 1:1 ([delivery formats](docs/delivery-formats.md)).
   <br><sub>One job, three shapes: the layout is solved again for each shape, not cropped.</sub>
 </p>
 
+## See it in the Studio
+
+~~~bash
+videogenome studio --pipeline procedural --open
+~~~
+
+<p align="center">
+  <img src="docs/media/studio.gif" width="800" alt="A recording of the VideoGenome Studio: rendered sample videos playing on the front page, one story switching between looks, three looks compared side by side, and a look chosen from pictures in the video editor">
+  <br><sub>A recording of the local Studio, driven by <code>tools/readme_media.py</code>.</sub>
+</p>
+
+The front page plays real renders of the bundled sample jobs, so you see what a
+class produces before you fill it. Looks are picked from moving samples and can
+be compared side by side, and a finished video can also be saved as a GIF
+(`videogenome gif VIDEO -o clip.gif` from the CLI).
+
 ## The library: prompt, code or ready to fill
 
 Every class of video is a **genome** with a level derived from what actually
@@ -58,8 +74,8 @@ videogenome genome physics-sim --prompt   # the authoring prompt for an agent
 | Brand | Title sting · motion-design showreel |
 | Product | 3D product hero (three.js stand-in: bottle, can, jar, box, device) · app launch with stylised UI · product turntable (your .glb) · cinematic reveal (your footage) |
 | 3D | Cinematic title over a generated valley flyover or orbital sunrise · low-poly world explainer |
-| Social | Event teaser (3-2-1 and days-to-go) · vertical tips listicle · beat-the-clock quiz challenge · UGC testimonial (your footage) |
-| Story | Character micro-story · puppet and craft story · diorama story in 3D (HD pixel, cardboard) · route map on Natural Earth coastlines |
+| Social | Event teaser (3-2-1 and days-to-go) · editorial paper collage · vertical tips listicle · beat-the-clock quiz challenge · UGC testimonial (your footage) |
+| Story | Character micro-story · picture that draws itself · puppet and craft story · diorama story in 3D (HD pixel, cardboard) · route map on Natural Earth coastlines |
 | Generative / music | Quote or lyric loop over generative art · tempo-locked beat visualizer |
 | Code | Browser code reveal with syntax highlighting · typing reel (Type-Simulator) |
 | Documentary | Mini documentary from CC0 footage · woodcut print history |
@@ -84,8 +100,19 @@ chalk on a board, and the copy, timing and sound cues stay the same:
   <img src="docs/media/counter-looks.gif" width="640" alt="The same three numbers counting up in four looks: whiteboard, Swiss grid, editorial serif and chalkboard">
 </p>
 
+A picture can also draw itself, outline first and then painted far to near, in
+eight simulated media. A headline and three points can be pasted up as a paper
+collage in eight design languages:
+
+<p align="center">
+  <img src="docs/media/painted-looks.gif" width="960" alt="One village landscape painted in eight media at once: watercolour, ink wash, coloured pencil, graphite, cyanotype, mosaic, stained glass and cross-stitch">
+</p>
+<p align="center">
+  <img src="docs/media/collage-looks.gif" width="960" alt="One paper-collage board in eight design languages: American retro, Swiss modern, punk zine, constructivist, 1970s groovy, newsprint, atomic age and gilded deco">
+</p>
+
 ~~~bash
-videogenome styles --search chalk                    # 41 renderable looks, 15 described only
+videogenome styles --search chalk                    # 57 renderable looks, 15 described only
 videogenome create social.character-story --style "Rubber Hose" \
   --brief brief.txt --pipeline procedural-writer -o out/story.mp4
 ~~~
@@ -99,7 +126,7 @@ alternatives. See [styles](docs/styles.md).
 
 | Who | Cockpit | Start |
 |---|---|---|
-| Anyone | **Studio**: a local web UI to browse the library, fill a template from a brief or a form with live checks, render, tune recipes, run your own HTML | `videogenome studio --pipeline procedural-writer --open` |
+| Anyone | **Studio**: a local web UI to watch samples, compare looks, fill a template from a brief or a form with live checks, render, make GIFs, tune recipes, run your own HTML | `videogenome studio --pipeline procedural-writer --open` |
 | Agents | **MCP server**: the agent reads slot contracts, writes the copy, checks it, renders and sees a contact sheet; it can also render HTML it wrote | `claude mcp add videogenome -- videogenome mcp --pipeline procedural --workspace ~/vg-runs` |
 | Power users | **CLI** | `videogenome --help` |
 | Your own code | **Capture**: any self-contained HTML animation renders unmodified and frame-exactly, with its Web Audio | `videogenome capture page.html -o page.mp4 --size 1080x1920 --duration 12` |
@@ -179,6 +206,7 @@ python -m pip install -r requirements-dev.txt && python -m playwright install ch
 python -m tools.validate                      # blueprints, copy examples, recipes, genomes
 python -m unittest discover -s tests -v
 videogenome recipe-new scene.my-scene -o recipes/scene/my-scene [--three]
+python -m tools.studio_media                  # re-render stale Studio previews (previews/)
 python -m tools.readme_media                  # re-render the GIFs in this README (docs/media/)
 ~~~
 

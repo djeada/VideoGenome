@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "constructivist",
+  "version": "0.1.0",
+  "title": "Constructivist Poster",
+  "aliases": [
+    "constructivism",
+    "diagonal agitprop poster"
+  ],
+  "summary": "Diagonal wedges, tilted capitals and a red, black and bone palette.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#e9dfc6",
+      "#181512",
+      "#c4251b",
+      "#8d8472",
+      "#d98a29"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "wedges, diagonals",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system serif or sans by theme",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "constructivist"
+    }
+  ],
+  "fallbacks": [
+    "swiss-grid",
+    "woodcut-print"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

@@ -32,9 +32,11 @@ Genomes live in `genomes/<id>/genome.json` with `prompt.md`; see
 
 ~~~bash
 videogenome studio --pipeline procedural-writer --workspace ~/vg-runs --open
-videogenome previews --pipeline procedural --workspace ~/vg-runs   # optional: library previews
+videogenome previews --pipeline procedural --workspace ~/vg-runs   # optional: your own library previews
 ~~~
 
+* **Showcase** (the landing page): real renders playing, one story in many
+  looks, one job in three shapes, and the ready backdrops and sounds.
 * **Library**: every class as a card with its level, formats and what you must bring.
 * **Make a video**: pick a template, then either write the copy in a form with
   live limits (characters, spoken words, VERBATIM tags) and press *Check*, or
@@ -51,14 +53,39 @@ videogenome previews --pipeline procedural --workspace ~/vg-runs   # optional: l
 * **Connect**: copy-paste commands for agents and the CLI.
 
 The library supports text search, category and format filters, readiness tabs,
-sorting, and saved styles. Card illustrations are labeled as illustrations;
-rendered preview posters are labeled separately. Open **View details** to see
-requirements and limits before choosing a template.
+sorting, and saved styles. Cards play rendered samples; classes without one say
+why (prompt only, or they need your media). Open **View details** to see
+requirements and limits before choosing a template. In the **Style gallery**,
+**Compare** puts up to four looks side by side.
+
+### Previews and motion
+
+The samples come from `previews/`, which ships with VideoGenome. Each is a
+smaller copy of a render made by `python -m tools.studio_media` from the bundled
+sample jobs and recipes; the tool refuses placeholder media and failed gates,
+records what each clip was made from, and `--check` lists the stale ones. A
+preview you render yourself with `videogenome previews` takes precedence.
+Templates that need your own footage have none.
+
+Clips play only while visible. The **Motion** switch stops them all, and a
+browser that asks for reduced motion starts with posters.
+
+### GIFs
+
+A finished video, in Studio or with `videogenome gif`, can be copied as a looping
+GIF: no sound, 256 colours, grain smoothed. The MP4 and its receipt remain the
+master. Studio offers the first or last six seconds, or the whole video (up to
+30 s). A moving camera over textured paper makes large files.
+
+~~~bash
+videogenome gif out/video.mp4 -o out/clip.gif --seconds 6 --width 360 --fps 10
+~~~
 
 The editor starts with manual copy, works without a writing model, and offers
 sample copy for a quick first render. **Start from a brief** uses the workspace's
 configured writer when one is connected. Drafts are saved in this browser,
 scoped to the workspace and template version; **Start fresh** clears the draft.
+Look slots are also shown as pictures, and choosing one plays its sample.
 Copy checks mark the fields to revise, and failed requests keep the copy intact.
 Render progress shows stages and elapsed time rather than invented percentages.
 
@@ -69,7 +96,8 @@ controls to that preset's values before rendering.
 
 Security: the Studio binds to 127.0.0.1, prints a URL with a per-session token
 (stored in an HttpOnly, SameSite=Strict cookie), refuses requests whose Host
-header is not localhost (DNS rebinding), serves files from the workspace only,
+header is not localhost (DNS rebinding), serves files only from the workspace
+and the bundled `previews/` folder,
 and serves review pages with scripts disabled. The pipeline is fixed when
 you start it; the UI cannot change providers, commands or endpoints.
 

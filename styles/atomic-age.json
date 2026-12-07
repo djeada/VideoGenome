@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "atomic-age",
+  "version": "0.1.0",
+  "title": "Atomic Age",
+  "aliases": [
+    "mid-century modern",
+    "googie"
+  ],
+  "summary": "Starbursts, elliptical orbits and a boomerang in coral, teal and mustard.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#f1ead6",
+      "#17323a",
+      "#e2674f",
+      "#e8bd4a",
+      "#3b9a93"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "starbursts, orbits",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system serif or sans by theme",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "atomic-age"
+    }
+  ],
+  "fallbacks": [
+    "minimal-geometric-motion",
+    "american-retro"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

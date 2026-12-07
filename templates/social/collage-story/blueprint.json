@@ -1,0 +1,403 @@
+{
+  "schema_version": "0.6.0",
+  "id": "social.collage-story",
+  "version": "0.1.0",
+  "title": "Collage story: three points in paper collage (9:16)",
+  "category": "social",
+  "description": "An 18-second editorial paper collage: a headline is pasted up word by word, three points arrive with die-cut illustrations on new sheets, and all three are set on one board with a sign-off. Eight design languages from Swiss modern to punk zine. Code-rendered (scene.collage-story) with a procedural beat and paper cues. No photographs, real newspapers or brands are used.",
+  "tags": [
+    "social",
+    "collage",
+    "editorial",
+    "poster",
+    "listicle",
+    "promo",
+    "motion-design",
+    "vertical",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "kicker": {
+      "type": "string",
+      "required": false,
+      "description": "Optional small strip above the headline, under 22 characters",
+      "default": ""
+    },
+    "headline": {
+      "type": "string",
+      "required": true,
+      "description": "Headline, under 34 characters; it is pasted up one word at a time"
+    },
+    "label_1": {
+      "type": "string",
+      "required": true,
+      "description": "Point 1: one or two words, under 14 characters"
+    },
+    "line_1": {
+      "type": "string",
+      "required": true,
+      "description": "Point 1: one sentence under 48 characters, only what the brief states"
+    },
+    "label_2": {
+      "type": "string",
+      "required": true,
+      "description": "Point 2: one or two words, under 14 characters"
+    },
+    "line_2": {
+      "type": "string",
+      "required": true,
+      "description": "Point 2: one sentence under 48 characters, only what the brief states"
+    },
+    "label_3": {
+      "type": "string",
+      "required": true,
+      "description": "Point 3: one or two words, under 14 characters"
+    },
+    "line_3": {
+      "type": "string",
+      "required": true,
+      "description": "Point 3: one sentence under 48 characters, only what the brief states"
+    },
+    "motif_1": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "megaphone",
+        "bulb",
+        "clock",
+        "globe",
+        "eye",
+        "rocket",
+        "leaf",
+        "key",
+        "book",
+        "magnifier"
+      ],
+      "default": "megaphone",
+      "description": "Cut-out illustrating point 1; decoration, not evidence"
+    },
+    "motif_2": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "megaphone",
+        "bulb",
+        "clock",
+        "globe",
+        "eye",
+        "rocket",
+        "leaf",
+        "key",
+        "book",
+        "magnifier"
+      ],
+      "default": "bulb",
+      "description": "Cut-out illustrating point 2; decoration, not evidence"
+    },
+    "motif_3": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "megaphone",
+        "bulb",
+        "clock",
+        "globe",
+        "eye",
+        "rocket",
+        "leaf",
+        "key",
+        "book",
+        "magnifier"
+      ],
+      "default": "rocket",
+      "description": "Cut-out illustrating point 3; decoration, not evidence"
+    },
+    "signoff": {
+      "type": "string",
+      "required": false,
+      "description": "Optional closing line on the board, under 40 characters, copied from the brief",
+      "default": "",
+      "fill": "verbatim"
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "american-retro",
+        "swiss-modern",
+        "punk-zine",
+        "constructivist",
+        "seventies-groovy",
+        "newsprint",
+        "atomic-age",
+        "gilded-deco"
+      ],
+      "default": "american-retro",
+      "description": "Design language of the collage"
+    },
+    "collage": {
+      "type": "video",
+      "required": false,
+      "description": "The collage animation; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.collage-story",
+          "preset": "{{look}}",
+          "params": {
+            "kicker": "{{kicker}}",
+            "headline": "{{headline}}",
+            "labels": [
+              "{{label_1}}",
+              "{{label_2}}",
+              "{{label_3}}"
+            ],
+            "lines": [
+              "{{line_1}}",
+              "{{line_2}}",
+              "{{line_3}}"
+            ],
+            "motifs": [
+              "{{motif_1}}",
+              "{{motif_2}}",
+              "{{motif_3}}"
+            ],
+            "signoff": "{{signoff}}"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.pulse",
+          "preset": "upbeat"
+        }
+      }
+    },
+    "turn": {
+      "type": "audio",
+      "required": false,
+      "description": "Paper pass as each new sheet is pulled across",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "whoosh"
+        }
+      }
+    },
+    "finish": {
+      "type": "audio",
+      "required": false,
+      "description": "Chime as the board is assembled",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "Promote our repair café: bring something broken, a volunteer shows you how to mend it, and you take it home working. Headline 'Fix it Saturday'. Sign off 'Hall Road Centre'. Punk zine look.",
+      "inputs": {
+        "kicker": "Repair café",
+        "headline": "Fix it Saturday",
+        "label_1": "Bring it",
+        "line_1": "Bring along something that is broken",
+        "label_2": "Mend it",
+        "line_2": "A volunteer shows you how it is done",
+        "label_3": "Keep it",
+        "line_3": "Take it home working again",
+        "motif_1": "magnifier",
+        "motif_2": "key",
+        "motif_3": "rocket",
+        "signoff": "Hall Road Centre",
+        "look": "punk-zine"
+      },
+      "note": "Three points in the brief's own order; the sign-off is copied exactly and no day, price or address is added."
+    }
+  ],
+  "style": {
+    "mood": "bold, tactile, upbeat",
+    "palette": [
+      "#F2E8D5",
+      "#1D2A4A",
+      "#C8432E"
+    ],
+    "typography": "system sans, serif or monospace by theme",
+    "pacing": "dynamic"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 500,
+    "review_frames": [
+      45,
+      160,
+      275,
+      390,
+      470,
+      530
+    ],
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "board",
+      "role": "narrative",
+      "duration_frames": 540,
+      "shots": [
+        {
+          "id": "board_collage",
+          "kind": "animation",
+          "duration_frames": 540,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "Headline pasted up; three points each on a new sheet; all three on one board with the sign-off"
+          },
+          "input_refs": [
+            "collage",
+            "kicker",
+            "headline",
+            "label_1",
+            "label_2",
+            "label_3",
+            "line_1",
+            "line_2",
+            "line_3",
+            "signoff"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_in_frames": 0,
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 540,
+        "gain_db": -4,
+        "fade_in_frames": 6,
+        "fade_out_frames": 45
+      },
+      {
+        "id": "first_point",
+        "input_ref": "turn",
+        "start_frame": 96,
+        "duration_frames": 30,
+        "gain_db": -12
+      },
+      {
+        "id": "second_point",
+        "input_ref": "turn",
+        "start_frame": 210,
+        "duration_frames": 30,
+        "gain_db": -12
+      },
+      {
+        "id": "third_point",
+        "input_ref": "turn",
+        "start_frame": 323,
+        "duration_frames": 30,
+        "gain_db": -12
+      },
+      {
+        "id": "assembled",
+        "input_ref": "finish",
+        "start_frame": 437,
+        "duration_frames": 60,
+        "gain_db": -12
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "The collage is code (recipes/scene/collage-story); the content model supplies copy, three cut-outs and a design language.",
+      "At 18 s the points start at 3.2, 7.0 and 10.8 s and the board at 14.6 s; the cues match.",
+      "The sign-off is VERBATIM: leave it empty rather than invent a date, address, price or source.",
+      "Cut-outs are illustrations; never present them as photographs or as evidence.",
+      "Design-movement names describe graphic languages only; do not use them to imply an endorsement or political position."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "copy_review",
+      "mode": "human",
+      "description": "A reviewer checks every line and the sign-off against the brief."
+    },
+    {
+      "id": "design_review",
+      "mode": "human",
+      "description": "A reviewer confirms the chosen design language suits the subject and the cut-outs do not mislead."
+    }
+  ]
+}

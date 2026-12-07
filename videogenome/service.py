@@ -25,6 +25,7 @@ from videogenome.profile import Profile
 from videogenome.requests import COPY_PROPERTIES, PREVIEW_PROPERTIES, RENDER_PROPERTIES, object_schema, validate_request
 
 SLUG = re.compile(r"[^a-z0-9]+")
+GIF_PART_SECONDS = 6.0
 
 
 def slug(text: str, fallback: str = "run") -> str:
@@ -132,11 +133,7 @@ class Service:
 
     def edit_run(self, name: str) -> dict:
         """Reopen a run's original text inputs without changing its rendered output."""
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,119}", name):
-            raise ProductionError("Invalid run name")
-        run = self.workspace.root / "runs" / name
-        if not run.is_dir() or not self.workspace.contains(run):
-            raise ProductionError("Run not found in this workspace")
+        run = self._run_dir(name)
         for path in (run / "job.json", run / "job" / "job.json"):
             if not path.is_file() or not path.resolve().is_relative_to(run.resolve()):
                 continue
@@ -273,6 +270,43 @@ class Service:
             path = output_path(run / "receipt.json", format_id, len(receipts) > 1)
             path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
         return self._summarise(run, template_id, receipts, [])
+
+    # ---- sharing ---------------------------------------------------------------------------
+    def gif(self, run_name: str, *, format_id: str | None = None, width: int = 360, fps: int = 10,
+            part: str = "first") -> dict:
+        """A looping GIF of a finished run, written next to its video (the MP4 stays the master)."""
+        from videogenome.gif import export_gif
+        from videogenome.render import probe
+        run = self._run_dir(run_name)
+        summary = run / "summary.json"
+        if not summary.is_file() or not summary.resolve().is_relative_to(run.resolve()):
+            raise ProductionError("This run has no finished video")
+        data = read_json(summary)
+        rows = data.get("formats") or [data]
+        row = next((r for r in rows if format_id is None or r.get("format") == format_id), None)
+        if row is None or not str(row.get("output", "")).endswith(".mp4"):
+            raise ProductionError("This run has no video in that format")
+        source = Path(row["output"]).resolve()
+        if not source.is_file() or not source.is_relative_to(run.resolve()):
+            raise ProductionError("The run's video is missing")
+        if part not in ("first", "last", "all"):
+            raise ProductionError("Choose the first or last seconds, or the whole video")
+        start, seconds = 0.0, None
+        if part != "all":
+            duration = float(probe(source)["format"]["duration"])
+            seconds = min(GIF_PART_SECONDS, duration)
+            start = duration - seconds if part == "last" else 0.0
+        output = run / f"{source.stem}-{part}.gif"
+        info = export_gif(source, output, width=width, fps=fps, start=start, seconds=seconds)
+        return {"run": run.name, **info}
+
+    def _run_dir(self, name: str) -> Path:
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,119}", name):
+            raise ProductionError("Invalid run name")
+        run = self.workspace.root / "runs" / name
+        if not run.is_dir() or not self.workspace.contains(run):
+            raise ProductionError("Run not found in this workspace")
+        return run
 
     # ---- previews for the library ---------------------------------------------------------
     @property

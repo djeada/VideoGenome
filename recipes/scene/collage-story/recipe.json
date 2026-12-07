@@ -1,0 +1,45 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.collage-story",
+  "version": "0.1.0",
+  "title": "Collage story: editorial paper collage (Canvas)",
+  "description": "A headline is pasted up word by word, three points each arrive with a die-cut illustration on a new sheet, then all three are set on one board with a sign-off. Eight design languages: Swiss modern, punk zine, American retro, constructivist, 1970s groovy, newsprint, atomic age and gilded deco. Ten code-drawn cut-outs; no photographs, real newspapers or brands. 16:9, 9:16 and 1:1.",
+  "media": ["video", "image"],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": ["vg-scene"],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "kicker": {"type": "string", "maxLength": 22, "default": "Field notes", "description": "Small strip above the headline (empty for none)"},
+      "headline": {"type": "string", "minLength": 1, "maxLength": 34, "default": "Three ways to slow down", "description": "Headline, pasted up word by word"},
+      "labels": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 14}, "default": ["Walk", "Read", "Notice"], "description": "One short label per point"},
+      "lines": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 48}, "default": ["Take the long way home once a week", "Keep one book within arm's reach", "Name three things you can hear"], "description": "One sentence per point"},
+      "motifs": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"enum": ["megaphone", "bulb", "clock", "globe", "eye", "rocket", "leaf", "key", "book", "magnifier"]}, "default": ["leaf", "book", "eye"], "description": "The cut-out for each point; an illustration only"},
+      "signoff": {"type": "string", "maxLength": 40, "default": "", "description": "Closing line on the board (empty for none)"},
+      "theme": {"enum": ["american-retro", "swiss-modern", "punk-zine", "constructivist", "seventies-groovy", "newsprint", "atomic-age", "gilded-deco"], "default": "american-retro", "description": "Design language: type, paper, background devices and motion tilt"},
+      "palette": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#f2e8d5", "#1d2a4a", "#c8432e", "#e2a83a", "#4f7f8c"], "description": "Paper, ink and three colours"}
+    }
+  },
+  "presets": {
+    "american-retro": {"theme": "american-retro"},
+    "swiss-modern": {"theme": "swiss-modern", "palette": ["#f1efea", "#111111", "#d92b1f", "#bfbcb4", "#2d5d8f"]},
+    "punk-zine": {"theme": "punk-zine", "palette": ["#eceae3", "#0e0e0e", "#ec2f83", "#d9d4c5", "#f0d23c"]},
+    "constructivist": {"theme": "constructivist", "palette": ["#e9dfc6", "#181512", "#c4251b", "#8d8472", "#d98a29"]},
+    "seventies-groovy": {"theme": "seventies-groovy", "palette": ["#f4e3c1", "#43261a", "#d9622b", "#e9a93b", "#2f7d74"]},
+    "newsprint": {"theme": "newsprint", "palette": ["#e4e0d4", "#1c1c1b", "#b8362a", "#b9b4a6", "#6f6c63"]},
+    "atomic-age": {"theme": "atomic-age", "palette": ["#f1ead6", "#17323a", "#e2674f", "#e8bd4a", "#3b9a93"]},
+    "gilded-deco": {"theme": "gilded-deco", "palette": ["#14161c", "#f2ead2", "#c9a24b", "#2b5d5a", "#7b2f3b"]}
+  },
+  "tags": ["collage", "editorial", "motion-design", "poster", "listicle", "promo", "explainer"],
+  "license": "MIT",
+  "authors": ["VideoGenome"],
+  "notes": [
+    "Hook until intro = clamp(D*0.18, 2.6, 3.4); three equal beats; the board gets outro = clamp(D*0.19, 2.8, 3.6). Pieces move on held drawings at 12 per second.",
+    "Design-movement names describe historical graphic languages; the content is whatever the brief says and carries no political meaning of its own.",
+    "Monospace and serif themes use system fonts (DejaVu/Liberation, Georgia)."
+  ],
+  "cost": {"seconds_per_output_second": 2}
+}

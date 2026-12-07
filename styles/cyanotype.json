@@ -1,0 +1,51 @@
+{
+  "style_schema": "0.1.0",
+  "id": "cyanotype",
+  "version": "0.1.0",
+  "title": "Cyanotype",
+  "aliases": [
+    "sun print",
+    "blue print photogram"
+  ],
+  "summary": "Pale silhouettes with soft edges in a brushed field of Prussian blue.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "A simulation of cyanotype drawn by code; not made with real materials and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#eef0ea",
+      "#123a6b",
+      "#8ba3c0"
+    ],
+    "materials": "blue emulsion on white paper",
+    "texture": "brushed edge, soft penumbra",
+    "lighting": "flat daylight",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "cyanotype"
+    }
+  ],
+  "fallbacks": [
+    "blueprint",
+    "woodcut-print"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

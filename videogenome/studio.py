@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from videogenome import __version__
+from videogenome import __version__, previews
 from videogenome.compiler import ProductionError, read_json
 from videogenome.service import Service, contact_sheet
 from videogenome.requests import (
@@ -48,6 +48,11 @@ POST_SCHEMAS = {
     "preview-recipe": object_schema(PREVIEW_PROPERTIES, ("recipe",)),
     "capture": object_schema(CAPTURE_PROPERTIES, ("html",)),
     "preview-template": object_schema({}),
+    "gif": object_schema({"run": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"},
+                          "format": {"type": "string", "pattern": "^[0-9]{1,2}x[0-9]{1,2}$"},
+                          "width": {"type": "integer", "minimum": 120, "maximum": 960},
+                          "fps": {"type": "integer", "minimum": 5, "maximum": 25},
+                          "part": {"enum": ["first", "last", "all"]}}, ("run",)),
 }
 
 
@@ -114,10 +119,36 @@ class Studio:
                 "writer": writer, "workspace": str(self.service.workspace.root),
                 "samples": sorted(self.service.sample_jobs())}
 
-    def preview_paths(self, template_id: str) -> dict:
+    def preview_paths(self, template_id: str, bundled: dict | None = None) -> dict:
+        """The person's own sample render if they made one, else the clip that ships with VideoGenome."""
         video, poster = self.previews / f"{template_id}.mp4", self.previews / f"{template_id}.jpg"
-        return {"video": self.file_url(video) if video.is_file() else None,
-                "poster": self.file_url(poster) if poster.is_file() else None}
+        if video.is_file():
+            return {"video": self.file_url(video), "poster": self.file_url(poster) if poster.is_file() else None,
+                    "source": "workspace"}
+        entry = (bundled if bundled is not None else previews.manifest())["templates"].get(template_id)
+        return self.media_entry(entry)
+
+    def media_entry(self, entry: dict | None) -> dict:
+        """Manifest entry -> URLs. A preview that is not on disk is reported as absent, never faked."""
+        out: dict = {"video": None, "poster": None, "source": None}
+        if not entry:
+            return out
+        for key, name in (("video", "video"), ("poster", "poster"), ("audio", "audio_file")):
+            relative = entry.get(name)
+            if relative and (previews.PREVIEW_ROOT / relative).is_file():
+                digest = str(entry.get("source_sha256", ""))[:10]
+                out[key] = "/media/" + quote(relative, safe="/") + f"?v={digest}"
+                out["source"] = "bundled"
+        out |= {key: entry[key] for key in ("width", "height", "seconds") if key in entry}
+        out["has_sound"] = entry.get("audio") is True
+        return out
+
+    def showcase(self) -> dict:
+        """Everything with a moving preview, for the front page."""
+        bundled = previews.manifest()
+        return {kind: {name: self.media_entry(entry) | {k: entry[k] for k in ("style", "recipe", "preset", "template")
+                                                        if k in entry}
+                       for name, entry in bundled[kind].items()} for kind in previews.KINDS}
 
     def style_still(self, style_id: str) -> str | None:
         """A still from `videogenome styles --gallery <workspace>/style-gallery`, when one was rendered."""
@@ -152,18 +183,25 @@ class Studio:
             if head == "state":
                 return 200, self.state()
             if head == "library":
-                rows = s.library()
+                rows, bundled = s.library(), previews.manifest()
                 for row in rows:
-                    row["previews"] = {t: self.preview_paths(t) for t in row.get("templates", [])}
+                    row["previews"] = {t: self.preview_paths(t, bundled) for t in row.get("templates", [])}
+                    row["recipe_previews"] = {r: self.media_entry(bundled["recipes"][r])
+                                              for r in row.get("recipes", []) if r in bundled["recipes"]}
                 return 200, rows
+            if head == "showcase":
+                return 200, self.showcase()
             if head == "genome" and len(parts) == 2:
                 return 200, s.genome(parts[1])
             if head == "styles":
-                return 200, [row | {"still": self.style_still(row["id"])} for row in s.styles()]
+                bundled = previews.manifest()["styles"]
+                return 200, [row | {"still": self.style_still(row["id"]),
+                                    "preview": self.media_entry(bundled.get(row["id"]))} for row in s.styles()]
             if head == "style" and len(parts) == 2:
                 return 200, s.style(parts[1])
             if head == "templates":
-                return 200, [t | {"preview": self.preview_paths(t["id"])} for t in s.templates()]
+                bundled = previews.manifest()
+                return 200, [t | {"preview": self.preview_paths(t["id"], bundled)} for t in s.templates()]
             if head == "template" and len(parts) == 2:
                 info = s.template(parts[1])
                 sample = self.service.sample_jobs().get(parts[1])
@@ -218,6 +256,12 @@ class Studio:
                                           seed=body.get("seed", 1), params=body.get("params"),
                                           click=body.get("click"), audio=body.get("audio", True),
                                           name=body.get("name", "my-html")))}
+            if head == "gif":
+                return 202, {"job": self.jobs.submit(
+                    f"make a GIF of {body['run']}",
+                    lambda log: self.with_urls(s.gif(body["run"], format_id=body.get("format"),
+                                                     width=body.get("width", 360), fps=body.get("fps", 10),
+                                                     part=body.get("part", "first"))))}
             if head == "preview-template" and len(parts) == 2:
                 return 202, {"job": self.jobs.submit(f"sample render of {parts[1]}",
                                                      lambda log: self.render_preview(parts[1], log))}
@@ -307,11 +351,15 @@ class Studio:
                 if not self._authorised():
                     self._send(403, b"missing session token", "text/plain")
                     return
-                if url.path.startswith("/files/"):
+                if url.path.startswith(("/files/", "/media/")):
                     if method != "GET":
                         self._json(405, {"error": "method not allowed"})
                         return
-                    self.serve_file(unquote(url.path.removeprefix("/files/")))
+                    if url.path.startswith("/files/"):
+                        self.serve_file(unquote(url.path.removeprefix("/files/")))
+                    else:  # Bundled previews: versioned by ?v=, so the browser may keep them.
+                        self.serve_file(unquote(url.path.removeprefix("/media/")), previews.PREVIEW_ROOT,
+                                        cache="private, max-age=86400")
                     return
                 if url.path.startswith("/api/"):
                     body = {}
@@ -339,14 +387,14 @@ class Studio:
                     return
                 self._send(404, b"not found", "text/plain")
 
-            def serve_file(self, relative: str) -> None:
-                root = studio.service.workspace.root
+            def serve_file(self, relative: str, root: Path | None = None, cache: str = "no-store") -> None:
+                root = (root or studio.service.workspace.root).resolve()
                 path = (root / relative).resolve()
                 if not path.is_file() or not path.is_relative_to(root):
                     self._send(404, b"not found", "text/plain")
                     return
                 kind = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-                extra = {"Accept-Ranges": "bytes", "Cache-Control": "no-store"}
+                extra = {"Accept-Ranges": "bytes", "Cache-Control": cache}
                 # Apply this to every workspace response, including SVG and .htm.
                 # Review pages retain local images, styles and video playback.
                 extra["Content-Security-Policy"] = (
@@ -397,6 +445,8 @@ class Studio:
     def serve(self) -> None:
         httpd = ThreadingHTTPServer((self.host, self.port), self.handler())
         self.port = httpd.server_address[1]
+        # Validate the catalog once now, so the first page load does not wait for it.
+        threading.Thread(target=self.service.styles, daemon=True).start()
         print(f"VideoGenome Studio {__version__}: {self.url}", flush=True)
         print(f"Pipeline: {self.service.profile.id}   Workspace: {self.service.workspace.root}", flush=True)
         try:

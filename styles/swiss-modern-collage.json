@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "swiss-modern-collage",
+  "version": "0.1.0",
+  "title": "Swiss Modern Collage",
+  "aliases": [
+    "swiss collage",
+    "modernist paste-up"
+  ],
+  "summary": "Straight-cut paper on a visible grid with one strong red and upright sans type.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#f1efea",
+      "#111111",
+      "#d92b1f",
+      "#bfbcb4",
+      "#2d5d8f"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "grid, circles",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system sans",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "swiss-modern"
+    }
+  ],
+  "fallbacks": [
+    "swiss-grid",
+    "editorial-typography"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

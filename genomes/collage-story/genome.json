@@ -1,0 +1,40 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "collage-story",
+  "title": "Editorial paper collage",
+  "family": "social",
+  "summary": "A headline pasted up word by word, three points with die-cut illustrations and a closing board, in a chosen graphic design language.",
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1"
+  ],
+  "duration_seconds": [
+    15,
+    45
+  ],
+  "recipes": [
+    "scene.collage-story"
+  ],
+  "templates": [
+    "social.collage-story"
+  ],
+  "prompt": "prompt.md",
+  "needs": [
+    "A headline and three short points"
+  ],
+  "techniques": [
+    "word-by-word paste-up",
+    "torn and cut paper with drop shadows",
+    "die-cut illustrations with a halftone screen",
+    "stepped motion under a smooth camera",
+    "theme-specific backgrounds"
+  ],
+  "gallery_share": "Design-language collage is a frequent showcase for model-written motion graphics.",
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs",
+    "System fonts only",
+    "Design languages are interpretations, not reproductions of any poster or publication"
+  ]
+}

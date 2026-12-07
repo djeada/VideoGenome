@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "american-retro",
+  "version": "0.1.0",
+  "title": "American Retro Collage",
+  "aliases": [
+    "retro poster",
+    "vintage americana"
+  ],
+  "summary": "Sunburst rays, stars, serif capitals and gently tilted scraps in navy, red and mustard.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#f2e8d5",
+      "#1d2a4a",
+      "#c8432e",
+      "#e2a83a",
+      "#4f7f8c"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "sunburst, stars",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system serif or sans by theme",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "american-retro"
+    }
+  ],
+  "fallbacks": [
+    "seventies-groovy",
+    "paper-collage"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

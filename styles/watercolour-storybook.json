@@ -31,8 +31,8 @@
   ],
   "implementations": [],
   "fallbacks": [
-    "paper-craft",
-    "sketchnote"
+    "watercolour-draw-on",
+    "paper-craft"
   ],
   "limits": [
     "No recipe yet: author one from this entry and preview it with videogenome capture"

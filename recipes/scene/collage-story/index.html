@@ -1,0 +1,360 @@
+<!doctype html>
+<!--
+  Collage story: an editorial paper collage. A headline is pasted up word by
+  word, three points each arrive with a die-cut illustration, then all three are
+  set on one board with the sign-off. Motion is stepped at 12 drawings a second
+  under a slow smooth camera.
+
+  Beats at duration D: hook [0, intro) with intro = clamp(D*0.18, 2.6, 3.4),
+  three equal beats, then the board for outro = clamp(D*0.19, 2.8, 3.6).
+
+  Cut-outs are drawn by code. No photographs, newspapers or brands are used, and
+  the grey "column" bars are decoration, never readable fake text.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+
+const { P, W, H, D, unit, seed } = vg.setup({
+  kicker: "Field notes", headline: "Three ways to slow down",
+  labels: ["Walk", "Read", "Notice"],
+  lines: ["Take the long way home once a week", "Keep one book within arm's reach", "Name three things you can hear"],
+  motifs: ["leaf", "book", "eye"], signoff: "", theme: "american-retro",
+  palette: ["#f2e8d5", "#1d2a4a", "#c8432e", "#e2a83a", "#4f7f8c"],
+});
+const ctx = vg.canvas2d();
+const [PAPER, INK, A, B, C] = P.palette;
+const THEMES = {
+  "swiss-modern": { head: vg.FONT, body: vg.FONT, upper: false, torn: 0, tilt: 0, back: "grid" },
+  "punk-zine": { head: '"DejaVu Sans Mono", "Liberation Mono", monospace', body: '"DejaVu Sans Mono", "Liberation Mono", monospace', upper: true, torn: 1, tilt: 0.075, back: "xerox" },
+  "american-retro": { head: 'Georgia, "Liberation Serif", "DejaVu Serif", serif', body: vg.FONT, upper: true, torn: 0.25, tilt: 0.03, back: "rays" },
+  constructivist: { head: vg.FONT, body: vg.FONT, upper: true, torn: 0, tilt: 0.1, back: "wedges" },
+  "seventies-groovy": { head: 'Georgia, "Liberation Serif", "DejaVu Serif", serif', body: vg.FONT, upper: false, torn: 0.15, tilt: 0.045, back: "waves" },
+  newsprint: { head: 'Georgia, "Liberation Serif", "DejaVu Serif", serif', body: 'Georgia, "Liberation Serif", "DejaVu Serif", serif', upper: false, torn: 0.7, tilt: 0.02, back: "columns" },
+  "atomic-age": { head: vg.FONT, body: vg.FONT, upper: false, torn: 0, tilt: 0.05, back: "orbits" },
+  "gilded-deco": { head: 'Georgia, "Liberation Serif", "DejaVu Serif", serif', body: 'Georgia, "Liberation Serif", "DejaVu Serif", serif', upper: true, torn: 0, tilt: 0, back: "fans" },
+};
+const theme = THEMES[P.theme];
+if (!theme) throw new Error(`collage-story: unknown theme "${P.theme}"`);
+
+const clean = (s) => String(s || "").trim();
+const labels = P.labels.map(clean), lines = P.lines.map(clean);
+const headline = clean(P.headline), kicker = clean(P.kicker), signoff = clean(P.signoff);
+if (!headline || labels.length !== 3 || lines.length !== 3 || P.motifs.length !== 3 || labels.some((s) => !s) || lines.some((s) => !s))
+  throw new Error("collage-story: give a headline and three labelled points");
+const cased = (s) => (theme.upper ? s.toLocaleUpperCase() : s);
+
+const canvasOf = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const R = (key) => vg.rng(seed * 193 + key);
+const readableOn = (bg) => vg.readable(bg, [bg === INK ? PAPER : INK, PAPER, INK, "#ffffff", "#111111"], 4.5);
+const portrait = H > W * 1.2, landscape = W > H * 1.2, M = unit * 0.065;
+
+// ---- paper ---------------------------------------------------------------------------------------------------
+function jagged(r, x, y, w, h, amount) {
+  if (!amount) return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const pts = [], step = unit * 0.016;
+  const side = (ax, ay, bx, by) => {
+    const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / step));
+    for (let i = 0; i < n; i++) {
+      const j = (r() - 0.5) * unit * 0.013 * amount;
+      pts.push([vg.lerp(ax, bx, i / n) + (ay === by ? 0 : j), vg.lerp(ay, by, i / n) + (ay === by ? j : 0)]);
+    }
+  };
+  side(x, y, x + w, y); side(x + w, y, x + w, y + h); side(x + w, y + h, x, y + h); side(x, y + h, x, y);
+  return pts;
+}
+const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+function noise(key, alpha, colour = "40,30,20") {
+  const c = canvasOf(220, 220), g = c.getContext("2d"), r = R(key);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${colour},${r() * alpha})`; g.fillRect(r() * 220, r() * 220, 1 + r() * 1.6, 1 + r() * 1.6); }
+  return c;
+}
+const grainPattern = ctx.createPattern(noise(3, theme.back === "xerox" ? 0.45 : 0.11), "repeat");
+const gilded = P.theme === "gilded-deco";
+
+// A scrap of paper with a drop shadow, drawn about its own centre.
+function scrap(w, h, colour, key, { torn = theme.torn } = {}) {
+  const pad = unit * 0.03, c = canvasOf(w + pad * 2, h + pad * 2), g = c.getContext("2d");
+  const shape = jagged(R(key), pad, pad, w, h, torn);
+  g.save(); g.shadowColor = "rgba(20,12,4,0.38)"; g.shadowBlur = unit * 0.012; g.shadowOffsetY = unit * 0.007;
+  trace(g, shape); g.fillStyle = colour; g.fill(); g.restore();
+  g.save(); trace(g, shape); g.clip(); g.fillStyle = g.createPattern(noise(5, 0.1), "repeat"); g.fillRect(0, 0, c.width, c.height); g.restore();
+  if (gilded) { g.strokeStyle = colour === A ? INK : A; g.lineWidth = unit * 0.0025; g.strokeRect(pad + unit * 0.008, pad + unit * 0.008, w - unit * 0.016, h - unit * 0.016); }
+  return c;
+}
+function tape(key) {
+  const w = unit * 0.11, h = unit * 0.032, c = canvasOf(w, h), g = c.getContext("2d");
+  trace(g, jagged(R(key), 2, 2, w - 4, h - 4, 0.8)); g.fillStyle = "rgba(236,222,170,0.72)"; g.fill();
+  g.fillStyle = "rgba(255,255,255,0.22)"; g.fillRect(0, h * 0.2, w, h * 0.18);
+  return c;
+}
+
+// ---- type on scraps ------------------------------------------------------------------------------------------------
+// Words are pasted one scrap each; the size is the largest at which every word fits the area.
+function pasteUp(text, { maxWidth, maxHeight, maxSize, minSize, maxLines, key, label }) {
+  const words = cased(text).split(/\s+/).filter(Boolean);
+  for (let size = Math.floor(maxSize); size >= Math.ceil(minSize); size -= 1) {
+    vg.font(ctx, size, 800, theme.head);
+    const padX = size * 0.22, boxH = size * 1.28, gap = size * 0.16;
+    const rows = [[]];
+    let used = 0, ok = true;
+    for (const word of words) {
+      const w = ctx.measureText(word).width + padX * 2;
+      if (w > maxWidth) { ok = false; break; }
+      if (rows.at(-1).length && used + gap + w > maxWidth) { rows.push([]); used = 0; }
+      rows.at(-1).push({ word, w });
+      used += (used ? gap : 0) + w;
+    }
+    const height = rows.length * boxH + (rows.length - 1) * gap;
+    if (!ok || rows.length > maxLines || height > maxHeight) continue;
+    const r = R(key), colours = theme.back === "xerox" ? [PAPER, INK, A, PAPER] : [PAPER, A, PAPER, B];
+    const bits = [];
+    let index = 0;
+    rows.forEach((row, line) => {
+      const total = row.reduce((s, b) => s + b.w, 0) + gap * (row.length - 1);
+      let x = -total / 2;
+      for (const b of row) {
+        const colour = colours[(index + line) % colours.length], image = scrap(b.w, boxH, colour, key * 31 + index);
+        const g = image.getContext("2d");
+        vg.font(g, size, 800, theme.head); g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = readableOn(colour);
+        g.fillText(b.word, image.width / 2, image.height / 2 + size * 0.04);
+        bits.push({ image, x: x + b.w / 2, y: line * (boxH + gap) + boxH / 2, rot: (r() - 0.5) * 2 * theme.tilt, from: r() * Math.PI * 2 });
+        x += b.w + gap; index++;
+      }
+    });
+    return { bits, height, size };
+  }
+  throw new Error(`${label} "${text.slice(0, 40)}" does not fit the layout; shorten it`);
+}
+// A single block of body copy on one scrap.
+function card(text, { maxWidth, maxHeight, maxSize, minSize, maxLines, colour = PAPER, weight = 600, family = theme.body, key, label }) {
+  const block = vg.fit(ctx, text, { maxSize, minSize, weight, family, maxWidth: maxWidth - unit * 0.05, maxHeight: maxHeight - unit * 0.03, maxLines, leading: 1.2, label });
+  const w = Math.min(maxWidth, block.width + unit * 0.06), h = block.height + unit * 0.036;
+  const image = scrap(w, h, colour, key), g = image.getContext("2d");
+  vg.drawLines(g, block, image.width / 2, (image.height - block.height) / 2 + block.size * 0.04, { color: readableOn(colour), align: "center" });
+  return { image, height: h, width: w };
+}
+
+// ---- die-cut illustrations -------------------------------------------------------------------------------------------
+// Drawn on a 100 x 100 sheet. 'a' and 'b' are the two body colours of the beat.
+function motif(name, size, a, b, key) {
+  const art = canvasOf(size, size), g = art.getContext("2d"), k = size / 100;
+  const dark = vg.contrast(a, INK) >= 2 ? INK : PAPER, light = vg.contrast(a, PAPER) >= 1.6 ? PAPER : "#ffffff";
+  g.scale(k, k); g.lineCap = "round"; g.lineJoin = "round";
+  const fill = (pts, c) => { trace(g, pts); g.fillStyle = c; g.fill(); };
+  const disc = (x, y, rx, ry, c) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = c; g.fill(); };
+  const stroke = (pts, w, c) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  const DRAW = {
+    megaphone() { fill([[20, 40], [66, 18], [74, 74], [22, 60]], a); disc(70, 46, 9, 29, b); fill([[10, 40], [24, 38], [26, 62], [12, 60]], dark); fill([[28, 62], [40, 63], [44, 86], [33, 87]], b); for (const [y0, y1] of [[24, 18], [46, 46], [68, 75]]) stroke([[82, y0], [93, y1]], 4, dark); },
+    bulb() { disc(50, 40, 27, 27, a); fill([[34, 54], [66, 54], [61, 70], [39, 70]], a); for (const y of [74, 80, 86]) stroke([[40, y], [60, y]], 4.5, dark); stroke([[43, 62], [40, 42], [47, 48], [53, 42], [60, 48], [57, 62]], 3, dark); disc(40, 30, 6, 9, light); for (const [x0, y0, x1, y1] of [[14, 38, 5, 36], [22, 14, 15, 7], [50, 7, 50, 1], [78, 14, 85, 7], [86, 38, 95, 36]]) stroke([[x0, y0], [x1, y1]], 3.5, b); },
+    clock() { disc(50, 54, 36, 36, b); disc(50, 54, 29, 29, light); for (const [x, y] of [[24, 18], [76, 18]]) disc(x, y, 11, 9, a); fill([[44, 8], [56, 8], [54, 19], [46, 19]], dark); for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2; stroke([[50 + Math.cos(t) * 23, 54 + Math.sin(t) * 23], [50 + Math.cos(t) * 26.5, 54 + Math.sin(t) * 26.5]], 2, INK); } stroke([[50, 54], [50, 34]], 4.5, INK); stroke([[50, 54], [65, 61]], 4.5, A); disc(50, 54, 3.5, 3.5, INK); stroke([[30, 86], [24, 94]], 5, dark); stroke([[70, 86], [76, 94]], 5, dark); },
+    globe() { disc(50, 48, 34, 34, a); fill([[30, 26], [46, 22], [52, 32], [44, 38], [46, 48], [36, 52], [26, 42]], b); fill([[56, 48], [70, 44], [78, 54], [68, 62], [66, 74], [58, 70]], b); fill([[60, 22], [70, 26], [66, 33], [58, 30]], b); for (const rx of [13, 25]) { g.beginPath(); g.ellipse(50, 48, rx, 34, 0, 0, Math.PI * 2); g.strokeStyle = light; g.lineWidth = 1.3; g.stroke(); } for (const y of [34, 48, 62]) stroke([[19, y], [81, y]], 1.3, light); fill([[46, 82], [54, 82], [58, 92], [42, 92]], dark); stroke([[30, 93], [70, 93]], 5, dark); },
+    eye() { g.beginPath(); g.moveTo(8, 50); g.quadraticCurveTo(50, 8, 92, 50); g.quadraticCurveTo(50, 92, 8, 50); g.fillStyle = light; g.fill(); g.strokeStyle = INK; g.lineWidth = 4; g.stroke(); disc(50, 50, 19, 19, a); disc(50, 50, 9, 9, INK); disc(56, 43, 4.5, 4.5, "#ffffff"); for (const [x0, y0, x1, y1] of [[22, 31, 16, 21], [37, 22, 34, 10], [50, 19, 50, 7], [63, 22, 66, 10], [78, 31, 84, 21]]) stroke([[x0, y0], [x1, y1]], 4, b); },
+    rocket() { g.beginPath(); g.moveTo(50, 4); g.bezierCurveTo(70, 20, 70, 50, 64, 70); g.lineTo(36, 70); g.bezierCurveTo(30, 50, 30, 20, 50, 4); g.fillStyle = light; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(); fill([[50, 4], [61, 17], [39, 17]], a); fill([[37, 52], [20, 76], [20, 84], [38, 70]], a); fill([[63, 52], [80, 76], [80, 84], [62, 70]], a); disc(50, 34, 10, 10, INK); disc(50, 34, 7, 7, b); fill([[40, 72], [60, 72], [55, 86], [50, 96], [45, 86]], B); fill([[45, 72], [55, 72], [50, 87]], A); },
+    leaf() { g.beginPath(); g.moveTo(16, 84); g.bezierCurveTo(6, 40, 40, 6, 90, 10); g.bezierCurveTo(94, 60, 60, 94, 16, 84); g.fillStyle = a; g.fill(); stroke([[12, 92], [30, 70], [50, 50], [78, 22]], 3.5, dark); for (const [x, y, dx, dy] of [[30, 70, -2, -24], [30, 70, 24, 2], [46, 54, -2, -24], [46, 54, 24, 2], [62, 38, 0, -17], [62, 38, 18, 0]]) stroke([[x, y], [x + dx, y + dy]], 2, dark); },
+    key() { disc(32, 34, 24, 24, a); disc(32, 34, 10, 10, PAPER); stroke([[46, 48], [84, 86]], 11, a); stroke([[66, 68], [78, 56]], 8, a); stroke([[77, 79], [88, 68]], 8, a); disc(24, 22, 4, 6, light); stroke([[48, 48], [78, 78]], 2, dark); },
+    book() { fill([[8, 24], [50, 34], [50, 88], [8, 76]], b); fill([[92, 24], [50, 34], [50, 88], [92, 76]], b); fill([[13, 20], [50, 32], [50, 80], [13, 68]], light); fill([[87, 20], [50, 32], [50, 80], [87, 68]], light); for (let i = 0; i < 5; i++) { stroke([[19, 31 + i * 8], [43, 38 + i * 8]], 1.8, INK); stroke([[81, 31 + i * 8], [57, 38 + i * 8]], 1.8, INK); } fill([[60, 24], [70, 21], [70, 50], [65, 44], [60, 52]], a); stroke([[50, 32], [50, 82]], 2.5, INK); },
+    magnifier() { stroke([[60, 60], [88, 88]], 13, dark); disc(42, 42, 32, 32, a); disc(42, 42, 23, 23, light); g.beginPath(); g.arc(42, 42, 15, 3.4, 4.6); g.strokeStyle = b; g.lineWidth = 5; g.stroke(); stroke([[79, 79], [86, 86]], 5, b); },
+  };
+  if (!DRAW[name]) throw new Error(`collage-story: unknown motif "${name}"`);
+  DRAW[name]();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  // Halftone screen over the ink, as a printed picture would have.
+  g.globalCompositeOperation = "source-atop";
+  const cell = Math.max(5, size / 70);
+  for (let y = 0, row = 0; y < size; y += cell, row++) for (let x = (row % 2) * cell / 2; x < size; x += cell) {
+    const shadeAt = vg.clamp((x + y) / (size * 1.7) - 0.2);
+    g.beginPath(); g.arc(x, y, cell * 0.42 * shadeAt, 0, Math.PI * 2); g.fillStyle = "rgba(15,10,30,0.42)"; g.fill();
+  }
+  // Die cut: a paper margin around the silhouette, then its shadow.
+  const margin = size * 0.04, out = canvasOf(size + margin * 6, size + margin * 6), o = out.getContext("2d");
+  const white = canvasOf(size, size), w = white.getContext("2d");
+  w.drawImage(art, 0, 0); w.globalCompositeOperation = "source-in"; w.fillStyle = gilded ? A : "#fbf8f0"; w.fillRect(0, 0, size, size);
+  const rim = canvasOf(out.width, out.height), m = rim.getContext("2d");
+  for (let i = 0; i < 28; i++) { const t = (i / 28) * Math.PI * 2; m.drawImage(white, margin * 3 + Math.cos(t) * margin, margin * 3 + Math.sin(t) * margin); }
+  o.shadowColor = "rgba(20,12,4,0.45)"; o.shadowBlur = unit * 0.018; o.shadowOffsetY = unit * 0.012;
+  o.drawImage(rim, 0, 0); o.shadowColor = "transparent";
+  o.drawImage(art, margin * 3, margin * 3);
+  // Where the paper actually starts above the centre, so that tape can hold it.
+  const column = o.getImageData(Math.round(out.width * 0.42), 0, Math.round(out.width * 0.16), out.height);
+  let row = 0;
+  while (row < out.height && !column.data.slice(row * column.width * 4, (row + 1) * column.width * 4).some((v, i) => i % 4 === 3 && v > 220)) row++;
+  out.crest = row - out.height / 2;
+  return out;
+}
+
+// ---- backgrounds -------------------------------------------------------------------------------------------------------
+function background(base, accent, other, key) {
+  const c = canvasOf(W, H), g = c.getContext("2d"), r = R(key), cx = W * (portrait ? 0.5 : 0.3), cy = H * (portrait ? 0.46 : 0.55), far = Math.hypot(W, H);
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  if (theme.back === "grid") {
+    g.strokeStyle = vg.rgba(vg.contrast(base, INK) > 2 ? INK : PAPER, 0.14); g.lineWidth = unit * 0.002;
+    for (let x = M; x < W; x += (W - M * 2) / 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = M; y < H; y += unit * 0.13) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.fillStyle = accent; g.fillRect(W - unit * 0.2, 0, unit * 0.2, unit * 0.032); g.fillRect(0, H - unit * 0.14, unit * 0.5, unit * 0.032);
+    g.beginPath(); g.arc(W * 0.93, H * 0.9, unit * 0.2, 0, Math.PI * 2); g.fill();
+  } else if (theme.back === "rays") {
+    g.fillStyle = vg.rgba(accent, 0.2);
+    for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, far, a, a + Math.PI / 22); g.fill(); }
+    g.fillStyle = other;
+    for (let i = 0; i < 12; i++) star(g, r() * W, i % 2 ? r() * H * 0.1 : H - r() * H * 0.12, unit * (0.012 + r() * 0.018));
+  } else if (theme.back === "wedges") {
+    g.fillStyle = accent; trace(g, [[0, H * 0.74], [W, H * 0.5], [W, H * 0.66], [0, H * 0.9]]); g.fill();
+    g.fillStyle = vg.rgba(INK, 0.85); trace(g, [[0, 0], [W * 0.34, 0], [0, H * 0.2]]); g.fill();
+    g.beginPath(); g.arc(W * 0.88, H * 0.15, unit * 0.14, 0, Math.PI * 2); g.fillStyle = other; g.fill();
+    g.strokeStyle = vg.rgba(INK, 0.4); g.lineWidth = unit * 0.006; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(W * 0.45 + i * unit * 0.05, H); g.lineTo(W, H * 0.72 + i * unit * 0.05); g.stroke(); }
+  } else if (theme.back === "waves") {
+    [accent, other, B, C].forEach((colour, i) => {
+      g.strokeStyle = colour; g.lineWidth = unit * 0.05; g.beginPath();
+      for (let x = -unit * 0.05; x <= W + unit * 0.05; x += unit * 0.02) { const y = H * 0.84 + i * unit * 0.056 + Math.sin(x / (unit * 0.16) + 1) * unit * 0.035; x < 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.stroke();
+      g.beginPath(); g.arc(W, 0, unit * (0.1 + i * 0.062), 0, Math.PI * 2); g.stroke();
+    });
+  } else if (theme.back === "xerox") {
+    g.fillStyle = vg.rgba(INK, 0.9); trace(g, jagged(r, -20, H * 0.8, W + 40, H * 0.3, 2.5)); g.fill();
+    g.fillStyle = accent; trace(g, jagged(r, W * 0.55, -20, W * 0.55, H * 0.13, 2.5)); g.fill();
+    g.strokeStyle = INK; g.lineWidth = unit * 0.008; g.lineCap = "round";
+    for (let i = 0; i < 3; i++) { const x = r() * W * 0.7, y = H * (0.04 + r() * 0.05); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + unit * 0.1, y - unit * 0.05, x + unit * 0.22, y + unit * 0.01); g.stroke(); }
+    g.fillStyle = g.createPattern(noise(key + 9, 0.6, "0,0,0"), "repeat"); g.globalAlpha = 0.5; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  } else if (theme.back === "columns") {
+    const cols = landscape ? 5 : 3, cw = (W - M * (cols + 1) * 0.5) / cols;
+    g.fillStyle = vg.rgba(INK, 0.13);
+    for (let i = 0; i < cols; i++) for (let y = M; y < H - M; y += unit * 0.019) g.fillRect(M * 0.5 + i * (cw + M * 0.5), y, cw * (r() > 0.88 ? 0.5 : 0.96), unit * 0.006);
+    g.fillStyle = vg.rgba(base, 0.5); g.fillRect(0, 0, W, H);
+    g.fillStyle = INK; g.fillRect(M * 0.5, M * 0.55, W - M, unit * 0.007); g.fillRect(M * 0.5, M * 0.55 + unit * 0.013, W - M, unit * 0.002);
+    g.fillStyle = accent; g.fillRect(M * 0.5, H - M * 0.8, W - M, unit * 0.012);
+  } else if (theme.back === "orbits") {
+    g.strokeStyle = vg.rgba(vg.contrast(base, INK) > 2 ? INK : PAPER, 0.35); g.lineWidth = unit * 0.003;
+    for (const [rx, ry, a] of [[0.55, 0.18, -0.4], [0.48, 0.22, 0.5], [0.62, 0.12, 0.1]]) { g.beginPath(); g.ellipse(cx, cy, unit * rx, unit * ry, a, 0, Math.PI * 2); g.stroke(); }
+    for (let i = 0; i < 11; i++) { g.strokeStyle = i % 2 ? accent : other; g.lineWidth = unit * 0.004; burst(g, r() * W, i % 2 ? r() * H * 0.14 : H - r() * H * 0.16, unit * (0.018 + r() * 0.03)); }
+    g.fillStyle = other; g.beginPath(); g.moveTo(W * 0.72, H * 0.95); g.quadraticCurveTo(W * 0.98, H * 0.86, W * 0.97, H * 0.7); g.quadraticCurveTo(W * 0.9, H * 0.86, W * 0.72, H * 0.95); g.fill();
+  } else if (theme.back === "fans") {
+    g.strokeStyle = vg.rgba(A, 0.62); g.lineWidth = unit * 0.0032;
+    for (const [x, y, from, to] of [[W / 2, H, Math.PI, Math.PI * 2], [W / 2, 0, 0, Math.PI]]) {
+      for (let i = 0; i <= 18; i++) { const a = from + ((to - from) * i) / 18; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * unit * 0.3, y + Math.sin(a) * unit * 0.3); g.stroke(); }
+      for (const rad of [0.1, 0.2, 0.3, 0.315]) { g.beginPath(); g.arc(x, y, unit * rad, from, to); g.stroke(); }
+    }
+    for (const inset of [0.028, 0.042]) g.strokeRect(unit * inset, unit * inset, W - unit * inset * 2, H - unit * inset * 2);
+  }
+  g.fillStyle = grainPattern; g.fillRect(0, 0, W, H);
+  return c;
+}
+function star(g, x, y, rad) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? rad * 0.44 : rad; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+function burst(g, x, y, rad) { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, q = i % 2 ? rad * 0.55 : rad; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); g.stroke(); g.beginPath(); g.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, rad * 0.08, 0, Math.PI * 2); g.fillStyle = g.strokeStyle; g.fill(); } }
+
+// ---- layout ---------------------------------------------------------------------------------------------------------------
+const L = portrait
+  ? { kicker: H * 0.15, head: [W / 2, H * 0.19, W - M * 2, H * 0.22], hero: [W / 2, H * 0.575, W * 0.5],
+      art: [W / 2, H * 0.34, W * 0.66], label: [W / 2, H * 0.575, W - M * 2, H * 0.09], line: [W / 2, H * 0.715, W - M * 2, H * 0.1] }
+  : landscape
+    ? { kicker: H * 0.1, head: [W / 2, H * 0.17, W * 0.82, H * 0.3], hero: [W / 2, H * 0.72, H * 0.4],
+        art: [W * 0.27, H * 0.5, H * 0.66], label: [W * 0.68, H * 0.37, W * 0.5, H * 0.2], line: [W * 0.68, H * 0.66, W * 0.5, H * 0.24] }
+    : { kicker: H * 0.09, head: [W / 2, H * 0.14, W - M * 2, H * 0.34], hero: [W / 2, H * 0.74, W * 0.38],
+        art: [W / 2, H * 0.31, W * 0.5], label: [W / 2, H * 0.655, W - M * 2, H * 0.12], line: [W / 2, H * 0.83, W - M * 2, H * 0.14] };
+
+const kickerCard = kicker && card(cased(kicker), { maxWidth: W - M * 2, maxHeight: unit * 0.09, maxSize: unit * 0.038, minSize: unit * 0.026, maxLines: 1, colour: INK, weight: 700, key: 7, label: "kicker" });
+const head = pasteUp(headline, { maxWidth: L.head[2], maxHeight: L.head[3], maxSize: unit * (landscape ? 0.13 : 0.125), minSize: unit * 0.056, maxLines: 4, key: 11, label: "headline" });
+const beatColours = [[A, B, C], [B, C, A], [C, A, B]];
+const bases = theme.back === "xerox" || theme.back === "columns" ? [PAPER, PAPER, PAPER] : gilded || P.theme === "swiss-modern" ? [PAPER, PAPER, PAPER] : [vg.mix(PAPER, B, 0.22), vg.mix(PAPER, C, 0.22), vg.mix(PAPER, A, 0.16)];
+const points = [0, 1, 2].map((i) => {
+  const [a, b] = beatColours[i];
+  return {
+    back: background(bases[i], a, b, 101 + i),
+    art: motif(P.motifs[i], Math.round(L.art[2]), a, b, 201 + i),
+    label: pasteUp(labels[i], { maxWidth: L.label[2], maxHeight: L.label[3], maxSize: unit * 0.105, minSize: unit * 0.048, maxLines: 2, key: 301 + i, label: "label" }),
+    line: card(lines[i], { maxWidth: L.line[2], maxHeight: L.line[3], maxSize: unit * 0.053, minSize: unit * 0.031, maxLines: 3, key: 401 + i, label: "line" }),
+    tape: tape(501 + i),
+  };
+});
+const hookBack = background(PAPER, A, C, 99);
+const hero = motif(P.motifs[0], Math.round(L.hero[2]), A, B, 91);
+
+// The board: all three points together.
+const board = landscape
+  ? { head: [H * 0.08, H * 0.24], size: H * 0.27, at: (i) => [W * (0.2 + i * 0.3), H * 0.52], label: (i) => [W * (0.2 + i * 0.3), H * 0.73], width: W * 0.27, sign: H * 0.89 }
+  : portrait
+    ? { head: [H * 0.14, H * 0.14], size: W * 0.25, at: (i) => [W * 0.25, H * (0.375 + i * 0.13)], label: (i) => [W * 0.66, H * (0.375 + i * 0.13)], width: W * 0.52, sign: H * 0.745 }
+    : { head: [H * 0.07, H * 0.24], size: W * 0.25, at: (i) => [W * (0.2 + i * 0.3), H * 0.52], label: (i) => [W * (0.2 + i * 0.3), H * 0.73], width: W * 0.28, sign: H * 0.89 };
+const boardHead = pasteUp(headline, { maxWidth: W - M * 2, maxHeight: board.head[1], maxSize: unit * 0.085, minSize: unit * 0.042, maxLines: 3, key: 611, label: "headline" });
+const boardBack = background(PAPER, B, A, 111);
+const boardArt = P.motifs.map((m, i) => motif(m, Math.round(board.size), beatColours[i][0], beatColours[i][1], 701 + i));
+const boardLabels = labels.map((s, i) => pasteUp(s, { maxWidth: board.width, maxHeight: unit * 0.13, maxSize: unit * 0.058, minSize: unit * 0.03, maxLines: 2, key: 801 + i, label: "label" }));
+const signCard = signoff && card(signoff, { maxWidth: W - M * 2, maxHeight: unit * 0.1, maxSize: unit * 0.036, minSize: unit * 0.026, maxLines: 2, colour: INK, key: 901, label: "signoff" });
+
+// ---- motion ------------------------------------------------------------------------------------------------------------------
+const intro = vg.clamp(D * 0.18, 2.6, 3.4), outro = vg.clamp(D * 0.19, 2.8, 3.6);
+const beat = (D - intro - outro) / 3;
+if (beat < 2.1) throw new Error(`collage-story: ${D}s is too short to read three points`);
+const STEP = 12;
+
+// A piece slapped down: it arrives big and turned, overshoots and settles.
+function place(image, x, y, t, { rot = 0, from = 0, travel = unit * 0.16, scale = 1 } = {}) {
+  if (t < 0) return;
+  const k = vg.clamp(t / 0.34), e = vg.ease.outBack(k, 2.1);
+  ctx.save();
+  ctx.translate(x + Math.cos(from) * travel * (1 - e), y + Math.sin(from) * travel * (1 - e));
+  ctx.rotate(rot + (1 - e) * 0.16);
+  const s = scale * (1 + (1 - e) * 0.28);
+  ctx.scale(s, s);
+  ctx.globalAlpha = vg.clamp(k * 3.2);
+  ctx.drawImage(image, -image.width / 2, -image.height / 2);
+  ctx.restore();
+}
+function words(block, x, top, t, gap = 0.1) {
+  block.bits.forEach((bit, i) => place(bit.image, x + bit.x, top + bit.y, t - i * gap, { rot: bit.rot, from: bit.from }));
+}
+
+vg.loop((now) => {
+  const t = Math.floor(now * STEP + 1e-6) / STEP;   // pieces move on held drawings
+  const at = (t - intro) / beat, i = Math.floor(at);
+  const phase = at < 0 ? 0 : i < 3 ? i + 1 : 4;
+  const since = phase === 0 ? t : phase === 4 ? t - intro - 3 * beat : t - intro - (phase - 1) * beat;
+  const back = phase === 0 ? hookBack : phase === 4 ? boardBack : points[phase - 1].back;
+  const previous = phase === 0 ? null : phase === 1 ? hookBack : points[Math.min(3, phase - 1) - 1].back;
+
+  const drift = 1 + 0.03 * vg.clamp(phase === 0 ? now / intro : (now - intro) % beat / beat);
+  ctx.save();
+  ctx.translate(W / 2, H / 2); ctx.scale(drift, drift); ctx.translate(-W / 2, -H / 2);
+  // The next sheet is pulled across the last one.
+  const wipe = previous ? vg.ease.outCubic(vg.clamp(since / 0.34)) : 1;
+  if (wipe < 1) ctx.drawImage(previous, 0, 0);
+  ctx.drawImage(back, 0, 0, W * wipe, H, 0, 0, W * wipe, H);
+  if (wipe < 1) { ctx.fillStyle = "rgba(20,12,4,0.25)"; ctx.fillRect(W * wipe, 0, unit * 0.012, H); }
+
+  if (phase === 0) {
+    if (kickerCard) place(kickerCard.image, W / 2, L.kicker, t + 0.2, { rot: -theme.tilt * 0.4, from: Math.PI });
+    // The first word is already down on frame one, so the picture is never empty.
+    words(head, L.head[0], L.head[1], t + 0.34, 0.14);
+    place(hero, L.hero[0], L.hero[1], t - intro * 0.34, { rot: theme.tilt * 0.7, from: Math.PI / 2, travel: unit * 0.4 });
+  } else if (phase < 4) {
+    const p = points[phase - 1], sway = Math.sin(Math.floor(t * 4) * 1.7) * 0.008;
+    const lean = (phase % 2 ? -1 : 1) * theme.tilt * 0.8;
+    place(p.art, L.art[0], L.art[1], since - 0.08, { rot: lean + sway, from: phase % 2 ? Math.PI : 0, travel: unit * 0.5 });
+    const crest = p.art.crest + unit * 0.008;
+    if (theme.torn > 0) place(p.tape, L.art[0] - Math.sin(lean) * crest, L.art[1] + Math.cos(lean) * crest, since - 0.45, { rot: -0.18 + phase * 0.12, travel: 0 });
+    words(p.label, L.label[0], L.label[1] - p.label.height / 2, since - 0.4, 0.12);
+    place(p.line.image, L.line[0], L.line[1], since - 0.85, { rot: (phase % 2 ? 1 : -1) * theme.tilt * 0.2, from: Math.PI / 2 });
+    for (let d = 0; d < 3; d++) {   // where we are in the three
+      ctx.beginPath(); ctx.arc(W / 2 + (d - 1) * unit * 0.045, portrait ? H * 0.135 : unit * 0.055, unit * 0.011, 0, Math.PI * 2);
+      ctx.fillStyle = d === phase - 1 ? INK : vg.rgba(INK, 0.22); ctx.fill();
+    }
+  } else {
+    words(boardHead, W / 2, board.head[0], since - 0.05, 0.05);
+    for (let d = 0; d < 3; d++) {
+      const [x, y] = board.at(d), [lx, ly] = board.label(d);
+      place(boardArt[d], x, y, since - 0.25 - d * 0.22, { rot: (d - 1) * theme.tilt, from: Math.PI / 2 });
+      words(boardLabels[d], lx, ly - boardLabels[d].height / 2, since - 0.4 - d * 0.22, 0.06);
+    }
+    if (signCard) place(signCard.image, W / 2, board.sign, since - 1.2, { from: Math.PI / 2 });
+  }
+  ctx.restore();
+});
+</script>
+</body>
+</html>

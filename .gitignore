@@ -16,3 +16,7 @@ build/
 generated/
 *.produced.json
 renders/
+# Studio's bundled previews are small web copies and are tracked.
+!previews/**
+# Studio interface screenshots (docs/studio/README.md).
+!docs/studio/*.png

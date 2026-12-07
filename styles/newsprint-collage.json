@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "newsprint-collage",
+  "version": "0.1.0",
+  "title": "Newsprint Collage",
+  "aliases": [
+    "newspaper clipping",
+    "press cutting"
+  ],
+  "summary": "Clipped serif scraps over grey column bars and printers' rules with a spot red.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#e4e0d4",
+      "#1c1c1b",
+      "#b8362a",
+      "#b9b4a6",
+      "#6f6c63"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "rules, column bars",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system serif or sans by theme",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "newsprint"
+    }
+  ],
+  "fallbacks": [
+    "editorial-typography",
+    "paper-collage"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

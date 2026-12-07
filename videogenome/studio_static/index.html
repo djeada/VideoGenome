@@ -14,6 +14,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="/static/app.css" />
+    <link rel="stylesheet" href="/static/showcase.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -78,7 +79,7 @@
       aria-label="Close navigation"
     ></button>
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#library" aria-label="VideoGenome Studio home"
+      <a class="brand" href="#home" aria-label="VideoGenome Studio home"
         ><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
         ><span>VideoGenome<small>STUDIO</small></span></a
       >
@@ -87,7 +88,10 @@
       </button>
       <p class="nav-label">WORKSPACE</p>
       <nav class="tabs" aria-label="Main navigation">
-        <button data-view="library" class="tab active" aria-current="page">
+        <button data-view="home" class="tab active" aria-current="page">
+          <svg class="icon"><use href="#i-play" /></svg>Showcase
+        </button>
+        <button data-view="library" class="tab">
           <svg class="icon"><use href="#i-grid" /></svg>Template library<span
             id="nav-library-count"
             class="nav-count"
@@ -103,7 +107,7 @@
           <svg class="icon"><use href="#i-code" /></svg>Motion lab
         </button>
         <button data-view="runs" class="tab">
-          <svg class="icon"><use href="#i-play" /></svg>My renders
+          <svg class="icon"><use href="#i-film" /></svg>My renders
         </button>
         <button data-view="connect" class="tab">
           <svg class="icon"><use href="#i-link" /></svg>Connections
@@ -137,9 +141,18 @@
         </button>
         <div class="breadcrumb">
           Studio <span aria-hidden="true">/</span>
-          <b id="page-title">Template library</b>
+          <b id="page-title">Showcase</b>
         </div>
         <div class="topbar-right">
+          <button
+            type="button"
+            class="motion-toggle"
+            id="motion-toggle"
+            aria-pressed="true"
+            title="Play or pause every preview"
+          >
+            <i aria-hidden="true"></i><span>Motion on</span>
+          </button>
           <span class="local-badge"
             ><span class="status-dot"></span>Made locally. Yours to keep.</span
           ><button
@@ -153,55 +166,139 @@
       </header>
       <main id="main" tabindex="-1">
         <div id="app-error" class="notice bad hidden" role="alert"></div>
-        <section
-          id="view-library"
-          class="view active"
-          aria-labelledby="library-heading"
-        >
-          <div class="library-hero">
-            <div class="hero-copy">
-              <div class="eyebrow">
-                <span class="little-line"></span>BIG IDEAS. A HEAD START.
-              </div>
-              <h1 id="library-heading">
-                Your next great video&#32;<br />starts here<span class="accent"
-                  >.</span
-                >
-              </h1>
+        <section id="view-home" class="view active" aria-labelledby="home-heading">
+          <div class="home-hero">
+            <div class="home-copy">
+              <h1 id="home-heading">Words in.<br />Video out<span class="accent">.</span></h1>
               <p>
-                Expert-designed stories, motion, and sound.&#32;<br />Choose a
-                style. Add your words. Make it yours.
+                Expert-built video classes written as code. Pick one, give it
+                your facts, and get a frame-exact MP4 with sound, measured
+                checks and a receipt, rendered on this machine.
               </p>
               <div class="hero-actions">
-                <button class="btn dark" id="hero-start">
+                <button class="btn primary" id="hero-start">
                   Make your first video
                   <svg class="icon"><use href="#i-arrow" /></svg></button
-                ><span id="library-stats" class="small muted"
-                  >Loading the library…</span
-                >
+                ><button class="btn" id="hero-browse">Browse the library</button>
+              </div>
+              <div class="home-stats" id="home-stats"></div>
+            </div>
+            <div class="stage hidden" id="stage">
+              <div class="stage-screen" id="stage-screen"></div>
+              <div class="stage-bar">
+                <div>
+                  <b id="stage-title"></b><small id="stage-meta"></small>
+                </div>
+                <div class="stage-actions">
+                  <button type="button" class="btn small" id="stage-sound">
+                    Watch with sound</button
+                  ><button type="button" class="btn small primary" id="stage-use">
+                    Use template
+                  </button>
+                </div>
+              </div>
+              <div class="stage-strip" id="stage-strip"></div>
+            </div>
+            <div class="notice warning hidden" id="home-no-media">
+              No moving previews are installed. Build them with
+              <code>python -m tools.studio_media</code> from a source checkout.
+            </div>
+          </div>
+
+          <section class="home-block" id="home-wall" aria-labelledby="wall-heading">
+            <div class="block-heading">
+              <h2 id="wall-heading">Every one of these is rendered output</h2>
+              <p class="muted">
+                Bundled sample jobs, run through the same pipeline your videos
+                use. Select one to watch it with sound.
+              </p>
+            </div>
+            <div class="wall" id="wall"></div>
+          </section>
+
+          <section class="home-block looks-block" id="home-looks" aria-labelledby="looks-heading">
+            <div class="block-heading">
+              <h2 id="looks-heading">One story, many looks</h2>
+              <p class="muted">
+                The look is chosen separately from the story: same captions and
+                timing, a different way of drawing them.
+              </p>
+            </div>
+            <div class="looks">
+              <div class="look-screen" id="look-screen"></div>
+              <div class="look-info">
+                <h3 id="look-title"></h3>
+                <p id="look-summary"></p>
+                <p class="style-truth" id="look-truth"></p>
+                <div class="row">
+                  <button type="button" class="btn primary small" id="look-use">
+                    Make a video in this look</button
+                  ><button type="button" class="text-button" data-view="styles">
+                    See every look
+                  </button>
+                </div>
+                <div class="look-chips" id="look-chips"></div>
               </div>
             </div>
-            <button
-              class="featured-art"
-              id="hero-featured"
-              aria-label="Explore kinetic typography"
-            >
-              <span class="art-grid"></span
-              ><span class="featured-kicker">WORDS IN MOTION / 001</span
-              ><span class="featured-title"
-                >Make<br />some&#32;<br /><em>motion.</em></span
-              ><span class="art-orbit"></span
-              ><span class="featured-footer"
-                ><span><span class="play-disc">▶</span> Kinetic typography</span
-                ><span class="featured-arrow">↗</span></span
-              >
-            </button>
-          </div>
-          <div class="section-heading">
+          </section>
+
+          <section class="home-block" id="home-shapes" aria-labelledby="shapes-heading">
+            <div class="block-heading">
+              <h2 id="shapes-heading">One job, three shapes</h2>
+              <p class="muted">
+                The layout is solved again for each shape, not cropped. Copy,
+                timing and sound are shared.
+              </p>
+            </div>
+            <div class="shapes" id="shapes"></div>
+          </section>
+
+          <section class="home-block" aria-labelledby="how-heading">
+            <div class="block-heading">
+              <h2 id="how-heading">From a brief to a checked video</h2>
+            </div>
+            <ol class="how">
+              <li><b>Brief</b><span>Say who it is for and which facts to use. Names, quotes and numbers are copied from it, never invented.</span></li>
+              <li><b>Copy</b><span>You, a writing model or an agent fill typed slots. The scene measures the text and refuses what cannot fit.</span></li>
+              <li><b>Render</b><span>A virtual clock draws one frame at a time. FFmpeg assembles, masters the loudness and measures the result.</span></li>
+              <li><b>Review</b><span>A contact sheet and receipt record what was checked. Taste and facts stay your call.</span></li>
+            </ol>
+          </section>
+
+          <section class="home-block" id="home-raw" aria-labelledby="raw-heading">
+            <div class="block-heading">
+              <h2 id="raw-heading">Backdrops and sound, also written as code</h2>
+              <p class="muted">Seeded recipes you can tune in the motion lab.</p>
+            </div>
+            <div class="wall compact" id="backdrops"></div>
+            <div class="sounds" id="sounds"></div>
+          </section>
+
+          <section class="home-block" aria-labelledby="ways-heading">
+            <div class="block-heading">
+              <h2 id="ways-heading">Four ways in, one engine</h2>
+            </div>
+            <div class="ways">
+              <button type="button" data-view="make"><b>Studio</b><span>Fill a form or a brief here, with live checks.</span></button>
+              <button type="button" data-view="connect"><b>Agents</b><span>An MCP server: your agent writes, checks, renders and sees frames.</span></button>
+              <button type="button" data-view="connect"><b>Command line</b><span><code>videogenome create</code> goes from a brief to a file.</span></button>
+              <button type="button" data-view="code"><b>Your own code</b><span>Any self-contained HTML animation renders unmodified.</span></button>
+            </div>
+          </section>
+        </section>
+        <section
+          id="view-library"
+          class="view"
+          aria-labelledby="library-heading"
+        >
+          <div class="editor-heading">
             <div>
-              <h2>Find your starting point</h2>
-              <p class="muted small">
-                A creative toolkit, ready for your story.
+              <h1 id="library-heading">
+                Find your starting point<span class="accent">.</span>
+              </h1>
+              <p class="muted">
+                <span id="library-stats">Loading the library…</span> Point at a
+                card to play it.
               </p>
             </div>
             <div class="select-compact">
@@ -327,6 +424,13 @@
             </select>
             <span id="style-count" class="small muted" role="status"></span>
           </div>
+          <div class="compare-tray hidden" id="compare-tray">
+            <div class="compare-heading">
+              <b>Side by side</b>
+              <span class="hint">The same sample copy and clock for every look.</span>
+            </div>
+            <div class="compare-grid" id="compare-grid"></div>
+          </div>
           <div class="grid library-grid" id="styles" aria-live="polite"></div>
         </section>
         <section id="view-make" class="view" aria-labelledby="make-heading">
@@ -450,6 +554,7 @@
                   </button>
                 </div>
                 <div id="make-preview" class="player empty"></div>
+                <p id="make-preview-note" class="hint preview-note"></p>
                 <div id="make-job" class="job hidden" aria-live="polite"></div>
                 <div id="make-deliverables" class="deliverables"></div>
                 <div class="preview-tip" id="preview-tip">
@@ -642,7 +747,17 @@
       <div id="genome-body"></div>
       <h2 id="genome-title" class="sr-only">Style details</h2>
     </dialog>
+    <dialog id="watch-dialog" class="watch" aria-labelledby="watch-title">
+      <div class="dialog-head">
+        <h2 id="watch-title"></h2>
+        <button class="icon-button" id="watch-close" aria-label="Close player">
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="watch-body"></div>
+    </dialog>
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <script src="/static/media.js"></script>
     <script src="/static/app.js"></script>
   </body>
 </html>

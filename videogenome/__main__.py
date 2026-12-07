@@ -339,6 +339,13 @@ def main(argv: list[str] | None = None) -> int:
     capture.add_argument("--timing", choices=["clock", "frame"], default="clock",
                          help="clock (default): ordinary rAF/CSS/timer code on a virtual clock; "
                               "frame: the page defines vgSetup/vgRender")
+    gif = commands.add_parser("gif", help="Write a looping GIF copy of a video (the MP4 stays the master)")
+    gif.add_argument("video", type=Path)
+    gif.add_argument("-o", "--output", type=Path, required=True, help=".gif to write")
+    gif.add_argument("--width", type=int, default=480, help="120-960, never larger than the source (default 480)")
+    gif.add_argument("--fps", type=int, default=12, help="5-25 (default 12)")
+    gif.add_argument("--start", type=float, default=0.0, help="Seconds into the video")
+    gif.add_argument("--seconds", type=float, help="Length, at most 30 (default: to the end, at most 30)")
     fill = commands.add_parser("fill", help="Write a job's text inputs from a brief with the pipeline's writer")
     fill.add_argument("template", help="Template id, or an existing job .json whose text inputs to complete")
     _brief_options(fill)
@@ -465,6 +472,14 @@ def main(argv: list[str] | None = None) -> int:
             return _render_recipe(args)
         if args.command == "capture":
             return _capture(args)
+        if args.command == "gif":
+            from videogenome.gif import export_gif
+            info = export_gif(args.video, args.output, width=args.width, fps=args.fps, start=args.start,
+                              seconds=args.seconds)
+            print(f"Wrote {info['output']} ({info['bytes'] / 1e6:.2f} MB, {info['seconds']}s at {info['fps']} fps)")
+            if info["truncated"]:
+                print("WARNING:  the video is longer than 30s; the GIF holds the first 30s only")
+            return 0
         if args.command == "pipelines":
             for entry in discover_pipelines(args.pipelines):
                 writer = f" writer: {entry['writer']}" if entry.get("writer") else ""

@@ -1,0 +1,717 @@
+<!doctype html>
+<!--
+  Painted story: one original landscape that draws itself in a chosen medium
+  while a title, three captions and a sign-off are set around it.
+
+  Beats at duration D: intro = clamp(D*0.11, 1.6, 2.4) with the underdrawing,
+  three equal beats that paint the far, middle and near parts, then an outro of
+  clamp(D*0.2, 3, 4) holding the finished picture.
+
+  The composition is shared by every medium; each medium has its own way of
+  laying it down (washes, pencil hatching, contact print, tesserae, leaded
+  glass, thread). All of it is a simulation drawn by code: not paint, thread,
+  glass or a photographic process, and not a picture of a real place.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import * as vg from "../../_lib/vg-scene/vg-scene.js";
+
+const { P, W, H, D, unit, seed } = vg.setup({
+  title: "The morning crossing",
+  captions: ["Mist lifts off the far ridge.", "The water holds every colour.", "One boat is already out."],
+  signoff: "", scene: "mountain-lake", medium: "watercolour",
+  palette: ["#f4efe2", "#2c3340", "#b4472f"],
+});
+const ctx = vg.canvas2d();
+const SERIF = 'Georgia, "Liberation Serif", "DejaVu Serif", serif';
+const [PAPER, INK_IN, ACCENT] = P.palette;
+const INK = vg.readable(PAPER, [INK_IN, "#141414", "#f6f1e4"]);
+
+const captions = P.captions.map((s) => String(s).trim());
+const titleText = String(P.title).trim(), signoffText = String(P.signoff || "").trim();
+if (captions.length !== 3 || captions.some((s) => !s) || !titleText) throw new Error("painted-story: give a title and three captions");
+
+const canvasOf = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const R = (key) => vg.rng(seed * 131 + key);
+
+// ---- layout ------------------------------------------------------------------------------------------------
+const portrait = H > W * 1.2, landscape = W > H * 1.2, M = unit * 0.045;
+const box = portrait
+  ? { title: [H * 0.125, H * 0.085], art: [W * 0.055, H * 0.225, W * 0.89, H * 0.44], caption: [H * 0.682, H * 0.075], sign: H * 0.762 }
+  : landscape
+    ? { title: [H * 0.03, H * 0.1], art: [W * 0.045, H * 0.15, W * 0.91, H * 0.67], caption: [H * 0.84, H * 0.09], sign: H * 0.935 }
+    : { title: [H * 0.03, H * 0.1], art: [W * 0.045, H * 0.15, W * 0.91, H * 0.64], caption: [H * 0.81, H * 0.11], sign: H * 0.935 };
+const [AX, AY, AW, AH] = box.art.map(Math.round);
+const U = Math.min(AW, AH);   // sizes of things inside the picture
+
+const fit = (text, max, min, width, height, lines, label, weight = 700) =>
+  vg.fit(ctx, text, { maxSize: max, minSize: min, maxWidth: width, maxHeight: height, maxLines: lines, weight, family: SERIF, leading: 1.18, label });
+const title = fit(titleText, unit * 0.062, unit * 0.036, W - M * 2, box.title[1], 2, "title");
+const capSize = Math.min(...captions.map((c) => fit(c, unit * 0.045, unit * 0.031, W - M * 2.4, box.caption[1], 2, "caption", 400).size));
+const capBlocks = captions.map((c) => fit(c, capSize, unit * 0.031, W - M * 2.4, box.caption[1], 2, "caption", 400));
+const signoff = signoffText && fit(signoffText, unit * 0.026, unit * 0.021, W - M * 2, unit * 0.045, 1, "signoff", 400);
+
+// ---- composition -------------------------------------------------------------------------------------------
+// Three groups, far to near. A mark is an area (filled polygon) or a line.
+// `role` picks a colour and `tone` (0 light .. 1 dark) drives the one-ink media.
+const groups = [[], [], []];
+const circle = (cx, cy, rx, ry = rx, n = 36) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const area = (g, role, tone, pts, more = {}) => groups[g].push({ kind: "area", role, tone, pts, ...more });
+const line = (g, role, tone, pts, width, more = {}) => groups[g].push({ kind: "line", role, tone, pts, width, ...more });
+
+function ridge(r, y0, amp, peaks, base = AH + 4) {
+  const knots = Array.from({ length: peaks * 2 + 1 }, (_, i) => [(i / (peaks * 2)) * AW, y0 + (i % 2 ? -amp * (0.55 + r() * 0.45) : amp * (0.1 + r() * 0.3))]);
+  const pts = [[-4, base], [-4, knots[0][1]]];
+  for (let i = 0; i < knots.length - 1; i++) {
+    const [ax, ay] = knots[i], [bx, by] = knots[i + 1];
+    for (let s = 0; s < 8; s++) {
+      const t = s / 8;
+      pts.push([vg.lerp(ax, bx, t), vg.lerp(ay, by, vg.smooth(t)) + (r() - 0.5) * amp * 0.12]);
+    }
+  }
+  pts.push([AW + 4, knots.at(-1)[1]], [AW + 4, base]);
+  return pts;
+}
+function pine(g, x, y, s, tone, role = "near") {
+  line(g, "dark", 0.9, [[x, y], [x, y - s * 0.95]], s * 0.055);
+  const left = [], right = [];
+  for (let i = 0; i < 6; i++) {
+    const yy = y - s * (0.16 + i * 0.14), w = s * (0.3 - i * 0.042);
+    left.push([x - w, yy], [x - w * 0.35, yy - s * 0.09]);
+    right.unshift([x + w * 0.35, yy - s * 0.09], [x + w, yy]);
+  }
+  area(g, role, tone, [...left, [x, y - s * 1.04], ...right]);
+}
+function crown(g, x, y, s, tone, role) {   // a round-headed tree
+  line(g, "dark", 0.9, [[x, y], [x + s * 0.02, y - s * 0.5]], s * 0.09);
+  for (const [dx, dy, rr] of [[-0.22, -0.55, 0.25], [0.22, -0.58, 0.26], [0, -0.8, 0.3], [0.02, -0.52, 0.26]])
+    area(g, role, tone, circle(x + dx * s, y + dy * s, rr * s, rr * s * 0.88, 22), { foliage: true });
+}
+function bird(g, x, y, s) { line(g, "dark", 0.85, [[x - s, y + s * 0.25], [x - s * 0.45, y - s * 0.2], [x, y + s * 0.1], [x + s * 0.45, y - s * 0.22], [x + s, y + s * 0.18]], s * 0.16); }
+function ripples(g, r, top, bottom, count, role = "light", tone = 0.1) {
+  for (let i = 0; i < count; i++) {
+    const y = vg.lerp(top, bottom, Math.pow(r(), 0.85)), x = r() * AW, len = AW * (0.025 + r() * 0.07) * (0.5 + (y - top) / (bottom - top + 1));
+    line(g, role, tone, [[x - len, y], [x, y - U * 0.004], [x + len, y]], U * 0.0048, { ripple: true });
+  }
+}
+
+const SCENES = {
+  "mountain-lake"() {
+    const r = R(11), shore = AH * 0.6;
+    area(0, "sky", 0.1, rect(-4, -4, AW + 8, shore + 8), { sky: true });
+    area(0, "sun", 0.02, circle(AW * 0.74, AH * 0.17, U * 0.082), { sun: true });
+    area(0, "far", 0.3, ridge(r, AH * 0.43, AH * 0.2, 2, shore));
+    area(0, "mid", 0.5, ridge(r, AH * 0.52, AH * 0.15, 3, shore));
+    area(1, "water", 0.22, rect(-4, shore, AW + 8, AH - shore + 4), { water: true });
+    area(1, "near", 0.66, ridge(r, shore - U * 0.012, U * 0.03, 5, shore + U * 0.012));
+    for (let i = 0; i < 17; i++) pine(1, AW * (0.03 + r() * 0.4), shore + U * 0.008, U * (0.07 + r() * 0.08), 0.72);
+    for (let i = 0; i < 7; i++) pine(1, AW * (0.78 + r() * 0.2), shore + U * 0.008, U * (0.06 + r() * 0.06), 0.7);
+    ripples(1, r, shore + U * 0.04, AH * 0.95, 22);
+    ripples(1, r, shore + U * 0.03, AH * 0.8, 9, "far", 0.45);
+    area(2, "land", 0.7, [[-4, AH * 0.83], [AW * 0.1, AH * 0.81], [AW * 0.24, AH * 0.88], [AW * 0.33, AH * 0.96], [AW * 0.36, AH + 4], [-4, AH + 4]]);
+    pine(2, AW * 0.09, AH * 0.89, U * 0.46, 0.86);
+    pine(2, AW * 0.17, AH * 0.93, U * 0.27, 0.82);
+    const bx = AW * 0.6, by = AH * 0.78, s = U * 0.13;
+    area(2, "accent", 0.74, [[bx - s, by - s * 0.18], [bx + s, by - s * 0.2], [bx + s * 0.62, by + s * 0.17], [bx - s * 0.66, by + s * 0.18]]);
+    line(2, "dark", 0.9, [[bx - s * 0.08, by - s * 0.15], [bx - s * 0.02, by - s * 0.62]], s * 0.11);
+    area(2, "dark", 0.9, circle(bx - s * 0.01, by - s * 0.72, s * 0.11));
+    line(2, "dark", 0.85, [[bx - s * 0.5, by - s * 0.62], [bx + s * 0.5, by + s * 0.28]], s * 0.045);
+    ripples(2, r, by + s * 0.25, by + s * 0.55, 5, "dark", 0.5);
+    for (const [x, y, k] of [[0.42, 0.18, 0.03], [0.49, 0.23, 0.022], [0.36, 0.25, 0.018]]) bird(2, AW * x, AH * y, U * k);
+  },
+  "lighthouse-coast"() {
+    const r = R(23), horizon = AH * 0.55;
+    area(0, "sky", 0.1, rect(-4, -4, AW + 8, horizon + 8), { sky: true });
+    area(0, "sun", 0.02, circle(AW * 0.25, AH * 0.2, U * 0.09), { sun: true });
+    for (const [x, y, s] of [[0.5, 0.16, 0.11], [0.57, 0.15, 0.08], [0.1, 0.34, 0.09]]) area(0, "light", 0.06, circle(AW * x, AH * y, U * s, U * s * 0.3), { soft: true });
+    area(0, "far", 0.32, [[-4, horizon], [AW * 0.06, horizon - AH * 0.07], [AW * 0.18, horizon - AH * 0.04], [AW * 0.3, horizon - AH * 0.085], [AW * 0.46, horizon]]);
+    area(1, "water", 0.4, rect(-4, horizon, AW + 8, AH - horizon + 4), { water: true });
+    ripples(1, r, horizon + U * 0.025, AH * 0.97, 30);
+    const sx = AW * 0.28, sy = AH * 0.68, s = U * 0.17;
+    area(1, "dark", 0.82, [[sx - s * 0.62, sy], [sx + s * 0.62, sy], [sx + s * 0.4, sy + s * 0.18], [sx - s * 0.42, sy + s * 0.18]]);
+    line(1, "dark", 0.9, [[sx, sy], [sx, sy - s * 1.05]], s * 0.035);
+    area(1, "light", 0.04, [[sx + s * 0.045, sy - s * 1.0], [sx + s * 0.52, sy - s * 0.09], [sx + s * 0.045, sy - s * 0.09]]);
+    area(1, "accent", 0.62, [[sx - s * 0.04, sy - s * 0.92], [sx - s * 0.42, sy - s * 0.1], [sx - s * 0.04, sy - s * 0.1]]);
+    area(2, "near", 0.72, [[AW * 0.48, AH + 4], [AW * 0.54, AH * 0.84], [AW * 0.6, AH * 0.74], [AW * 0.68, AH * 0.66], [AW * 0.82, AH * 0.63], [AW * 0.92, AH * 0.66], [AW + 4, AH * 0.64], [AW + 4, AH + 4]]);
+    area(2, "land", 0.52, [[AW * 0.6, AH * 0.74], [AW * 0.68, AH * 0.655], [AW * 0.82, AH * 0.625], [AW * 0.92, AH * 0.655], [AW + 4, AH * 0.635], [AW + 4, AH * 0.72], [AW * 0.84, AH * 0.7], [AW * 0.7, AH * 0.73]]);
+    const lx = AW * 0.8, base = AH * 0.66, h = Math.min(AH * 0.42, U * 0.55), w = h * 0.17;
+    const at = (k) => [w * (1 - k * 0.42), base - h * k];
+    const band = (a, b, role, tone) => { const [wa, ya] = at(a), [wb, yb] = at(b); area(2, role, tone, [[lx - wa / 2, ya], [lx + wa / 2, ya], [lx + wb / 2, yb], [lx - wb / 2, yb]]); };
+    band(0, 0.26, "light", 0.05); band(0.26, 0.48, "accent", 0.68); band(0.48, 0.74, "light", 0.05); band(0.74, 1, "accent", 0.68);
+    const top = base - h;
+    area(2, "dark", 0.88, rect(lx - w * 0.44, top - h * 0.025, w * 0.88, h * 0.03));
+    area(2, "sun", 0.04, rect(lx - w * 0.24, top - h * 0.15, w * 0.48, h * 0.125));
+    area(2, "dark", 0.88, [[lx - w * 0.36, top - h * 0.15], [lx, top - h * 0.25], [lx + w * 0.36, top - h * 0.15]]);
+    for (const side of [-1, 1]) area(2, "sun", 0.08, [[lx + side * w * 0.26, top - h * 0.11], [lx + side * w * 2.5, top - h * 0.2], [lx + side * w * 2.5, top - h * 0.02], [lx + side * w * 0.26, top - h * 0.065]], { soft: true });
+    area(2, "dark", 0.85, rect(lx - w * 0.1, base - h * 0.12, w * 0.2, h * 0.12));
+    for (let i = 0; i < 34; i++) { const x = AW * (0.66 + r() * 0.33), y = AH * (0.68 + r() * 0.06); line(2, "dark", 0.7, [[x - U * 0.006, y - U * 0.022], [x, y], [x + U * 0.009, y - U * 0.027]], U * 0.0042); }
+    ripples(2, r, AH * 0.82, AH * 0.98, 9, "light", 0.04);
+    for (const [x, y, k] of [[0.52, 0.28, 0.034], [0.6, 0.35, 0.025], [0.42, 0.4, 0.019]]) bird(2, AW * x, AH * y, U * k);
+  },
+  "hill-village"() {
+    const r = R(37);
+    area(0, "sky", 0.1, rect(-4, -4, AW + 8, AH * 0.62), { sky: true });
+    area(0, "sun", 0.02, circle(AW * 0.18, AH * 0.18, U * 0.085), { sun: true });
+    for (const [x, y, s] of [[0.62, 0.15, 0.13], [0.7, 0.14, 0.09], [0.42, 0.27, 0.08]]) area(0, "light", 0.06, circle(AW * x, AH * y, U * s, U * s * 0.3), { soft: true });
+    area(0, "far", 0.3, ridge(r, AH * 0.48, AH * 0.12, 2));
+    area(1, "mid", 0.46, ridge(r, AH * 0.58, AH * 0.08, 2));
+    area(1, "land", 0.34, [[-4, AH * 0.68], [AW * 0.2, AH * 0.62], [AW * 0.45, AH * 0.66], [AW * 0.7, AH * 0.6], [AW + 4, AH * 0.65], [AW + 4, AH + 4], [-4, AH + 4]]);
+    const house = (x, y, s, tall = 1) => {
+      area(1, "light", 0.12, rect(x - s / 2, y - s * 0.62 * tall, s, s * 0.62 * tall));
+      area(1, "accent", 0.7, [[x - s * 0.62, y - s * 0.6 * tall], [x, y - s * (0.62 * tall + 0.45)], [x + s * 0.62, y - s * 0.6 * tall]]);
+      area(1, "dark", 0.85, rect(x - s * 0.09, y - s * 0.28, s * 0.18, s * 0.28));
+      for (const side of [-0.3, 0.3]) area(1, "dark", 0.75, rect(x + side * s - s * 0.07, y - s * 0.46 * tall, s * 0.14, s * 0.14));
+    };
+    house(AW * 0.5, AH * 0.665, U * 0.12); house(AW * 0.62, AH * 0.635, U * 0.095); house(AW * 0.75, AH * 0.65, U * 0.13, 1.05);
+    house(AW * 0.9, AH * 0.665, U * 0.09);
+    const cx = AW * 0.665, cy = AH * 0.64, s = U * 0.1;
+    area(1, "light", 0.14, rect(cx - s * 0.2, cy - s * 1.5, s * 0.4, s * 1.5));
+    area(1, "dark", 0.82, [[cx - s * 0.3, cy - s * 1.48], [cx, cy - s * 2.3], [cx + s * 0.3, cy - s * 1.48]]);
+    area(1, "dark", 0.8, circle(cx, cy - s * 1.15, s * 0.1));
+    for (const [x, y, k] of [[0.42, 0.67, 0.09], [0.56, 0.665, 0.07], [0.82, 0.66, 0.085], [0.96, 0.68, 0.11]]) crown(1, AW * x, AH * y, U * k, 0.62, "near");
+    area(2, "near", 0.52, [[-4, AH * 0.78], [AW * 0.25, AH * 0.75], [AW * 0.55, AH * 0.84], [AW * 0.8, AH * 0.8], [AW + 4, AH * 0.83], [AW + 4, AH + 4], [-4, AH + 4]]);
+    area(2, "light", 0.1, [[AW * 0.52, AH * 0.835], [AW * 0.55, AH * 0.84], [AW * 0.5, AH * 0.89], [AW * 0.6, AH * 0.94], [AW * 0.66, AH + 4], [AW * 0.46, AH + 4], [AW * 0.46, AH * 0.94], [AW * 0.4, AH * 0.9]]);
+    crown(2, AW * 0.13, AH * 0.89, U * 0.46, 0.76, "land");
+    for (let i = 0; i < 60; i++) {
+      const x = AW * r(), y = AH * (0.86 + r() * 0.12);
+      if (x > AW * 0.38 && x < AW * 0.67) continue;
+      line(2, "dark", 0.6, [[x, y], [x + (r() - 0.5) * U * 0.012, y - U * 0.03]], U * 0.004);
+      area(2, r() > 0.4 ? "accent" : "sun", 0.3, circle(x, y - U * 0.032, U * 0.009, U * 0.009, 8));
+    }
+    for (const [x, y, k] of [[0.72, 0.22, 0.028], [0.8, 0.29, 0.02]]) bird(2, AW * x, AH * y, U * k);
+  },
+};
+if (!SCENES[P.scene]) throw new Error(`painted-story: unknown scene "${P.scene}"`);
+SCENES[P.scene]();
+
+// ---- colour per medium -----------------------------------------------------------------------------------------
+const HUES = {
+  day: { sky: "#a9c8dc", sun: "#f0b64a", far: "#8ea4bd", mid: "#587a82", water: "#6f9fb4", near: "#3f6b54", land: "#8a9a4e", accent: ACCENT, dark: "#33323a", light: "#f3ead8" },
+  mosaic: { sky: "#7fa8c4", sun: "#e8b23c", far: "#a98f9c", mid: "#5f7f74", water: "#2f6f93", near: "#3d6a45", land: "#9a8a45", accent: ACCENT, dark: "#2b2523", light: "#e8ddc4" },
+  glass: { sky: "#2f6fc4", sun: "#f6b21b", far: "#8a58b0", mid: "#1f8a80", water: "#1d4f9e", near: "#2e8b3c", land: "#b3a02b", accent: ACCENT, dark: "#4a1f2e", light: "#e9e2c9" },
+  thread: { sky: "#b8d3e6", sun: "#f2b33d", far: "#9a9fc4", mid: "#5d8a80", water: "#4d86ab", near: "#3c7347", land: "#92a443", accent: ACCENT, dark: "#38302f", light: "#f6efe0" },
+};
+
+HUES.wash = { sky: "#8cbfe6", sun: "#f2a52e", far: "#8f98cc", mid: "#4b9183", water: "#4797c0", near: "#2c7350", land: "#a3b03c", accent: ACCENT, dark: "#33323a", light: "#f3ead8" };
+
+const trace = (g, pts, closed = true) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (closed) g.closePath(); };
+const strokeLine = (g, m, colour, alpha = 1) => { trace(g, m.pts, false); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = colour; g.globalAlpha = alpha; g.lineWidth = m.width; g.stroke(); g.globalAlpha = 1; };
+// Midpoint displacement: the ragged edge a wet wash or a torn pigment leaves.
+function deform(r, pts, amount, rounds = 2) {
+  let out = pts;
+  for (let k = 0; k < rounds; k++) {
+    const next = [];
+    for (let i = 0; i < out.length; i++) {
+      const a = out[i], b = out[(i + 1) % out.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      next.push(a, [(a[0] + b[0]) / 2 + (r() - 0.5) * len * amount, (a[1] + b[1]) / 2 + (r() - 0.5) * len * amount]);
+    }
+    out = next;
+  }
+  return out;
+}
+const bounds = (pts) => pts.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
+
+function noiseTile(key, size, alpha, colour = [70, 55, 35]) {
+  const c = canvasOf(size, size), g = c.getContext("2d"), img = g.createImageData(size, size), r = R(key);
+  for (let i = 0; i < img.data.length; i += 4) {
+    img.data[i] = colour[0]; img.data[i + 1] = colour[1]; img.data[i + 2] = colour[2];
+    img.data[i + 3] = Math.pow(r(), 2.4) * alpha * 255;
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+function paperOf(w, h, base, key, tooth = 0.16) {
+  const c = canvasOf(w, h), g = c.getContext("2d"), r = R(key);
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  g.fillStyle = g.createPattern(noiseTile(key + 1, 256, tooth), "repeat"); g.fillRect(0, 0, w, h);
+  for (let i = 0; i < (w * h) / 2600; i++) {   // fibres
+    g.strokeStyle = r() > 0.5 ? "rgba(120,100,70,0.10)" : "rgba(255,255,255,0.35)"; g.lineWidth = 1;
+    const x = r() * w, y = r() * h, a = r() * Math.PI;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * unit * 0.008, y + Math.sin(a) * unit * 0.008); g.stroke();
+  }
+  return c;
+}
+
+// ---- washes: watercolour and ink ---------------------------------------------------------------------------
+function watercolour(g, marks, r) {
+  g.globalCompositeOperation = "multiply";
+  for (const m of marks) {
+    const colour = HUES.wash[m.role];
+    if (m.kind === "line") {
+      if (m.role === "light") { g.globalCompositeOperation = "source-over"; strokeLine(g, m, "#fbf8ef", 0.75); g.globalCompositeOperation = "multiply"; }
+      else strokeLine(g, m, vg.mix(colour, "#20232e", 0.2), 0.7);
+      continue;
+    }
+    // Reserve the paper under whatever sits in front, so glazes do not turn to mud.
+    if (!m.sky) {
+      g.globalCompositeOperation = "destination-out";
+      trace(g, m.pts); g.globalAlpha = m.soft ? 0.5 : m.role === "light" ? 0.9 : 0.72; g.fillStyle = "#000"; g.fill(); g.globalAlpha = 1;
+      g.globalCompositeOperation = "multiply";
+    }
+    if (m.role === "light") continue;
+    const [x0, y0, x1, y1] = bounds(m.pts);
+    const wash = g.createLinearGradient(0, y0, 0, y1);
+    const deep = m.sky ? vg.mix(colour, "#5d86b0", 0.4) : vg.mix(colour, "#1f2740", 0.22);
+    wash.addColorStop(0, m.sky ? deep : colour);
+    wash.addColorStop(1, m.sky ? vg.mix(colour, "#f4e2c4", 0.75) : deep);
+    g.fillStyle = wash;
+    const layers = m.soft ? 5 : (x1 - x0) * (y1 - y0) < U * U * 0.002 ? 5 : 11;
+    const loose = m.sky ? 0.03 : 0.12;
+    // Each glaze wanders by a few pixels as a whole, so the edge feathers where they disagree.
+    const wander = m.sky || (x1 - x0) < U * 0.05 ? 0 : U * 0.011;
+    const wet = () => deform(r, wander ? m.pts.map(([x, y]) => [x + (r() - 0.5) * wander, y + (r() - 0.5) * wander]) : m.pts, loose * (0.4 + r()), 3);
+    for (let i = 0; i < layers; i++) { trace(g, wet()); g.globalAlpha = (m.soft ? 0.05 : 0.82 / layers) + 0.014; g.fill(); }
+    g.globalAlpha = m.sky || m.soft ? 0.04 : 0.34;   // pigment pooled at the drying edge
+    g.strokeStyle = deep; g.lineWidth = U * 0.006; g.filter = "blur(1.5px)"; trace(g, wet()); g.stroke(); g.filter = "none";
+    if (!m.soft) {
+      g.save(); trace(g, m.pts); g.clip();
+      for (let i = 0; i < Math.min(70, ((x1 - x0) * (y1 - y0)) / (U * U) * 150); i++) {   // blooms: pigment and clear water
+        const x = vg.lerp(x0, x1, r()), y = vg.lerp(y0, y1, r()), rad = U * (0.015 + r() * 0.07), clear = r() > 0.62;
+        trace(g, deform(r, circle(x, y, rad, rad * 0.62, 9), 0.55, 3)); g.globalCompositeOperation = clear ? "source-over" : "multiply";
+        g.globalAlpha = clear ? 0.07 : 0.075; g.fillStyle = clear ? PAPER : deep; g.fill();
+      }
+      g.globalCompositeOperation = "multiply";
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+  g.globalCompositeOperation = "source-atop";   // granulation: pigment settling in the tooth, soft and coarse
+  const grains = g.createPattern(noiseTile(71, 128, 0.2, [255, 252, 244]), "repeat");
+  grains.setTransform(new DOMMatrix().scale(Math.max(1.6, U / 300)));
+  g.fillStyle = grains; g.fillRect(0, 0, AW, AH);
+  g.globalCompositeOperation = "source-over";
+}
+
+function brush(g, r, pts, width, colour, alpha) {   // tapered bristle stroke with flying white
+  const samples = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.max(2, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+    for (let s = 0; s < n; s++) samples.push([vg.lerp(ax, bx, s / n), vg.lerp(ay, by, s / n)]);
+  }
+  samples.push(pts.at(-1));
+  g.strokeStyle = colour; g.lineCap = "round"; g.lineJoin = "round";
+  const bristles = Math.max(3, Math.min(14, Math.round(width / 1.6)));
+  for (let b = 0; b < bristles; b++) {
+    const off = (b / (bristles - 1) - 0.5) * width, dryFrom = 0.55 + r() * 0.6;
+    g.lineWidth = Math.max(0.7, width / bristles * 1.5);
+    g.globalAlpha = alpha * (0.45 + r() * 0.55);
+    g.beginPath();
+    let pen = false;
+    samples.forEach(([x, y], i) => {
+      const t = i / Math.max(1, samples.length - 1), taper = Math.sin(Math.PI * Math.min(0.98, 0.12 + t * 0.86));
+      const [px, py] = samples[Math.max(0, i - 1)], [nx, ny] = samples[Math.min(samples.length - 1, i + 1)];
+      const len = Math.hypot(nx - px, ny - py) || 1;
+      const qx = x - ((ny - py) / len) * off * taper, qy = y + ((nx - px) / len) * off * taper;
+      const skip = t > dryFrom && r() < 0.35;
+      if (!pen || skip) { g.moveTo(qx, qy); pen = !skip; } else g.lineTo(qx, qy);
+    });
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function inkWash(g, marks, r) {
+  const ink = INK_IN;
+  for (const m of marks) {
+    if (m.sky) continue;   // the sky is bare paper
+    if (m.sun) { trace(g, deform(r, m.pts, 0.05)); g.fillStyle = ACCENT; g.globalAlpha = 0.72; g.fill(); g.globalAlpha = 1; continue; }
+    if (m.kind === "line") {
+      if (m.role === "light") continue;
+      brush(g, r, m.pts, Math.max(2, m.width * (m.role === "far" ? 1 : 1.35)), ink, 0.35 + m.tone * 0.55);
+      continue;
+    }
+    if (m.soft) continue;
+    const [x0, y0, x1, y1] = bounds(m.pts);
+    if (m.foliage) {   // leaves are dabs of a loaded brush, not an outline
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+      g.fillStyle = ink;
+      for (let i = 0; i < 90; i++) {
+        const a = r() * Math.PI * 2, d = Math.sqrt(r());
+        trace(g, deform(r, circle(cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, rx * (0.07 + r() * 0.13), ry * (0.05 + r() * 0.08), 8), 0.5, 1));
+        g.globalAlpha = 0.1 + r() * 0.3; g.fill();
+      }
+      g.globalAlpha = 1;
+      continue;
+    }
+    const big = (x1 - x0) > AW * 0.45;
+    // Mist: whatever lies behind is lifted where this shape begins.
+    g.globalCompositeOperation = "destination-out"; trace(g, m.pts); g.globalAlpha = 0.8; g.fillStyle = "#000"; g.fill();
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+    const strength = m.role === "light" ? 0 : m.role === "water" ? 0.1 : Math.min(0.95, m.tone * 1.05);
+    if (strength > 0) {
+      const wash = g.createLinearGradient(0, y0, 0, big ? Math.min(y1, y0 + AH * 0.2) : y1);
+      wash.addColorStop(0, vg.rgba(ink, strength));
+      wash.addColorStop(1, vg.rgba(ink, big && m.role !== "water" ? strength * 0.06 : strength * 0.7));
+      g.fillStyle = wash;
+      for (let i = 0; i < 4; i++) { trace(g, deform(r, m.pts, 0.045, 2)); g.globalAlpha = 0.34; g.fill(); }
+      g.globalAlpha = 1;
+    }
+    if (m.role !== "water" && m.role !== "sun") {
+      const edge = m.pts.filter(([x, y]) => x > 0 && x < AW && y < y1 - 2);
+      if (big && edge.length > 3) {
+        brush(g, r, edge, U * 0.006, ink, 0.25 + m.tone * 0.5);
+        for (let i = 0; i < 40; i++) {   // moss dots along the ridge
+          const [x, y] = edge[Math.floor(r() * edge.length)];
+          g.beginPath(); g.ellipse(x + (r() - 0.5) * U * 0.02, y + r() * U * 0.03, U * 0.0035 * (0.5 + r()), U * 0.0022, r(), 0, 7);
+          g.fillStyle = ink; g.globalAlpha = 0.2 + r() * 0.4; g.fill();
+        }
+        g.globalAlpha = 1;
+      } else if (!big) brush(g, r, [...m.pts, m.pts[0]], U * 0.0038, ink, 0.35 + m.tone * 0.4);
+    }
+    if (m.role === "accent") { trace(g, deform(r, m.pts, 0.04)); g.fillStyle = ACCENT; g.globalAlpha = 0.7; g.fill(); g.globalAlpha = 1; }
+  }
+}
+
+// ---- pencil ----------------------------------------------------------------------------------------------------
+function pencil(g, marks, r, graphite) {
+  for (const m of marks) {
+    const colour = graphite ? INK_IN : HUES.day[m.role];
+    const dark = graphite ? INK_IN : vg.mix(colour, "#23222c", 0.45);
+    if (m.kind === "line") {
+      if (m.role === "light") { strokeLine(g, m, PAPER, 0.8); continue; }
+      for (let k = 0; k < 3; k++) { const j = { ...m, width: m.width * 0.5, pts: m.pts.map(([x, y]) => [x + (r() - 0.5) * m.width, y + (r() - 0.5) * m.width]) }; strokeLine(g, j, dark, 0.65); }
+      continue;
+    }
+    if (!m.sky) { g.globalCompositeOperation = "destination-out"; trace(g, m.pts); g.globalAlpha = m.soft ? 0.5 : 0.82; g.fillStyle = "#000"; g.fill(); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; }
+    if (m.role === "light") { trace(g, m.pts); g.strokeStyle = vg.rgba(INK_IN, m.soft ? 0.08 : 0.35); g.lineWidth = U * 0.0025; g.stroke(); continue; }
+    const [x0, y0, x1, y1] = bounds(m.pts);
+    const tone = graphite ? (m.sky ? 0.14 : m.sun ? 0.04 : Math.min(1, m.tone * 1.3)) : m.sky ? 0.55 : 0.95;
+    const angle = m.water ? 0.02 : m.sky ? -0.5 : [-0.9, -0.55, 0.9, -1.15, 0.6][Math.floor(r() * 5)];
+    const len = U * (m.sky || m.water ? 0.09 : 0.045), thick = Math.max(1.2, U * 0.0032);
+    const size = (x1 - x0) * (y1 - y0);
+    const passes = tone > 0.75 ? 3 : tone > 0.4 ? 2 : 1;
+    g.save(); trace(g, m.pts); g.clip();
+    for (let p = 0; p < passes; p++) {
+      const a = angle + p * 0.85, count = Math.ceil((size / (len * thick)) * (0.6 + tone * 0.85));
+      for (let i = 0; i < count; i++) {
+        const x = vg.lerp(x0 - len / 2, x1 + len / 2, r()), y = vg.lerp(y0 - len / 2, y1 + len / 2, r()), l = len * (0.5 + r() * 0.7);
+        g.strokeStyle = r() > 0.8 ? dark : colour; g.lineWidth = thick * (0.6 + r() * 0.8); g.lineCap = "round";
+        g.globalAlpha = (graphite ? 0.12 + tone * 0.55 : 0.34 + tone * 0.42) * (0.65 + r() * 0.45);
+        g.beginPath(); g.moveTo(x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2);
+        g.quadraticCurveTo(x + (r() - 0.5) * thick * 2, y + (r() - 0.5) * thick * 2, x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2);
+        g.stroke();
+      }
+    }
+    g.restore(); g.globalAlpha = 1;
+    if (!m.sky && !m.soft) { strokeLine(g, { pts: [...m.pts, m.pts[0]].map(([x, y]) => [x + (r() - 0.5) * thick, y + (r() - 0.5) * thick]), width: thick }, dark, 0.5); }
+  }
+  // Paper tooth: the pigment misses the hollows of the sheet.
+  g.globalCompositeOperation = "destination-out";
+  g.fillStyle = g.createPattern(noiseTile(91, 200, 0.6, [0, 0, 0]), "repeat"); g.fillRect(0, 0, AW, AH);
+  g.globalCompositeOperation = "source-over";
+}
+
+// ---- cyanotype ---------------------------------------------------------------------------------------------------
+// Whatever blocks the light stays pale; the open emulsion turns deep blue.
+function cyanotype(g, marks, r) {
+  for (const m of marks) {
+    if (m.sky) continue;
+    const pale = m.sun || m.role === "light" ? 1 : m.role === "water" ? 0.16 : m.role === "accent" ? 0.9 : 0.12 + m.tone * 0.72;
+    const colour = vg.mix(INK_IN, PAPER, pale);
+    if (m.kind === "line") { g.filter = "blur(0.6px)"; strokeLine(g, m, colour, 0.92); g.filter = "none"; continue; }
+    g.filter = `blur(${m.soft ? U * 0.012 : 1}px)`;
+    trace(g, deform(r, m.pts, 0.012, 1)); g.fillStyle = colour; g.globalAlpha = m.soft ? 0.3 : 1; g.fill();
+    g.filter = "none"; g.globalAlpha = 1;
+    if (!m.soft && !m.sun) { g.strokeStyle = vg.rgba(PAPER, 0.5); g.lineWidth = U * 0.0028; trace(g, m.pts); g.stroke(); }
+  }
+}
+function emulsion(r) {   // brushed sensitiser: deep blue with a ragged, streaked edge
+  const c = canvasOf(AW, AH), g = c.getContext("2d"), pad = U * 0.012;
+  g.fillStyle = INK_IN; g.fillRect(pad, pad, AW - pad * 2, AH - pad * 2);
+  for (let i = 0; i < 150; i++) {
+    const side = Math.floor(r() * 4), along = r(), len = U * (0.06 + r() * 0.2), thick = U * (0.003 + r() * 0.016);
+    const x = side < 2 ? along * AW : side === 2 ? pad + (r() - 0.5) * pad : AW - pad + (r() - 0.5) * pad;
+    const y = side > 1 ? along * AH : side === 0 ? pad + (r() - 0.5) * pad : AH - pad + (r() - 0.5) * pad;
+    g.strokeStyle = INK_IN; g.globalAlpha = 0.3 + r() * 0.6; g.lineWidth = thick; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (side < 2 ? len : 0), y + (side < 2 ? 0 : len)); g.stroke();
+  }
+  g.globalCompositeOperation = "source-atop";
+  for (let i = 0; i < 70; i++) { g.fillStyle = r() > 0.5 ? PAPER : "#000"; g.globalAlpha = 0.035; g.fillRect(r() * AW, 0, U * (0.01 + r() * 0.05), AH); }
+  g.globalAlpha = 1;
+  return c;
+}
+
+// ---- sampled media: mosaic, stained glass, cross-stitch ------------------------------------------------------------
+// The flat colour picture after groups 0..n, and which mark shows at each pixel.
+function flat(n, hues, labels = false) {
+  const c = canvasOf(AW, AH), g = c.getContext("2d", { willReadFrequently: true });
+  let id = 0;
+  for (let k = 0; k <= n; k++) for (const m of groups[k]) {
+    id++;
+    if (m.soft || (m.ripple && hues === HUES.glass)) continue;
+    if (labels && m.kind === "line") continue;
+    const colour = labels ? `rgb(${id & 255},${(id >> 8) & 255},7)` : m.sky ? hues.sky : hues[m.role];
+    if (m.kind === "line") strokeLine(g, { ...m, width: Math.max(m.width, U * 0.011) }, colour);
+    else {
+      trace(g, m.pts);
+      if (m.sky && !labels) { const wash = g.createLinearGradient(0, 0, 0, AH * 0.6); wash.addColorStop(0, vg.mix(hues.sky, "#1d3f6e", 0.35)); wash.addColorStop(1, vg.mix(hues.sky, "#f5d9a8", 0.6)); g.fillStyle = wash; }
+      else g.fillStyle = colour;
+      g.fill();
+    }
+  }
+  return g.getImageData(0, 0, AW, AH).data;
+}
+const hex = (r, g, b) => "#" + [r, g, b].map((v) => Math.round(vg.clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("");
+const shade = (data, i, k) => hex(data[i] + k, data[i + 1] + k, data[i + 2] + k);
+const sweep = (cells, r) => cells.sort((a, b) => (a.x + a.y * 0.6 + a.j) - (b.x + b.y * 0.6 + b.j));
+
+// Tiles to set in each group: only those whose colour that group changes.
+function tiles(step, hues, r, make) {
+  const out = [];
+  let before = null;
+  for (let k = 0; k < 3; k++) {
+    const data = flat(k, hues), cells = [];
+    for (let row = 0; row * step < AH; row++) for (let col = 0; col * step < AW; col++) {
+      const x = col * step, y = row * step;
+      const i = (Math.min(AH - 1, Math.floor(y + step / 2)) * AW + Math.min(AW - 1, Math.floor(x + step / 2))) * 4;
+      if (data[i + 3] < 128) continue;
+      if (before && Math.abs(data[i] - before[i]) + Math.abs(data[i + 1] - before[i + 1]) + Math.abs(data[i + 2] - before[i + 2]) < 18 && before[i + 3] >= 128) continue;
+      cells.push(make(data, i, x, y, r));
+    }
+    out.push(sweep(cells, r));
+    before = data;
+  }
+  return out;
+}
+function mosaicTile(step) {
+  return (data, i, x, y, r) => {
+    const j = () => (r() - 0.5) * step * 0.2, s = step * 0.9;
+    return { x, y, j: r() * step * 5, colour: shade(data, i, (r() - 0.5) * 34),
+             pts: [[x + j(), y + j()], [x + s + j(), y + j()], [x + s + j(), y + s + j()], [x + j(), y + s + j()]] };
+  };
+}
+const drawTessera = (g, c) => {
+  trace(g, c.pts); g.fillStyle = c.colour; g.fill();
+  g.lineWidth = Math.max(1, U * 0.0022); g.lineCap = "round";
+  g.strokeStyle = "rgba(255,255,255,0.38)"; trace(g, [c.pts[3], c.pts[0], c.pts[1]], false); g.stroke();
+  g.strokeStyle = "rgba(0,0,0,0.34)"; trace(g, [c.pts[1], c.pts[2], c.pts[3]], false); g.stroke();
+};
+const stitchCell = (data, i, x, y, r) => ({ x, y, j: r() * 6 + (Math.floor(y / (U * 0.07)) % 2) * U * 0.03, colour: shade(data, i, (r() - 0.5) * 12), lean: (r() - 0.5) * 0.08 });
+const drawStitch = (step) => (g, c) => {
+  const { x, y } = c, a = step * (0.12 + c.lean), b = step * 0.88;
+  g.lineCap = "round";
+  for (const [x0, y0, x1, y1, light] of [[x + a, y + b, x + b, y + a, -26], [x + a, y + a, x + b, y + b, 0]]) {
+    g.strokeStyle = vg.mix(c.colour, "#000000", light ? 0.2 : 0); g.lineWidth = step * 0.34;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = step * 0.09;
+    g.beginPath(); g.moveTo(vg.lerp(x0, x1, 0.2), vg.lerp(y0, y1, 0.2) - step * 0.05); g.lineTo(vg.lerp(x0, x1, 0.75), vg.lerp(y0, y1, 0.75) - step * 0.05); g.stroke();
+  }
+};
+
+// Stained glass: every mark is cut into panes; lead runs along every join.
+function panes(n, r) {
+  const labels = flat(n, HUES.glass, true), colours = flat(n, HUES.glass);
+  const cell = Math.max(20, Math.round(U * 0.085));
+  const cols = Math.ceil(AW / cell) + 1, rows = Math.ceil(AH / cell) + 1;
+  const sr = R(53), sites = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) sites.push([(x + 0.15 + sr() * 0.7) * cell, (y + 0.15 + sr() * 0.7) * cell, (sr() - 0.5) * 56]);
+  const owner = new Int32Array(AW * AH);
+  for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
+    let best = 0, dist = Infinity;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const gx = cx + dx, gy = cy + dy;
+      if (gx < 0 || gy < 0 || gx >= cols || gy >= rows) continue;
+      const s = sites[gy * cols + gx], d = (x - s[0]) ** 2 + (y - s[1]) ** 2;
+      if (d < dist) { dist = d; best = gy * cols + gx; }
+    }
+    const i = (y * AW + x) * 4;
+    owner[y * AW + x] = (labels[i] + labels[i + 1] * 256) * 4096 + best;
+  }
+  const c = canvasOf(AW, AH), g = c.getContext("2d"), img = g.createImageData(AW, AH), lead = Math.max(2, Math.round(U * 0.0045));
+  for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
+    const p = y * AW + x, i = p * 4, me = owner[p], s = sites[me % 4096];
+    const edge = x < lead * 2 || y < lead * 2 || x >= AW - lead * 2 || y >= AH - lead * 2
+      || owner[p - lead] !== me || owner[p + lead] !== me || owner[p - lead * AW] !== me || owner[p + lead * AW] !== me;
+    const glow = 34 - (Math.hypot(x - s[0], y - s[1]) / cell) * 62 + s[2] * 0.6;
+    for (let k = 0; k < 3; k++) img.data[i + k] = edge ? 22 + k * 2 : colours[i + k] + glow;
+    img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  for (let k = 0; k <= n; k++) for (const m of groups[k]) if (m.kind === "line" && !m.ripple) strokeLine(g, { ...m, width: Math.max(lead * 1.4, m.width * 0.8) }, "#171416");
+  return c;
+}
+
+// ---- bake ------------------------------------------------------------------------------------------------------
+const MEDIA = ["ink-wash", "watercolour", "coloured-pencil", "graphite", "cyanotype", "mosaic", "stained-glass", "cross-stitch"];
+if (!MEDIA.includes(P.medium)) throw new Error(`painted-story: unknown medium "${P.medium}"`);
+const tiled = P.medium === "mosaic" || P.medium === "cross-stitch";
+
+const sheet = paperOf(W, H, PAPER, 5, P.medium === "cross-stitch" ? 0.05 : 0.14);
+const ground = canvasOf(AW, AH);   // what lies in the picture area before anything is painted
+{
+  const g = ground.getContext("2d"), r = R(61);
+  if (P.medium === "mosaic") {
+    g.fillStyle = "#b5a78c"; g.fillRect(0, 0, AW, AH);
+    g.fillStyle = g.createPattern(noiseTile(63, 128, 0.5), "repeat"); g.fillRect(0, 0, AW, AH);
+  } else if (P.medium === "cross-stitch") {
+    const step = Math.max(8, Math.round(U / 72));
+    g.fillStyle = vg.mix(PAPER, "#ffffff", 0.4); g.fillRect(0, 0, AW, AH);
+    for (let y = 0; y < AH; y += step) for (let x = 0; x < AW; x += step) {
+      g.fillStyle = "rgba(90,80,60,0.10)"; g.fillRect(x, y, step, 1); g.fillRect(x, y, 1, step);
+      g.fillStyle = "rgba(60,50,35,0.28)"; g.fillRect(x - 1, y - 1, 2.4, 2.4);
+    }
+  } else if (P.medium === "cyanotype") g.drawImage(emulsion(r), 0, 0);
+  else if (P.medium === "stained-glass") { g.fillStyle = "#1b181b"; g.fillRect(0, 0, AW, AH); }
+}
+// The underdrawing: the composition in outline, there from the first frame.
+const sketch = canvasOf(AW, AH);
+{
+  const g = sketch.getContext("2d"), r = R(67);
+  const colour = P.medium === "cyanotype" ? PAPER : P.medium === "stained-glass" ? "#8d8590" : INK_IN;
+  for (const marks of groups) for (const m of marks) {
+    if (m.sky || m.soft || m.water) continue;
+    const pts = (m.kind === "area" ? [...m.pts, m.pts[0]] : m.pts).map(([x, y]) => [x + (r() - 0.5) * U * 0.004, y + (r() - 0.5) * U * 0.004]);
+    strokeLine(g, { pts, width: Math.max(1.4, U * 0.0022) }, colour, 0.4);
+  }
+}
+
+let layers = null, mosaic = null, tileDraw = null;
+if (tiled) {
+  const step = Math.max(8, Math.round(U / (P.medium === "mosaic" ? 52 : 72)));
+  mosaic = tiles(step, P.medium === "mosaic" ? HUES.mosaic : HUES.thread, R(73), P.medium === "mosaic" ? mosaicTile(step) : stitchCell);
+  tileDraw = P.medium === "mosaic" ? drawTessera : drawStitch(step);
+} else if (P.medium === "stained-glass") {
+  layers = [0, 1, 2].map((n) => panes(n, R(79)));
+} else {
+  const paint = { "ink-wash": inkWash, watercolour, "coloured-pencil": (g, m, r) => pencil(g, m, r, false), graphite: (g, m, r) => pencil(g, m, r, true), cyanotype }[P.medium];
+  // Each layer is the picture so far, so later paint can lift what lies behind it.
+  layers = [0, 1, 2].map((n) => {
+    const c = canvasOf(AW, AH), g = c.getContext("2d");
+    for (let k = 0; k <= n; k++) paint(g, groups[k], R(83 + k));
+    if (P.medium === "cyanotype") { g.globalCompositeOperation = "destination-over"; g.drawImage(ground, 0, 0); g.globalCompositeOperation = "destination-in"; g.drawImage(ground, 0, 0); }
+    return c;
+  });
+}
+
+// Reveal paths: wide strokes that sweep the picture, as a brush lays in a passage.
+const strokes = (() => {
+  const r = R(97), out = [], rows = 6, width = (AH / rows) * 1.75;
+  for (let i = 0; i < rows; i++) {
+    const y = ((i + 0.5) / rows) * AH, dir = i % 2 ? -1 : 1, pts = [];
+    for (let k = 0; k <= 12; k++) {
+      const x = dir > 0 ? -width * 0.4 + (k / 12) * (AW + width * 0.8) : AW + width * 0.4 - (k / 12) * (AW + width * 0.8);
+      pts.push([x, y + (r() - 0.5) * (AH / rows) * 0.5]);
+    }
+    out.push({ pts, width });
+  }
+  return out;
+})();
+// The mask is drawn at an eighth of the size: scaling it up gives the soft, wet
+// edge without blurring a full-size canvas on every frame.
+const MASK = 8;
+const mask = canvasOf(AW / MASK, AH / MASK), scratch = canvasOf(AW, AH), under = canvasOf(AW, AH), settled = canvasOf(AW, AH);
+function paintMask(k) {
+  const g = mask.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, mask.width, mask.height);
+  g.setTransform(mask.width / AW, 0, 0, mask.height / AH, 0, 0);
+  const total = k * strokes.length;
+  g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#000";
+  for (let i = 0; i < strokes.length && i < total; i++) {
+    const s = strokes[i], part = Math.min(1, total - i), n = part * (s.pts.length - 1);
+    const pts = s.pts.slice(0, Math.floor(n) + 1);
+    if (Math.floor(n) < s.pts.length - 1) {
+      const a = s.pts[Math.floor(n)], b = s.pts[Math.floor(n) + 1], f = n - Math.floor(n);
+      pts.push([vg.lerp(a[0], b[0], f), vg.lerp(a[1], b[1], f)]);
+    }
+    trace(g, pts, false); g.lineWidth = s.width; g.stroke();
+  }
+}
+
+// ---- timeline ----------------------------------------------------------------------------------------------------
+const intro = vg.clamp(D * 0.11, 1.6, 2.4), outro = vg.clamp(D * 0.2, 3, 4);
+const beat = (D - intro - outro) / 3;
+if (beat < 2.2) throw new Error(`painted-story: ${D}s is too short to read three captions`);
+
+let done = -1, placed = [0, 0, 0];
+function settle(upTo) {   // merge finished groups so a frame composites at most one live layer
+  while (done < upTo) {
+    done++;
+    const g = settled.getContext("2d");
+    g.clearRect(0, 0, AW, AH);
+    g.drawImage(layers[done], 0, 0);
+  }
+}
+
+vg.loop((t) => {
+  ctx.drawImage(sheet, 0, 0);
+  const at = (t - intro) / beat, group = Math.floor(at);
+  const finished = at >= 3;
+  // Painting fills the first 82% of each beat; the rest is a breath to read.
+  const k = vg.ease.inOutSine(vg.clamp((at - group) / 0.82));
+  const push = 1 + 0.035 * vg.ease.inOutSine(vg.clamp(t / D));
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(AX, AY, AW, AH); ctx.clip();
+  ctx.translate(AX + AW / 2, AY + AH / 2); ctx.scale(push, push); ctx.translate(-AW / 2, -AH / 2);
+  ctx.drawImage(ground, 0, 0);
+  ctx.drawImage(sketch, 0, 0);
+  if (tiled) {
+    const g = settled.getContext("2d");
+    for (let n = 0; n < 3; n++) {
+      const share = n < group || finished ? 1 : n === group && at >= 0 ? k : 0;
+      const want = Math.round(share * mosaic[n].length);
+      for (; placed[n] < want; placed[n]++) tileDraw(g, mosaic[n][placed[n]]);
+    }
+    ctx.drawImage(settled, 0, 0);
+  } else if (at >= 0) {
+    settle(Math.min(2, group - 1));
+    if (finished) ctx.drawImage(settled, 0, 0);
+    else {
+      // Inside the brushed area the new passage replaces the old picture, never doubles it:
+      // scratch = new * mask + old * (1 - mask).
+      paintMask(k);
+      const g = scratch.getContext("2d");
+      g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, AW, AH);
+      g.drawImage(layers[group], 0, 0);
+      g.globalCompositeOperation = "destination-in"; g.drawImage(mask, 0, 0, AW, AH);
+      if (done >= 0) {
+        const u = under.getContext("2d");
+        u.globalCompositeOperation = "source-over"; u.clearRect(0, 0, AW, AH); u.drawImage(settled, 0, 0);
+        u.globalCompositeOperation = "destination-out"; u.drawImage(mask, 0, 0, AW, AH);
+        g.globalCompositeOperation = "lighter"; g.drawImage(under, 0, 0);
+      }
+      ctx.drawImage(scratch, 0, 0);
+    }
+  }
+  if (P.medium === "stained-glass") {   // daylight moving behind the glass
+    const x = AW * (0.2 + 0.6 * vg.clamp(t / D)), light = ctx.createRadialGradient(x, AH * 0.2, 0, x, AH * 0.2, Math.max(AW, AH) * 0.75);
+    light.addColorStop(0, "rgba(255,238,190,0.22)"); light.addColorStop(1, "rgba(10,5,20,0.18)");
+    ctx.fillStyle = light; ctx.fillRect(0, 0, AW, AH);
+  }
+  ctx.restore();
+
+  // Mount, seal and words.
+  ctx.strokeStyle = vg.rgba(INK, 0.28); ctx.lineWidth = Math.max(1.5, unit * 0.0022); ctx.strokeRect(AX, AY, AW, AH);
+  if (P.medium === "ink-wash" && at >= 3) {
+    const s = unit * 0.05, x = AX + AW - s * 1.7, y = AY + AH - s * 1.7, k2 = vg.ease.outBack(vg.clamp((at - 3) * beat / 0.4));
+    ctx.save(); ctx.translate(x + s / 2, y + s / 2); ctx.scale(k2, k2);
+    ctx.fillStyle = ACCENT; vg.roundRect(ctx, -s / 2, -s / 2, s, s, s * 0.12); ctx.fill();
+    ctx.strokeStyle = PAPER; ctx.lineWidth = s * 0.07;
+    ctx.strokeRect(-s * 0.32, -s * 0.32, s * 0.64, s * 0.64);
+    ctx.beginPath(); ctx.moveTo(-s * 0.18, -s * 0.12); ctx.lineTo(s * 0.18, -s * 0.12); ctx.moveTo(0, -s * 0.2); ctx.lineTo(0, s * 0.22); ctx.moveTo(-s * 0.2, s * 0.08); ctx.lineTo(s * 0.2, s * 0.14); ctx.stroke();
+    ctx.restore();
+  }
+  const titleY = box.title[0] + (box.title[1] - title.height) / 2;
+  vg.drawLines(ctx, title, W / 2, titleY, { color: INK, align: "center" });
+  const shown = Math.min(2, group);
+  if (at >= 0) {
+    const local = (at - shown) * beat;
+    vg.drawLines(ctx, capBlocks[shown], W / 2, box.caption[0] + (box.caption[1] - capBlocks[shown].height) / 2,
+                 { color: INK, align: "center", alpha: vg.clamp(local / 0.45) });
+  } else {
+    ctx.fillStyle = ACCENT;
+    const w = unit * 0.14 * vg.ease.outCubic(vg.clamp(t / 0.8));
+    ctx.fillRect(W / 2 - w / 2, box.caption[0] + box.caption[1] / 2, w, unit * 0.006);
+  }
+  if (signoff && finished) vg.drawLines(ctx, signoff, W / 2, box.sign, { color: INK, align: "center", alpha: vg.clamp((at - 3) * beat / 0.6) * 0.82 });
+});
+</script>
+</body>
+</html>

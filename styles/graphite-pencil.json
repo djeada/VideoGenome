@@ -1,0 +1,51 @@
+{
+  "style_schema": "0.1.0",
+  "id": "graphite-pencil",
+  "version": "0.1.0",
+  "title": "Graphite Pencil",
+  "aliases": [
+    "pencil drawing",
+    "graphite sketch"
+  ],
+  "summary": "A monochrome pencil landscape built up from hatching, darkest in the foreground.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "A simulation of graphite pencil drawn by code; not made with real materials and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#f1efe9",
+      "#26272b",
+      "#8d3a2c"
+    ],
+    "materials": "graphite on paper",
+    "texture": "layered hatching and tooth",
+    "lighting": "flat daylight",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "graphite"
+    }
+  ],
+  "fallbacks": [
+    "line-art",
+    "notebook-doodle"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

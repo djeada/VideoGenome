@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### Studio shows what it makes
+- New landing page, **Showcase**: bundled renders playing, one story in many
+  looks, one job in three shapes, backdrops and sounds.
+- Library cards, style cards, the editor, the recipe lab and My renders play
+  video instead of showing stills or illustrations. Entries with no render say why.
+- Looks are chosen from pictures, and up to four can be compared side by side.
+- `previews/` ships with the package (about 17 MB), made by
+  `python -m tools.studio_media` and served through an authenticated `/media/` route.
+- `videogenome gif`, and a GIF button on finished videos in Studio.
+- Faster library and style pages: template descriptions are cached.
+- README: a recording of the Studio and grids of the new looks.
+
+### Picture that draws itself (a slice of #19)
+- New class `painted-story`: recipe `scene.painted-story` and template
+  `social.painted-story` (18 s; 9:16, 16:9, 1:1). Three invented landscapes in
+  eight simulated media, with styles for each: watercolour draw-on, ink wash,
+  coloured pencil, graphite, cyanotype, mosaic, stained glass, cross-stitch.
+  It cannot paint a supplied subject, portrait or real place.
+
+### Editorial paper collage (a slice of #18)
+- New class `collage-story`: recipe `scene.collage-story` and template
+  `social.collage-story` (18 s; 9:16, 16:9, 1:1). A pasted-up headline, three
+  points with code-drawn die-cut illustrations and a closing board, in eight
+  design languages with styles for each. It does not use photographs;
+  `collage-motion` stays described only.
+
 ### Cutaway explainer: narrated scene templates
 - New class `cutaway-explainer`: recipe `scene.cutaway-explainer` and template
   `educational.cutaway-explainer` (9:16, 58 s). A narrated reel that cuts a

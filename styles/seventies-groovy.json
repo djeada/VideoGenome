@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "seventies-groovy",
+  "version": "0.1.0",
+  "title": "1970s Groovy",
+  "aliases": [
+    "70s retro",
+    "groovy stripes"
+  ],
+  "summary": "Warm wavy stripes, concentric rings and soft serif type.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#f4e3c1",
+      "#43261a",
+      "#d9622b",
+      "#e9a93b",
+      "#2f7d74"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "stripes, rings",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system serif or sans by theme",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "seventies-groovy"
+    }
+  ],
+  "fallbacks": [
+    "american-retro",
+    "paper-collage"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

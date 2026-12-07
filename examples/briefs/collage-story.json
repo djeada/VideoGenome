@@ -1,0 +1,28 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for social.collage-story: three short promos or lists and one with nothing to say.",
+  "briefs": [
+    {
+      "id": "library",
+      "template": "social.collage-story",
+      "brief": "Tell people about the Elm Street Library: borrow tools as well as books, join the Tuesday reading circle, and use the quiet study room. Headline 'More than books'. Sign off 'Elm Street Library'. Swiss modern."
+    },
+    {
+      "id": "water",
+      "template": "social.collage-story",
+      "brief": "Three habits for a hot day from our club newsletter: fill a bottle before you leave, rest in the shade, check on a neighbour. 1970s groovy look."
+    },
+    {
+      "id": "openmic",
+      "template": "social.collage-story",
+      "brief": "Open mic poster as a punk zine: sign up at the door, play two songs, cheer for the next act. Headline 'Your turn'. Sign off 'The Back Room'."
+    },
+    {
+      "id": "no-points",
+      "template": "social.collage-story",
+      "expect": "incomplete",
+      "brief": "We want a cool collage video for our brand.",
+      "note": "No headline or points are given: report them missing rather than inventing claims about a brand."
+    }
+  ]
+}

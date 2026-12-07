@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "punk-zine",
+  "version": "0.1.0",
+  "title": "Punk Zine",
+  "aliases": [
+    "photocopy zine",
+    "ransom note"
+  ],
+  "summary": "Torn, tilted monospace scraps over photocopier noise in black and hot pink.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, print and tape are simulated by code; no photographs, scanned paper or reproduced posters.",
+  "look": {
+    "palette": [
+      "#eceae3",
+      "#0e0e0e",
+      "#ec2f83",
+      "#d9d4c5",
+      "#f0d23c"
+    ],
+    "materials": "cut paper, printed cut-outs and tape",
+    "texture": "torn scraps, toner noise",
+    "lighting": "flat with soft drop shadows",
+    "typography": "system monospace capitals",
+    "framing": "headline, one point per sheet, closing board"
+  },
+  "motion": {
+    "cadence": "pieces on held drawings, 12 per second",
+    "interpolation": "stepped",
+    "easing": "overshoot and settle",
+    "poses": "paste-up, point, board",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.collage-story",
+      "preset": "punk-zine"
+    }
+  ],
+  "fallbacks": [
+    "paper-collage",
+    "comic-panels"
+  ],
+  "limits": [
+    "Exactly three points",
+    "Ten code-drawn cut-outs; no photographs"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond system fonts."
+}

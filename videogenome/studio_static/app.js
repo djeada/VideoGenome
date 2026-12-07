@@ -52,6 +52,7 @@ const FAMILY_NAMES = {
 };
 const LEVEL_LABEL = { template: "Template", code: "Recipe", prompt: "Concept" };
 const VIEW_NAMES = {
+  home: "Showcase",
   library: "Template library",
   styles: "Style gallery",
   make: "Video editor",
@@ -76,8 +77,9 @@ const state = {
   loadSeq: 0,
   checkSeq: 0,
   mode: "manual",
-  view: "library",
+  view: "home",
   loadingTemplate: false,
+  showcase: {},
 };
 let checkTimer, draftTimer, toastTimer;
 function readStorage(key, fallback) {
@@ -136,7 +138,7 @@ function closeNavigation() {
   $("#nav-backdrop").classList.add("hidden");
 }
 function show(view, updateHistory = true) {
-  if (!VIEW_NAMES[view]) view = "library";
+  if (!VIEW_NAMES[view]) view = "home";
   state.view = view;
   document
     .querySelectorAll(".view")
@@ -157,6 +159,7 @@ function show(view, updateHistory = true) {
     if (location.hash !== hash) history.pushState(null, "", hash);
   }
   closeNavigation();
+  if (updateHistory) window.scrollTo(0, 0);
   if (view === "runs") loadRuns();
 }
 document
@@ -196,7 +199,7 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("hashchange", () => route());
 function route() {
   const [view, id] = location.hash.slice(1).split("/");
-  show(view || "library", false);
+  show(view || "home", false);
   if (
     view === "make" &&
     id &&
@@ -319,6 +322,58 @@ function filteredRows() {
         },
   );
 }
+// The row's first bundled or locally rendered clip. A class without one is
+// drawn as an illustration and says why there is nothing to play.
+function rowPreview(row) {
+  const templates = (row.templates || [])
+    .map((id) => [id, row.previews?.[id]])
+    .find(([, m]) => m?.video);
+  if (templates) return { id: templates[0], media: templates[1] };
+  const recipe = Object.entries(row.recipe_previews || {}).find(
+    ([, m]) => m.video || m.audio,
+  );
+  return recipe ? { recipe: recipe[0], media: recipe[1] } : null;
+}
+function libraryThumb(row) {
+  const preview = rowPreview(row);
+  if (preview?.media.video) {
+    const view = clipView(preview.media, {
+      label: `${row.title}: rendered sample`,
+      badge: shapeName(preview.media),
+    });
+    if (preview.media.has_sound)
+      view.append(
+        h(
+          "button",
+          {
+            type: "button",
+            class: "clip-watch",
+            "aria-label": `Watch ${row.title} with sound`,
+            onclick: () => openWatch(row.title, preview.media, preview.id),
+          },
+          "▶ Sound",
+        ),
+      );
+    return view;
+  }
+  if (preview?.media.audio)
+    return h(
+      "div",
+      { class: "clip sound-thumb" },
+      h("img", { src: preview.media.poster, alt: `${row.title}: waveform of a sample` }),
+      h("audio", { src: preview.media.audio, controls: true, preload: "none" }),
+    );
+  return h(
+    "div",
+    { class: "clip unrendered" },
+    styleArt(row),
+    h(
+      "span",
+      { class: "art-label" },
+      row.level === "prompt" ? "PROMPT ONLY · NOT RENDERED" : "NEEDS YOUR MEDIA · NO SAMPLE",
+    ),
+  );
+}
 function updateCounts() {
   $("#nav-library-count").textContent = state.library.length;
   for (const el of document.querySelectorAll("[data-count]")) {
@@ -331,7 +386,7 @@ function updateCounts() {
           : state.library.filter((r) => r.level === key).length;
   }
   $("#library-stats").textContent =
-    `${state.library.filter((r) => r.level === "template").length} template styles. Endless stories.`;
+    `${state.library.filter((r) => r.level === "template").length} classes ready to fill, ${state.library.length} in all.`;
 }
 function renderLibrary() {
   const grid = clear($("#library"));
@@ -357,23 +412,11 @@ function renderLibrary() {
     return;
   }
   for (const row of rows) {
-    const preview = Object.values(row.previews || {}).find((p) => p.poster);
     const thumb = h(
       "div",
       { class: "thumb" },
-      preview
-        ? h("img", {
-            src: preview.poster,
-            alt: `${row.title}: rendered sample`,
-            loading: "lazy",
-          })
-        : styleArt(row),
+      libraryThumb(row),
       h("span", { class: `badge ${row.level}` }, LEVEL_LABEL[row.level]),
-      h(
-        "span",
-        { class: "art-label" },
-        preview ? "RENDERED SAMPLE" : "STYLE ILLUSTRATION",
-      ),
       row.duration_seconds
         ? h(
             "span",
@@ -507,7 +550,13 @@ document.querySelectorAll("#level-filters button").forEach((b) =>
 $("#hero-start").addEventListener("click", () =>
   openTemplate("educational.title-card-sequence"),
 );
-$("#hero-featured").addEventListener("click", () => openGenome("kinetic-type"));
+$("#hero-browse").addEventListener("click", () => show("library"));
+$("#motion-toggle").addEventListener("click", () => setMotion(!motion.on));
+$("#watch-close").addEventListener("click", () => $("#watch-dialog").close());
+$("#watch-dialog").addEventListener("close", () => clear($("#watch-body")));
+$("#watch-dialog").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close();
+});
 function emptyState(title, text, label, action, glyph = "film") {
   return h(
     "div",
@@ -526,8 +575,24 @@ async function openGenome(id) {
       `${LEVEL_LABEL[g.level]} / ${FAMILY_NAMES[g.family] || pretty(g.family)}`;
     $("#genome-title").textContent = g.title;
     const body = clear($("#genome-body"));
+    const preview = rowPreview(row);
+    const art = preview?.media.video
+      ? h(
+          "div",
+          { class: "dialog-art video" },
+          h("video", {
+            src: preview.media.video,
+            poster: preview.media.poster,
+            controls: true,
+            muted: true,
+            loop: true,
+            autoplay: motion.on,
+            playsinline: true,
+          }),
+        )
+      : h("div", { class: "dialog-art" }, styleArt(row));
     body.append(
-      h("div", { class: "dialog-art" }, styleArt(row)),
+      art,
       h("h3", { class: "dialog-title" }, g.title),
       h("p", { class: "dialog-description" }, g.summary),
       h(
@@ -609,6 +674,9 @@ async function openGenome(id) {
   }
 }
 $("#genome-close").addEventListener("click", () => $("#genome-dialog").close());
+$("#genome-dialog").addEventListener("close", () =>
+  $("#genome-body video")?.pause(),
+);
 $("#genome-dialog").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) {
     const r = e.currentTarget.getBoundingClientRect();
@@ -691,6 +759,20 @@ function renderStyles() {
           icon("arrow"),
         ),
       );
+    if (s.preview?.video)
+      actions.append(
+        h(
+          "button",
+          {
+            type: "button",
+            class: "text-button",
+            dataset: { compare: s.id },
+            "aria-pressed": String(compare.has(s.id)),
+            onclick: () => toggleCompare(s.id),
+          },
+          compare.has(s.id) ? "Comparing ✓" : "Compare",
+        ),
+      );
     if (!s.templates.length)
       actions.append(
         h("span", { class: "hint" }, "Nearest:"),
@@ -709,7 +791,9 @@ function renderStyles() {
         h(
           "div",
           { class: "thumb" },
-          s.still
+          s.preview?.video
+            ? clipView(s.preview, { label: `${s.title}: sample`, fit: "cover" })
+            : s.still
             ? h("img", {
                 src: s.still,
                 alt: `${s.title}: sample still`,
@@ -902,29 +986,7 @@ async function loadTemplate(id) {
     $("#preview-title").textContent = d.title;
     $("#preview-format").textContent =
       `${d.output.aspect_ratio} · ${d.duration_seconds}s`;
-    const player = clear($("#make-preview"));
-    if (t.preview?.video) {
-      player.classList.remove("empty");
-      player.append(
-        h("video", {
-          src: t.preview.video,
-          controls: true,
-          muted: true,
-          playsinline: true,
-          poster: t.preview.poster || null,
-        }),
-      );
-    } else {
-      player.classList.add("empty");
-      player.append(
-        h("div", { class: "poster-holder" }, styleArt(rowForTemplate(id))),
-        h(
-          "div",
-          { class: "empty-description" },
-          "Style illustration · Your rendered video will appear here.",
-        ),
-      );
-    }
+    showSample(t);
     $("#preview-tip").classList.remove("hidden");
     if (t.sample_inputs && t.renders_from_text_alone && !t.preview?.video)
       info.append(
@@ -974,6 +1036,92 @@ async function loadTemplate(id) {
       updateActions();
     }
   }
+}
+// The editor's player before a render: the template's own sample, or the sample
+// of the look just chosen. The note below says which of the two is playing.
+function playSample(media, note) {
+  const player = clear($("#make-preview"));
+  player.classList.remove("empty");
+  const video = h("video", {
+    src: media.video,
+    poster: media.poster || null,
+    controls: true,
+    loop: true,
+    playsinline: true,
+    autoplay: motion.on,
+  });
+  video.muted = true;
+  player.append(video);
+  $("#make-preview-note").textContent = note;
+}
+function showSample(t) {
+  if (t.preview?.video) {
+    playSample(
+      t.preview,
+      "A sample of this template with its example copy, not yours. Unmute to hear it.",
+    );
+    return;
+  }
+  const player = clear($("#make-preview"));
+  player.classList.add("empty");
+  player.append(
+    h("div", { class: "poster-holder" }, styleArt(rowForTemplate(t.descriptor.id))),
+    h(
+      "div",
+      { class: "empty-description" },
+      "Style illustration · Your rendered video will appear here.",
+    ),
+  );
+  $("#make-preview-note").textContent = "";
+}
+// Looks of an enum slot that have a style sample or a recipe palette to show.
+function lookChoices(name, contract) {
+  if (!contract.enum || !state.template) return [];
+  const id = state.template.descriptor.id;
+  const choices = contract.enum.map((value) => {
+    const style = state.styles.find((s) =>
+      s.templates.some((t) => t.id === id && t.inputs[name] === value),
+    );
+    const palette = style?.look.palette;
+    return { value, style, media: style?.preview, palette };
+  });
+  return choices.some((c) => c.media?.video) ? choices : [];
+}
+function lookPicker(name, contract, select) {
+  const choices = lookChoices(name, contract);
+  if (!choices.length) return null;
+  const group = h("div", {
+    class: "look-picker",
+    role: "group",
+    "aria-label": `${pretty(name)}, shown as samples`,
+  });
+  const mark = () =>
+    group.querySelectorAll("button").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.value === select.value));
+    });
+  for (const { value, style, media } of choices)
+    group.append(
+      h(
+        "button",
+        {
+          type: "button",
+          dataset: { value: JSON.stringify(value) },
+          onclick: () => {
+            select.value = JSON.stringify(value);
+            select.dispatchEvent(new Event("change"));
+            if (media?.video && !$("#step-render").classList.contains("active"))
+              playSample(media, `The ${style.title} look with shared sample copy, not yours.`);
+          },
+        },
+        media?.poster
+          ? h("img", { src: media.poster, alt: "", loading: "lazy" })
+          : h("span", { class: "look-blank", "aria-hidden": "true" }),
+        h("span", {}, style?.title || pretty(value)),
+      ),
+    );
+  select.addEventListener("change", mark);
+  queueMicrotask(mark);
+  return group;
 }
 function renderSlots(slots, values) {
   const form = clear($("#slots"));
@@ -1094,6 +1242,7 @@ function renderSlots(slots, values) {
         ),
         h("span", { class: "hint", id: `hint-${name}` }, c.description),
         input,
+        lookPicker(name, c, input),
         count,
         h("span", { class: "issue", id: `issue-${name}` }),
         c.uses?.length
@@ -1491,7 +1640,10 @@ function resultView(result, player, panel, shown = 0) {
       "A successful render still needs your creative and factual review.",
     ),
   );
+  if (result.run && /\.mp4(?:$|\?)/i.test(url))
+    target.append(gifControl(result.run, result.formatRows?.[result.shown]?.format));
   if (panel.id === "make-job") {
+    $("#make-preview-note").textContent = "Your render. Unmute to hear it.";
     $("#make-output").classList.remove("mobile-collapsed");
     $("#preview-toggle").textContent = "Hide preview";
     $("#preview-toggle").setAttribute("aria-expanded", "true");
@@ -1500,6 +1652,48 @@ function resultView(result, player, panel, shown = 0) {
     $("#step-customize").classList.add("done");
     $("#step-render").classList.add("active");
   }
+}
+// A GIF is a small silent copy for places that do not play video.
+function gifControl(run, format) {
+  const status = h("span", { class: "hint", role: "status" });
+  const part = h(
+    "select",
+    { "aria-label": "Part of the video to put in the GIF" },
+    h("option", { value: "first" }, "First 6 seconds"),
+    h("option", { value: "last" }, "Last 6 seconds"),
+    h("option", { value: "all" }, "Whole video (large file)"),
+  );
+  const button = h(
+    "button",
+    {
+      type: "button",
+      class: "btn small",
+      onclick: async () => {
+        button.disabled = true;
+        status.textContent = "Making a GIF…";
+        try {
+          const { job } = await api("gif", { run, part: part.value, ...(format ? { format } : {}) });
+          let record;
+          do {
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            record = await api(`jobs/${job}`);
+          } while (record.status === "queued" || record.status === "running");
+          if (record.status === "failed") throw new Error(record.error);
+          const { output_url, bytes, truncated } = record.result;
+          clear(status).append(
+            h("a", { href: output_url, download: "" }, `Download GIF (${(bytes / 1e6).toFixed(1)} MB)`),
+            truncated ? " · first 30 seconds only" : " · no sound",
+          );
+        } catch (e) {
+          status.textContent = e.message;
+        } finally {
+          button.disabled = false;
+        }
+      },
+    },
+    "Make a GIF",
+  );
+  return h("div", { class: "gif-control" }, part, button, status);
 }
 async function runOperation(zone, work) {
   if (state.busy[zone]) return;
@@ -1615,6 +1809,24 @@ function loadRecipe(id) {
   const recipe = state.recipes.find((r) => r.id === id);
   if (!recipe) return;
   $("#recipe-info").textContent = recipe.description;
+  const sample = state.showcase.recipes?.[id];
+  const player = $("#code-preview");
+  if (!state.busy.code && !$("#code-deliverables").childElementCount) {
+    clear(player).classList.toggle("empty", !sample?.video);
+    if (sample?.video) {
+      const video = h("video", {
+        src: sample.video,
+        poster: sample.poster,
+        controls: true,
+        loop: true,
+        playsinline: true,
+        autoplay: motion.on,
+      });
+      video.muted = true;
+      player.append(video);
+    } else if (sample?.audio)
+      player.append(h("audio", { src: sample.audio, controls: true }));
+  }
   clear($("#recipe-preset")).append(
     h("option", { value: "" }, "Original look"),
     ...recipe.presets.map((p) => h("option", { value: p }, pretty(p))),
@@ -1867,7 +2079,12 @@ function renderRuns() {
     const thumb = h(
       "div",
       { class: "thumb" },
-      r.poster_url
+      r.output_url?.endsWith(".mp4")
+        ? clipView(
+            { video: r.output_url, poster: r.poster_url || r.contact_sheet_url },
+            { label: `Rendered ${row.title || r.kind}` },
+          )
+        : r.poster_url
         ? h("img", {
             src: r.poster_url,
             alt: `Rendered ${row.title || r.kind}`,
@@ -1943,6 +2160,7 @@ function renderRuns() {
                   )
                 : null,
           ),
+          r.output_url?.endsWith(".mp4") ? gifControl(r.run) : null,
         ),
       ),
     );
@@ -2064,21 +2282,27 @@ function renderConnect() {
   );
 }
 async function refreshLibrary() {
-  state.library = await api("library");
+  [state.library, state.showcase] = await Promise.all([
+    api("library"),
+    api("showcase"),
+  ]);
   buildFamilies();
   renderLibrary();
 }
 async function boot() {
   try {
     state.info = await api("state");
-    [state.templates, state.recipes, state.library, state.styles] =
+    [state.templates, state.recipes, state.library, state.styles, state.showcase] =
       await Promise.all([
         api("templates"),
         api("recipes"),
         api("library"),
         api("styles"),
+        api("showcase"),
       ]);
+    setMotion(motionPreference(), false);
     renderStyles();
+    renderShowcase();
     const stored = readStorage("vg-studio-saved", []);
     state.saved = new Set(
       (Array.isArray(stored) ? stored : []).filter((id) =>
@@ -2140,7 +2364,7 @@ async function boot() {
     );
     // Read the hash again: the person may have changed view while this loaded.
     const [current] = location.hash.slice(1).split("/");
-    show(VIEW_NAMES[current] ? current : "library", false);
+    show(VIEW_NAMES[current] ? current : "home", false);
   } catch (e) {
     $("#workspace-status").textContent = "Connection needs attention";
     const panel = clear($("#app-error"));
