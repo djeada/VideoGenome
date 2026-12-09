@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "canvas-board",
+  "version": "0.1.0",
+  "title": "Canvas Board",
+  "aliases": [
+    "infinite canvas",
+    "whiteboard canvas"
+  ],
+  "summary": "Cards, arrows and sticky notes laid out on a pannable canvas, the camera moving from card to card.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, showing an invented board.",
+  "look": {
+    "materials": "flat cards on a dotted ground",
+    "texture": "light shadow, dot grid",
+    "lighting": "none",
+    "typography": "rounded sans",
+    "framing": "large canvas with camera moves",
+    "palette": [
+      "#f7f7f4",
+      "#262a36",
+      "#ffd166",
+      "#6aa7ff"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "sketchnote",
+    "icon-flow-diagram"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Interface is generic and invented; no real product's layout, name or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "pastel-vignette",
+  "version": "0.1.0",
+  "title": "Pastel Vignette",
+  "aliases": [
+    "soft pastel",
+    "chalk pastel portrait"
+  ],
+  "summary": "Powdery soft pastel built up in the centre and fading to bare toned paper at the edges.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation of soft pastel would be drawn by code, not made with real pigment.",
+  "look": {
+    "materials": "soft pastel on toned paper",
+    "texture": "powdery grain, blended centre",
+    "lighting": "soft, diffuse",
+    "typography": "system serif",
+    "framing": "oval vignette fading to paper",
+    "palette": [
+      "#d8cdbb",
+      "#3a3340",
+      "#d98a8a",
+      "#7aa0b8"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "oil-pastel",
+    "coloured-pencil"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A portrait of a real person needs their consent and is not supported by a landscape recipe"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

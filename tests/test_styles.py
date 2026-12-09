@@ -129,11 +129,24 @@ class StyleRegistryTests(unittest.TestCase):
                          {"minimal-counter-story", "whiteboard-explainer", "chalkboard", "swiss-grid", "editorial-typography",
                           "animated-chart"})
         self.assertEqual({r["id"] for r in styles.library(narrative="data", level="prompt")},
-                         {"cut-paper-infographic", "animated-infographic", "live-dashboard", "split-screen-comparison"})
+                         {"cut-paper-infographic", "animated-infographic", "live-dashboard", "split-screen-comparison",
+                          "instrument-panel", "thermal-camera"})
         self.assertEqual([r["id"] for r in styles.library(narrative="journey")], ["animated-route-map"])
         self.assertTrue(all("9:16" in r["formats"] for r in styles.library(aspect="9:16")))
         cheap = styles.library(max_cost=2)
         self.assertTrue(cheap and all(r["seconds_per_output_second"] <= 2 for r in cheap))
+
+    def test_every_claude_drawing_name_is_mapped_and_the_page_is_current(self) -> None:
+        from tools import claude_drawing_map as page
+        mapping = json.loads(page.DATA.read_text(encoding="utf-8"))
+        names = [entry["upstream"] for group in mapping for entry in group["styles"]]
+        self.assertEqual(len(names), 83)
+        self.assertEqual(len(set(names)), 83)
+        self.assertEqual([len(group["styles"]) for group in mapping], [9, 8, 12, 12, 8, 10, 12, 12])
+        known = {style["id"] for style in styles.library()}
+        self.assertEqual({entry["style"] for group in mapping for entry in group["styles"]} - known, set())
+        self.assertEqual(page.PAGE.read_text(encoding="utf-8"), page.build(),
+                         "docs/claude-drawing-map.md is stale: run python -m tools.claude_drawing_map")
 
     def test_two_files_cannot_claim_one_name(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -178,7 +191,10 @@ class StyleRegistryTests(unittest.TestCase):
             row = json.loads(result["content"][0]["text"])
             self.assertEqual(row["templates"][0]["inputs"], {"look": "sketchnote"})
             rows = json.loads(server.call("styles", {"narrative": "history"})["content"][0]["text"])
-            self.assertEqual([r["id"] for r in rows], ["woodcut-print", "archival-documentary"])
+            # Renderable styles come first; the historic media that are only described follow.
+            self.assertEqual([r["id"] for r in rows if r["level"] != "prompt"], ["woodcut-print"])
+            self.assertIn("archival-documentary", [r["id"] for r in rows])
+            self.assertTrue(all(r["level"] == "prompt" for r in rows if r["id"] in ("delft-tiles", "cave-painting")))
             self.assertTrue(server.call("style", {"name": "nope"})["isError"])
 
 

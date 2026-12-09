@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "thermal-camera",
+  "version": "0.1.0",
+  "title": "Thermal Camera",
+  "aliases": [
+    "thermal imaging",
+    "infrared heat map"
+  ],
+  "summary": "False-colour heat view from black through violet and orange to white, with a crosshair and temperature scale.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not an image from a real sensor. Temperatures are invented.",
+  "look": {
+    "materials": "false-colour heat map",
+    "texture": "blocky blur, noise",
+    "lighting": "none",
+    "typography": "overlay monospace",
+    "framing": "crosshair with scale bar",
+    "palette": [
+      "#0a0612",
+      "#7a1fa2",
+      "#ff7a1a",
+      "#fff6c8"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "linear",
+    "easing": "none",
+    "poses": "boot, display, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "explainer",
+    "data"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-neon-3d",
+    "animated-infographic"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Must not be offered as real measurement or evidence"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

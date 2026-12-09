@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "perler-beads",
+  "version": "0.1.0",
+  "title": "Perler Beads",
+  "aliases": [
+    "fuse beads",
+    "bead sprite"
+  ],
+  "summary": "Pixel art built from round fused beads on a pegboard, each pixel a bead with a hole at its centre.",
+  "family": "pixel",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not made from real beads.",
+  "look": {
+    "materials": "fused plastic beads on a pegboard",
+    "texture": "round beads, centre holes, slight melt",
+    "lighting": "soft overhead",
+    "typography": "none or bead letters",
+    "framing": "square pegboard grid",
+    "palette": [
+      "#f4f1ea",
+      "#2a2a33",
+      "#e84a5f",
+      "#2ec4b6"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "pixel-art",
+    "cross-stitch"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

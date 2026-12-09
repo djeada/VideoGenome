@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "dry-brush-blocks",
+  "version": "0.1.0",
+  "title": "Dry-brush Blocks",
+  "aliases": [
+    "dry brush",
+    "dry-brush landscape"
+  ],
+  "summary": "Broad blocks of colour dragged across rough paper so the tooth breaks every stroke into streaks.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A simulation of dry-brush painting drawn by code; not made with real paint and not a picture of a real place.",
+  "look": {
+    "materials": "thick paint dragged on rough paper",
+    "texture": "broken streaks, visible bristle",
+    "lighting": "flat daylight",
+    "typography": "system serif",
+    "framing": "mounted picture",
+    "palette": [
+      "#efe6d2",
+      "#2c2a33",
+      "#c0532f",
+      "#5f8aa3"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "dry-brush"
+    }
+  ],
+  "fallbacks": [
+    "impasto-oil",
+    "gouache"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

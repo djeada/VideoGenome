@@ -172,7 +172,7 @@ def _slot_contracts(blueprint: dict) -> dict[str, dict]:
     for scene in blueprint["scenes"]:
         for shot in scene["shots"]:
             direction = shot["direction"]
-            for key, label in (("text_template", "headline"), ("kicker_template", "small label above the headline")):
+            for key, role in (("text_template", "headline"), ("kicker_template", "small label above the headline")):
                 template = direction.get(key, "")
                 slots = SLOT.findall(template)
                 if not slots:
@@ -183,11 +183,11 @@ def _slot_contracts(blueprint: dict) -> dict[str, dict]:
                     hard = _card_capacity(card, output, card["min_font_size"], kicker) - _literal_length(template)
                     share = f", shared with {', '.join(s for s in slots if s != slots[0])}" if len(set(slots)) > 1 else ""
                     for slot in set(slots):
-                        use(slot, f"{label} of title card {shot['id']} (aim for at most {ideal} characters, "
+                        use(slot, f"{role} of title card {shot['id']} (aim for at most {ideal} characters, "
                                   f"hard limit about {hard}{share})", chars=max(8, hard), on_screen=True)
                 elif shot["kind"] == "motion_graphics":
                     for slot in set(slots):
-                        use(slot, f"{label} on title card {shot['id']} (a few words)", chars=40, on_screen=True)
+                        use(slot, f"{role} on title card {shot['id']} (a few words)", chars=40, on_screen=True)
                 else:
                     for slot in set(slots):
                         use(slot, f"text for {shot['kind']} shot {shot['id']}", chars=300, on_screen=True)

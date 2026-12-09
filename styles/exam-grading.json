@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "exam-grading",
+  "version": "0.1.0",
+  "title": "Exam Grading",
+  "aliases": [
+    "marked exam paper",
+    "red-pen marking"
+  ],
+  "summary": "A page of working marked in red pen: ticks, crosses, circled errors, margin comments and a score at the top.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code. Questions, answers and marks are invented.",
+  "look": {
+    "materials": "red pen over ballpoint on paper",
+    "texture": "pen strokes, ink pressure",
+    "lighting": "desk lamp",
+    "typography": "handwriting",
+    "framing": "exam page",
+    "palette": [
+      "#f8f6ee",
+      "#23358a",
+      "#d92f2f",
+      "#8a8a8a"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "notebook-doodle",
+    "whiteboard-explainer"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Must not show a real student's name or marks"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

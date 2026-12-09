@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+### Six more painted media (a slice of #19)
+- `scene.painted-story` and `social.painted-story` gain **impasto oil** (thick
+  bristle touches with a lit and a shadowed edge over a canvas weave), **gouache**
+  (flat matte planes, a lighter plane inside each form, dry-brushed rims),
+  **oil pastel** (waxy crossing layers on dark paper, tooth showing through),
+  **pen and wash** (ink line with a wash slightly off-register), **dry brush**
+  (broad drags breaking on the paper grain) and **crayon** (bright primaries, fat
+  waxy strokes, white gaps), with styles `impasto-oil`, `gouache`, `oil-pastel`,
+  `pen-and-wash`, `dry-brush-blocks` and `childrens-crayon`. Reviewed frame by frame in
+  16:9, 9:16 and 1:1 on all three landscapes; every medium is now covered by the
+  render-twice determinism test. Sky and water edges are no longer roughened, which
+  had left a gap along the horizon in the opaque media. Simulations only: no real
+  paint or wax, and the landscapes are invented.
+
+### The whole #19 inventory is mapped (P0 of #19)
+- 46 new described-only styles (`styles/*.json`) cover every name on the issue's
+  list of 83 that nothing in the library covered: Jiangnan garden,
+  sunlit greenery, pastel, picture-book looks, ukiyo-e, letterpress, Bauhaus, pop silkscreen,
+  risograph, stencil, sticker and receipt collage, Perler beads, cave and
+  petroglyph, Greek vase, illuminated manuscript, Delft tiles, 1-bit, green-screen
+  CRT, ASCII, synthwave, VHS, cyberpunk, instrument panel, thermal, X-ray, soft 3D,
+  aurora glass, shape morph, pastel, notes and canvas interfaces, lab notebook,
+  exam grading and overlay sheets. Each says what is simulated, what it must not
+  be presented as, and its nearest renderable styles.
+- `docs/claude-drawing-map.md` (built by `python -m tools.claude_drawing_map`)
+  maps all 83 names to a style and its derived level: **34 render today, 49 are
+  described only**. Nothing was copied from the upstream project, whose code was
+  not run. Ancient and historic looks are homages, never artefacts; interface
+  looks are generic and carry no real product's name or layout.
+- Overlaps resolved rather than duplicated: linocut is covered by the woodcut
+  look, ballpoint and sketchbook doodles by notebook doodle.
+
+### Fixes
+- MCP provider: a server that failed or never answered the `initialize` handshake
+  was left running, and finished sessions never closed their pipes (unclosed-file
+  warnings in the tests). Sessions now stop the server in stages (close stdin,
+  terminate, kill), join the readers and close every pipe.
+- Studio: a percent-encoded NUL byte in `/files/`, `/media/` or `/static/` URLs
+  raised inside the handler and dropped the connection; it now answers 404.
+  `/static/` paths are now percent-decoded like the other file routes.
+- Removed unused imports and loop variables that shadowed the `label` helper.
+
 ### Studio shows what it makes
 - New landing page, **Showcase**: bundled renders playing, one story in many
   looks, one job in three shapes, backdrops and sounds.

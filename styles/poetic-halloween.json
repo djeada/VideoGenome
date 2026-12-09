@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "poetic-halloween",
+  "version": "0.1.0",
+  "title": "Poetic Halloween",
+  "aliases": [
+    "gentle halloween",
+    "autumn night illustration"
+  ],
+  "summary": "Autumn night scenes with round moons, bare trees, pumpkins and friendly ghosts in muted orange and plum.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code. Seasonal and friendly, not horror.",
+  "look": {
+    "materials": "soft paint on dark paper",
+    "texture": "grain, glowing lamps",
+    "lighting": "moonlight and lantern glow",
+    "typography": "friendly serif",
+    "framing": "full page with margin",
+    "palette": [
+      "#2a2236",
+      "#f4e6c8",
+      "#e8892b",
+      "#7a5fa3"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "watercolour-storybook",
+    "oil-pastel"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

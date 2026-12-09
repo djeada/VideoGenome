@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 
 from videogenome.compiler import ProductionError, find_template, read_json
 from videogenome.resources import DATA_ROOT

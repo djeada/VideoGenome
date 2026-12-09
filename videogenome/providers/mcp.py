@@ -56,8 +56,10 @@ class _StdioSession:
             raise PluginError(f"{label}: cannot start MCP server {argv[0]}: {exc}") from exc
         self.messages: queue.Queue = queue.Queue()
         self.stderr: list[str] = []
-        threading.Thread(target=self._read, daemon=True).start()
-        threading.Thread(target=lambda: self.stderr.extend(self.process.stderr), daemon=True).start()
+        self.threads = [threading.Thread(target=self._read, daemon=True),
+                        threading.Thread(target=lambda: self.stderr.extend(self.process.stderr), daemon=True)]
+        for thread in self.threads:
+            thread.start()
         self.next_id = 0
 
     def _read(self) -> None:
@@ -103,11 +105,26 @@ class _StdioSession:
         self._send({"jsonrpc": "2.0", "method": method})
 
     def close(self) -> None:
+        """Stop the server and release every pipe and reader thread; safe to call twice."""
         try:
             self.process.stdin.close()
-            self.process.wait(timeout=10)
-        except (OSError, subprocess.TimeoutExpired):
-            self.process.kill()
+        except OSError:
+            pass
+        for stop in (None, self.process.terminate, self.process.kill):  # Politely, then firmly.
+            if stop:
+                stop()
+            try:
+                self.process.wait(timeout=3)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        for thread in self.threads:  # Readers end at EOF once the child is gone.
+            thread.join(timeout=5)
+        for pipe in (self.process.stdout, self.process.stderr):
+            try:
+                pipe.close()
+            except OSError:
+                pass
 
 
 class MCPProvider(Provider):
@@ -162,9 +179,13 @@ class MCPProvider(Provider):
         argv = [str(part) for part in fill(server["argv"], values)]
         env = {key: str(fill(value, values)) for key, value in server.get("env", {}).items()}
         session = _StdioSession(argv, env, cwd, timeout, f"MCP provider {self.name!r}")
-        session.request("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
-                                       "clientInfo": {"name": "videogenome", "version": __version__}})
-        session.notify("notifications/initialized")
+        try:
+            session.request("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
+                                           "clientInfo": {"name": "videogenome", "version": __version__}})
+            session.notify("notifications/initialized")
+        except BaseException:
+            session.close()  # A failed handshake must not leave the server running.
+            raise
         return session
 
     def generate(self, capability: str, request: dict, workdir: Path) -> Generated:

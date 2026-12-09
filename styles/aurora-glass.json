@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "aurora-glass",
+  "version": "0.1.0",
+  "title": "Aurora Glass",
+  "aliases": [
+    "frosted gradient glass",
+    "glassmorphism"
+  ],
+  "summary": "Frosted translucent panels over drifting aurora-coloured gradients, soft highlights on the edges.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code.",
+  "look": {
+    "materials": "frosted glass over colour gradients",
+    "texture": "blur, edge highlights, grain",
+    "lighting": "self-lit gradient",
+    "typography": "rounded sans",
+    "framing": "stacked panels",
+    "palette": [
+      "#0f1630",
+      "#e8f1ff",
+      "#5de0c4",
+      "#a68bff"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "ui-microinteractions",
+    "minimal-geometric-motion"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Interface is generic and invented; no real product's layout, name or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

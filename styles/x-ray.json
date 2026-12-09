@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "x-ray",
+  "version": "0.1.0",
+  "title": "X-ray",
+  "aliases": [
+    "radiograph",
+    "x-ray film"
+  ],
+  "summary": "Translucent grey-blue structures glowing on a black film, bright where dense, with an annotation strip.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code. Not a medical image; shapes are invented.",
+  "look": {
+    "materials": "inverted density image on film",
+    "texture": "soft glow, film grain",
+    "lighting": "backlit",
+    "typography": "label monospace",
+    "framing": "film frame with annotation strip",
+    "palette": [
+      "#05080c",
+      "#c9dbe8",
+      "#7fa3bd",
+      "#e8f1f7"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "linear",
+    "easing": "none",
+    "poses": "boot, display, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "blueprint",
+    "animated-infographic"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Must not be presented as a real radiograph or used for diagnosis"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

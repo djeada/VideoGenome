@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "pop-silkscreen",
+  "version": "0.1.0",
+  "title": "Pop Silkscreen",
+  "aliases": [
+    "silkscreen pop",
+    "pop art print"
+  ],
+  "summary": "High-contrast tinted images in flat fluorescent inks, misregistered and repeated in a grid.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage drawn by code. Never a copy of a particular artist's work.",
+  "look": {
+    "materials": "flat fluorescent inks on card",
+    "texture": "misregistration, halftone",
+    "lighting": "flat",
+    "typography": "bold sans",
+    "framing": "repeated grid of four",
+    "palette": [
+      "#f4efe6",
+      "#1b1b1f",
+      "#ff3d8b",
+      "#19c3d6"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "comic-panels",
+    "constructivist"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Must not reproduce any real artist's image or a real person's likeness"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

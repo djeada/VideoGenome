@@ -203,9 +203,9 @@ def _card_copy(card: dict, shot: dict, inputs: dict, output: dict) -> dict:
     # Empty title cards are allowed as color pauses, not invented copy.
     text = " ".join(_substitute(direction.get("text_template", ""), inputs).split())
     kicker = " ".join(_substitute(direction.get("kicker_template", ""), inputs).split())
-    for label, copy in (("Text", text), ("Kicker", kicker)):
+    for field, copy in (("Text", text), ("Kicker", kicker)):
         if any(unicodedata.category(char) == "Cc" for char in copy):
-            raise ProductionError(f"{label} for shot {shot['id']!r} contains control characters")
+            raise ProductionError(f"{field} for shot {shot['id']!r} contains control characters")
     try:
         size, lines = fit_copy(card, text, kicker, output)
     except ValueError as exc:

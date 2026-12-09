@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "riso-editorial",
+  "version": "0.1.0",
+  "title": "Risograph Editorial",
+  "aliases": [
+    "risograph",
+    "riso print"
+  ],
+  "summary": "Two or three overprinting spot inks with grain and slight misregistration, used for editorial illustration.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation of risograph printing drawn by code, not a real print.",
+  "look": {
+    "materials": "overprinted spot inks on uncoated paper",
+    "texture": "grain, misregistration, ink pooling",
+    "lighting": "flat",
+    "typography": "grotesque sans",
+    "framing": "editorial column or full sheet",
+    "palette": [
+      "#f5f0e4",
+      "#2a3b8f",
+      "#ff6a5f",
+      "#f2d03b"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "explainer",
+    "promo",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "swiss-modern-collage",
+    "newsprint-collage"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

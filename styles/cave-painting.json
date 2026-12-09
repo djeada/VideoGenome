@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "cave-painting",
+  "version": "0.1.0",
+  "title": "Cave Painting",
+  "aliases": [
+    "prehistoric cave art",
+    "rock art animals"
+  ],
+  "summary": "Animals in ochre and charcoal on rough rock, outlines following the bumps of the wall.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage drawn by code, not a reproduction of any real cave or site.",
+  "look": {
+    "materials": "ochre and charcoal on rock",
+    "texture": "rough relief, smudged outline",
+    "lighting": "torch flicker",
+    "typography": "none",
+    "framing": "rock wall with a cluster of animals",
+    "palette": [
+      "#6b4f3a",
+      "#1a1512",
+      "#c0562e",
+      "#e8c27a"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "history",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "graphite-pencil"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A stylistic homage to a historic medium, not an artefact, and not a claim about any culture or period",
+    "Must not be presented as an artefact or used to represent a living culture"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

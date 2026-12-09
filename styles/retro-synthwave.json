@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "retro-synthwave",
+  "version": "0.1.0",
+  "title": "Retro Synthwave",
+  "aliases": [
+    "synthwave",
+    "outrun neon"
+  ],
+  "summary": "A chrome sun above a glowing perspective grid, magenta and cyan neon on deep violet.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation drawn by code, not a render of a real product or film.",
+  "look": {
+    "materials": "neon on dark violet",
+    "texture": "glow, grid lines, scanlines",
+    "lighting": "self-lit neon",
+    "typography": "italic chrome display",
+    "framing": "horizon with sun and grid",
+    "palette": [
+      "#1a0b2e",
+      "#ff4fd8",
+      "#2ee6ff",
+      "#ffd36b"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-neon-3d",
+    "isometric-pixel-world"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

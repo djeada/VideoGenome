@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "soft-3d",
+  "version": "0.1.0",
+  "title": "Soft 3D",
+  "aliases": [
+    "clay render",
+    "soft plastic 3d"
+  ],
+  "summary": "Rounded inflated shapes in pastel colours with soft shadows and gentle ambient light, like clay or soft plastic.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation by code, not a render from a real 3D package.",
+  "look": {
+    "materials": "soft matte plastic or clay",
+    "texture": "smooth, rounded, soft shadow",
+    "lighting": "large soft light",
+    "typography": "rounded sans",
+    "framing": "single object on a pastel ground",
+    "palette": [
+      "#f6efe8",
+      "#33324a",
+      "#f08a8a",
+      "#7fc4c8"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-neon-3d",
+    "toy-brick-miniature"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "impasto-oil",
+  "version": "0.1.0",
+  "title": "Impasto Oil",
+  "aliases": [
+    "oil painting",
+    "thick oil paint",
+    "impasto"
+  ],
+  "summary": "Thick, opaque oil laid in short bristle touches that catch light on one edge and shadow on the other, over a canvas weave.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A simulation of thick oil painting drawn by code; not made with real paint and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#efe6d2",
+      "#241f2b",
+      "#c0532f",
+      "#7fa3c4"
+    ],
+    "materials": "thick oil paint on woven canvas",
+    "texture": "raised bristle ridges, canvas weave",
+    "lighting": "soft daylight with ridge highlights",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "impasto-oil"
+    }
+  ],
+  "fallbacks": [
+    "watercolour-draw-on",
+    "woodcut-print"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

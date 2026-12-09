@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "bauhaus-geometric",
+  "version": "0.1.0",
+  "title": "Bauhaus Geometric",
+  "aliases": [
+    "bauhaus",
+    "primary-colour geometry"
+  ],
+  "summary": "Circles, triangles and bars in red, yellow, blue and black on off-white, set at confident diagonals.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage to early-modernist design drawn by code, not an archival work.",
+  "look": {
+    "materials": "flat primary shapes",
+    "texture": "clean edges, light grain",
+    "lighting": "none",
+    "typography": "geometric sans",
+    "framing": "asymmetric diagonal composition",
+    "palette": [
+      "#f2ecdc",
+      "#1a1a1a",
+      "#d62e2e",
+      "#f2b705"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "explainer",
+    "history"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "constructivist",
+    "minimal-geometric-motion"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

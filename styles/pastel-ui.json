@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "pastel-ui",
+  "version": "0.1.0",
+  "title": "Pastel UI",
+  "aliases": [
+    "soft ui cards",
+    "pastel app interface"
+  ],
+  "summary": "Rounded cards, toggles and charts in soft pastel colours on a pale ground, animated as a product walkthrough.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, showing an invented interface.",
+  "look": {
+    "materials": "flat soft-shadow cards",
+    "texture": "rounded corners, gentle shadow",
+    "lighting": "none",
+    "typography": "rounded sans",
+    "framing": "device-less full-screen interface",
+    "palette": [
+      "#f6f4fb",
+      "#2b2f45",
+      "#9ec5f5",
+      "#f5b8c8"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "explainer",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "ui-microinteractions",
+    "minimal-geometric-motion"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Interface is generic and invented; no real product's layout, name or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

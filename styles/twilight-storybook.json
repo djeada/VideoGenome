@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "twilight-storybook",
+  "version": "0.1.0",
+  "title": "Twilight Storybook",
+  "aliases": [
+    "dusk picture book",
+    "evening storybook"
+  ],
+  "summary": "Dusk scenes in violet, rose and deep blue with small glowing windows and lanterns.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not painted by hand.",
+  "look": {
+    "materials": "soft paint with glow",
+    "texture": "gradient skies, grain",
+    "lighting": "dusk, small warm lights",
+    "typography": "friendly serif",
+    "framing": "full page with margin",
+    "palette": [
+      "#2b2a4c",
+      "#f4e9d0",
+      "#e08a7a",
+      "#f2c14e"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "watercolour-storybook",
+    "gouache"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An invented landscape or still life; no portraits, products or specific places"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

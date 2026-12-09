@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "warm-paper-ui",
+  "version": "0.1.0",
+  "title": "Warm Paper UI",
+  "aliases": [
+    "warm paper palette",
+    "ink on paper interface"
+  ],
+  "summary": "A calm reading interface in warm paper tones and dark ink with a small set of accent colours.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code. Palette is original, not a copy of any named scheme.",
+  "look": {
+    "materials": "flat paper-toned interface",
+    "texture": "crisp type, hairline rules",
+    "lighting": "none",
+    "typography": "serif and monospace",
+    "framing": "single reading column",
+    "palette": [
+      "#fffcf0",
+      "#100f0f",
+      "#bc5215",
+      "#205ea6"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "editorial-typography",
+    "ui-microinteractions"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Interface is generic and invented; no real product's layout, name or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

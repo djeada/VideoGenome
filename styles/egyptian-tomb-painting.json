@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "egyptian-tomb-painting",
+  "version": "0.1.0",
+  "title": "Egyptian Tomb Painting",
+  "aliases": [
+    "egyptian wall painting",
+    "ancient egyptian style"
+  ],
+  "summary": "Figures in strict profile on registers, flat mineral colour on plaster with hieroglyph-like bands above.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage drawn by code, not an artefact. Invented signs only; no real inscriptions.",
+  "look": {
+    "materials": "mineral pigment on plaster",
+    "texture": "flat fills, cracked plaster",
+    "lighting": "even",
+    "typography": "invented pictograph bands",
+    "framing": "horizontal registers",
+    "palette": [
+      "#e8d6a8",
+      "#2b2a28",
+      "#c4572f",
+      "#2e7f86"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "history",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "mosaic"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A stylistic homage to a historic medium, not an artefact, and not a claim about any culture or period",
+    "Must not be presented as an artefact or used to represent a living culture"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

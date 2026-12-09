@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "jiangnan-garden",
+  "version": "0.1.0",
+  "title": "Jiangnan Garden",
+  "aliases": [
+    "jiangnan garden painting",
+    "classical garden ink"
+  ],
+  "summary": "Whitewashed walls, moon gates, rockeries and willows in pale ink and grey-green wash, framed by openings.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage to classical garden ink painting, drawn by code, not an authentic artwork.",
+  "look": {
+    "materials": "ink and pale mineral wash on paper",
+    "texture": "soft wash, dry-brush rock",
+    "lighting": "overcast, even",
+    "typography": "calligraphic or system serif",
+    "framing": "view through a moon gate or window",
+    "palette": [
+      "#f2eee0",
+      "#26302d",
+      "#7d9c8c",
+      "#b44a3a"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "ink-wash",
+    "watercolour-draw-on"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An invented landscape or still life; no portraits, products or specific places",
+    "A stylistic homage to a historic medium, not an artefact, and not a claim about any culture or period"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

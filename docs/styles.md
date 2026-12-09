@@ -38,6 +38,12 @@ palette swatches otherwise. Agents use the MCP `styles` and `style` tools.
 Nothing declares its own level, formats or render cost: they come from the
 recipes and templates on disk. Another style is never substituted.
 
+Most of the library is described, not rendered, on purpose: a described style
+tells an agent exactly what to build and refuses to fake it meanwhile.
+[claude-drawing-map.md](claude-drawing-map.md) maps the 83 styles listed in
+issue #19 to their entries and current level (regenerate with
+`python -m tools.claude_drawing_map`; a test fails if it is stale).
+
 ## The starter set
 
 | Style | Template and input | Narrative |

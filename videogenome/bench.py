@@ -21,7 +21,6 @@ copy is good; that remains a human (or separate evaluator) decision.
 from __future__ import annotations
 
 import datetime as _dt
-import json
 import statistics
 import time
 from pathlib import Path

@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "pen-and-wash",
+  "version": "0.1.0",
+  "title": "Pen and Wash",
+  "aliases": [
+    "pen & wash",
+    "line and wash"
+  ],
+  "summary": "A confident ink line first, then loose watercolour washes that stop short of the edges, as in travel sketchbooks.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A simulation of pen and wash drawn by code; not made with real ink or paint and not a picture of a real place.",
+  "look": {
+    "materials": "ink line with transparent washes",
+    "texture": "paper grain, bleeding edges",
+    "lighting": "flat daylight",
+    "typography": "hand lettering or system serif",
+    "framing": "sketchbook page",
+    "palette": [
+      "#f4efe2",
+      "#2a2b33",
+      "#d9a05b",
+      "#6aa5b8"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "pen-and-wash"
+    }
+  ],
+  "fallbacks": [
+    "watercolour-draw-on",
+    "ink-wash"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

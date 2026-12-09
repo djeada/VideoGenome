@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "lab-notebook-stickers",
+  "version": "0.1.0",
+  "title": "Lab Notebook and Stickers",
+  "aliases": [
+    "lab notebook",
+    "field notebook stickers"
+  ],
+  "summary": "A gridded notebook page of hand-drawn diagrams and measurements with stickers and tape at the corners.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code. Measurements shown are invented, not real data.",
+  "look": {
+    "materials": "pen on gridded paper with stickers",
+    "texture": "grid lines, tape shine, ink bleed",
+    "lighting": "desk lamp",
+    "typography": "handwriting",
+    "framing": "notebook page, slightly rotated",
+    "palette": [
+      "#f4f1e6",
+      "#26303f",
+      "#e8574a",
+      "#3fa388"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "notebook-doodle",
+    "sketchnote"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Measurements and results must not be presented as real data"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

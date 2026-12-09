@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -334,6 +335,25 @@ class MCPProviderTests(unittest.TestCase):
         result = provider.generate("sound", {"prompt": "door creak", "duration_seconds": 0.5}, self.root)
         self.assertTrue(result.path.is_file())
         self.assertEqual(result.metadata["steps"][0]["result"], "wrote door creak")
+
+    def test_failed_handshake_stops_the_server(self) -> None:
+        silent = MCPProvider("silent", {
+            "capabilities": ["sound"], "extension": ".wav", "timeout_seconds": 0.3,
+            "server": {"argv": ["{python}", "-c", "import time; time.sleep(60)"]},
+            "steps": [{"tool": "render_sound", "arguments": {}}], "output_rights": RIGHTS}, base_dir=self.root)
+        started = []
+        real_popen = subprocess.Popen
+
+        def spy(*args, **kwargs):
+            started.append(real_popen(*args, **kwargs))
+            return started[-1]
+
+        with mock.patch("videogenome.providers.mcp.subprocess.Popen", spy):
+            with self.assertRaisesRegex(PluginError, "no response to initialize"):
+                silent.generate("sound", {"prompt": "x", "duration_seconds": 1}, self.root)
+        self.assertEqual(len(started), 1)
+        self.assertIsNotNone(started[0].poll(), "the unresponsive server was left running")
+        self.assertTrue(started[0].stdout.closed)
 
     def test_tool_errors_surface(self) -> None:
         provider = self.provider({"path": "{output}", "seconds": 1, "label": "x", "fail": True})

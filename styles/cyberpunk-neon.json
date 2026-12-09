@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "cyberpunk-neon",
+  "version": "0.1.0",
+  "title": "Cyberpunk Neon",
+  "aliases": [
+    "cyberpunk",
+    "neon noir city"
+  ],
+  "summary": "Rain-slick streets, glowing signs in magenta and cyan, and dense layered towers in near darkness.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation drawn by code. Signs and brands are invented.",
+  "look": {
+    "materials": "neon on wet dark surfaces",
+    "texture": "glow, rain streaks, reflections",
+    "lighting": "neon and sodium",
+    "typography": "invented signage",
+    "framing": "street canyon with towers",
+    "palette": [
+      "#0b0c1a",
+      "#ff3da6",
+      "#26d9ff",
+      "#f5e663"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "story",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-neon-3d",
+    "game-cutscene"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "No real brands or logos on the signs"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

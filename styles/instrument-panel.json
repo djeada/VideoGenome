@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "instrument-panel",
+  "version": "0.1.0",
+  "title": "Vintage Instrument Panel",
+  "aliases": [
+    "cockpit dials",
+    "analogue gauges"
+  ],
+  "summary": "Round dials with swinging needles, toggle switches and small lamps on a brushed-metal panel.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation drawn by code, not a real instrument and not usable for any real readings.",
+  "look": {
+    "materials": "painted dials on metal",
+    "texture": "scratched glass, needle shadows",
+    "lighting": "dim cabin lamp",
+    "typography": "stencil numerals",
+    "framing": "panel face on",
+    "palette": [
+      "#1e1f22",
+      "#e8e2c8",
+      "#d9632f",
+      "#8aa0a6"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "linear",
+    "easing": "none",
+    "poses": "boot, display, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "explainer",
+    "data"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "animated-chart",
+    "live-dashboard"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Dials show invented values; not for real telemetry"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

@@ -287,7 +287,7 @@ class StyleSceneTests(unittest.TestCase):
     def test_every_story_look_repeats_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         provider = ProceduralProvider("procedural", {})
-        for recipe_id in ("scene.character-story", "scene.puppet-story"):
+        for recipe_id in ("scene.character-story", "scene.puppet-story", "scene.painted-story"):
             for preset in catalog.get(recipe_id).data["presets"]:
                 _, request = still_request(content(), {"recipe": recipe_id, "preset": preset}, "16x9")
                 request |= {"width": 640, "height": 360}   # the smallest size the pixel looks fit

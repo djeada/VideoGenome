@@ -101,7 +101,8 @@ chalk on a board, and the copy, timing and sound cues stay the same:
 </p>
 
 A picture can also draw itself, outline first and then painted far to near, in
-eight simulated media. A headline and three points can be pasted up as a paper
+fourteen simulated media (the grid shows the first eight; impasto oil,
+gouache, oil pastel, pen and wash, dry brush and crayon are the newest). A headline and three points can be pasted up as a paper
 collage in eight design languages:
 
 <p align="center">

@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "blue-picture-book",
+  "version": "0.1.0",
+  "title": "Blue Picture Book",
+  "aliases": [
+    "blue storybook",
+    "indigo picture book"
+  ],
+  "summary": "A picture book told in one blue family on white paper, with a single warm accent colour on the hero.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not printed or painted by hand.",
+  "look": {
+    "materials": "flat blue inks on white paper",
+    "texture": "soft grain, overprint edges",
+    "lighting": "flat",
+    "typography": "friendly serif",
+    "framing": "full page with margin",
+    "palette": [
+      "#f7f5ee",
+      "#1f3f7a",
+      "#6fa0d8",
+      "#f0a33a"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "watercolour-storybook",
+    "flat-vector-cartoon"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}
