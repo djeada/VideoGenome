@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "delft-tiles",
+  "version": "0.1.0",
+  "title": "Delft Tiles",
+  "aliases": [
+    "delft blue",
+    "blue and white tiles"
+  ],
+  "summary": "A grid of white glazed tiles each painted in cobalt blue with a small scene or motif and corner patterns.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage drawn by code, not a ceramic and not a real tile design.",
+  "look": {
+    "materials": "cobalt on tin-glazed tile",
+    "texture": "glaze crazing, brush wobble",
+    "lighting": "even",
+    "typography": "none",
+    "framing": "square tile grid",
+    "palette": [
+      "#f3f4f1",
+      "#27479a",
+      "#6f8fd0",
+      "#cfd8ea"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "history",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "cyanotype",
+    "mosaic"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A stylistic homage to a historic medium, not an artefact, and not a claim about any culture or period"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

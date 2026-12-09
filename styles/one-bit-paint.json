@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "one-bit-paint",
+  "version": "0.1.0",
+  "title": "1-bit Paint Program",
+  "aliases": [
+    "monochrome bitmap paint",
+    "classic mac paint"
+  ],
+  "summary": "Pure black-and-white bitmap art with dithered grey patterns, pixel-fat cursors and tool palettes.",
+  "family": "pixel",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not a screen capture of any real program.",
+  "look": {
+    "materials": "black and white bitmap",
+    "texture": "dither patterns, hard pixels",
+    "lighting": "none",
+    "typography": "bitmap type",
+    "framing": "window with tool palette",
+    "palette": [
+      "#f4f4f0",
+      "#111111",
+      "#8a8a86",
+      "#d0d0cc"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "linear",
+    "easing": "none",
+    "poses": "boot, display, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "explainer",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "pixel-art",
+    "line-art"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A simulation of a display, not a capture of real hardware or software",
+    "Must not imitate a real product's interface or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

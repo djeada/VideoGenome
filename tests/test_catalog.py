@@ -1,7 +1,6 @@
 """Agents can discover an expanding catalog without hard-coded template counts."""
 from __future__ import annotations
 
-import json
 import unittest
 
 from videogenome.catalog import discover, inspect_template, scaffold

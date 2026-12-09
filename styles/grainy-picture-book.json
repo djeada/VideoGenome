@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "grainy-picture-book",
+  "version": "0.1.0",
+  "title": "Grainy Picture Book",
+  "aliases": [
+    "risograph storybook",
+    "grain picture book"
+  ],
+  "summary": "Gritty grain and halftone speckle over blocks of colour, like a picture book printed on rough stock.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not a real print run.",
+  "look": {
+    "materials": "overprinted spot colours on rough stock",
+    "texture": "heavy grain, halftone speckle",
+    "lighting": "flat",
+    "typography": "friendly serif",
+    "framing": "full page with margin",
+    "palette": [
+      "#f2ead8",
+      "#2b3a55",
+      "#e56b4b",
+      "#6aa6a0"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "watercolour-storybook",
+    "woodcut-print"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

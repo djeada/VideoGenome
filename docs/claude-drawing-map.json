@@ -1,0 +1,457 @@
+[
+ {
+  "family": "Ink & paint (9)",
+  "styles": [
+   {
+    "upstream": "Ink wash",
+    "style": "ink-wash",
+    "note": ""
+   },
+   {
+    "upstream": "Watercolour",
+    "style": "watercolour-draw-on",
+    "note": ""
+   },
+   {
+    "upstream": "Impasto oil",
+    "style": "impasto-oil",
+    "note": ""
+   },
+   {
+    "upstream": "Retro gouache",
+    "style": "gouache",
+    "note": "Landscapes only; upstream is a portrait style"
+   },
+   {
+    "upstream": "Pen & wash",
+    "style": "pen-and-wash",
+    "note": ""
+   },
+   {
+    "upstream": "Jiangnan garden",
+    "style": "jiangnan-garden",
+    "note": ""
+   },
+   {
+    "upstream": "Dry-brush blocks",
+    "style": "dry-brush-blocks",
+    "note": ""
+   },
+   {
+    "upstream": "Oil-pastel portrait",
+    "style": "oil-pastel",
+    "note": "Landscapes only; upstream is a portrait style"
+   },
+   {
+    "upstream": "Sunlit greenery",
+    "style": "sunlit-greenery",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "family": "Pencil, pen & pastel (8)",
+  "styles": [
+   {
+    "upstream": "Coloured pencil",
+    "style": "coloured-pencil",
+    "note": ""
+   },
+   {
+    "upstream": "Graphite pencil",
+    "style": "graphite-pencil",
+    "note": ""
+   },
+   {
+    "upstream": "Children's crayon",
+    "style": "childrens-crayon",
+    "note": ""
+   },
+   {
+    "upstream": "Ballpoint doodle",
+    "style": "notebook-doodle",
+    "note": "Same style as the sketchbook doodle"
+   },
+   {
+    "upstream": "Continuous line art",
+    "style": "line-art",
+    "note": "Nearest; not a single unbroken line"
+   },
+   {
+    "upstream": "Sketchbook doodle",
+    "style": "notebook-doodle",
+    "note": ""
+   },
+   {
+    "upstream": "Pastel vignette",
+    "style": "pastel-vignette",
+    "note": ""
+   },
+   {
+    "upstream": "Hatched nocturne",
+    "style": "hatched-nocturne",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "family": "Picture books & illustration (12)",
+  "styles": [
+   {
+    "upstream": "Anime",
+    "style": "anime-cel",
+    "note": ""
+   },
+   {
+    "upstream": "Hand-drawn cartoon",
+    "style": "full-hand-drawn-animation",
+    "note": ""
+   },
+   {
+    "upstream": "Flat vector",
+    "style": "flat-vector-cartoon",
+    "note": ""
+   },
+   {
+    "upstream": "Storybook animation",
+    "style": "watercolour-storybook",
+    "note": ""
+   },
+   {
+    "upstream": "Blue picture book",
+    "style": "blue-picture-book",
+    "note": ""
+   },
+   {
+    "upstream": "Twilight storybook",
+    "style": "twilight-storybook",
+    "note": ""
+   },
+   {
+    "upstream": "Warm pencil storybook",
+    "style": "warm-pencil-storybook",
+    "note": ""
+   },
+   {
+    "upstream": "Colour town",
+    "style": "colour-town",
+    "note": ""
+   },
+   {
+    "upstream": "Poetic Halloween",
+    "style": "poetic-halloween",
+    "note": ""
+   },
+   {
+    "upstream": "Flat spot illustration",
+    "style": "flat-spot-illustration",
+    "note": ""
+   },
+   {
+    "upstream": "Grainy picture book",
+    "style": "grainy-picture-book",
+    "note": ""
+   },
+   {
+    "upstream": "Dreamy hills",
+    "style": "dreamy-hills",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "family": "Print & poster (12)",
+  "styles": [
+   {
+    "upstream": "Ukiyo-e woodblock",
+    "style": "ukiyo-e-woodblock",
+    "note": ""
+   },
+   {
+    "upstream": "Linocut",
+    "style": "woodcut-print",
+    "note": "Alias of the woodcut look"
+   },
+   {
+    "upstream": "Cyanotype",
+    "style": "cyanotype",
+    "note": ""
+   },
+   {
+    "upstream": "Letterpress poster",
+    "style": "letterpress-poster",
+    "note": ""
+   },
+   {
+    "upstream": "Soviet constructivism",
+    "style": "constructivist",
+    "note": ""
+   },
+   {
+    "upstream": "Bauhaus geometric",
+    "style": "bauhaus-geometric",
+    "note": ""
+   },
+   {
+    "upstream": "Art Deco",
+    "style": "gilded-deco",
+    "note": ""
+   },
+   {
+    "upstream": "Pop silkscreen",
+    "style": "pop-silkscreen",
+    "note": ""
+   },
+   {
+    "upstream": "Golden-age comic",
+    "style": "comic-panels",
+    "note": ""
+   },
+   {
+    "upstream": "Editorial (risograph)",
+    "style": "riso-editorial",
+    "note": ""
+   },
+   {
+    "upstream": "Stencil graffiti",
+    "style": "stencil-graffiti",
+    "note": ""
+   },
+   {
+    "upstream": "Blueprint",
+    "style": "blueprint",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "family": "Paper, thread & clay (8)",
+  "styles": [
+   {
+    "upstream": "Paper collage",
+    "style": "paper-collage",
+    "note": ""
+   },
+   {
+    "upstream": "Newspaper collage",
+    "style": "newsprint-collage",
+    "note": ""
+   },
+   {
+    "upstream": "Sticker collage x receipt",
+    "style": "sticker-receipt-collage",
+    "note": ""
+   },
+   {
+    "upstream": "Silhouette",
+    "style": "silhouette-theatre",
+    "note": ""
+   },
+   {
+    "upstream": "Stop-motion clay",
+    "style": "stop-motion-clay",
+    "note": ""
+   },
+   {
+    "upstream": "Cross-stitch",
+    "style": "cross-stitch",
+    "note": ""
+   },
+   {
+    "upstream": "Embroidered patches",
+    "style": "embroidery",
+    "note": ""
+   },
+   {
+    "upstream": "Perler beads",
+    "style": "perler-beads",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "family": "Ancient & historic (10)",
+  "styles": [
+   {
+    "upstream": "Egyptian tomb painting",
+    "style": "egyptian-tomb-painting",
+    "note": ""
+   },
+   {
+    "upstream": "Shadow puppetry",
+    "style": "colored-shadow-puppetry",
+    "note": ""
+   },
+   {
+    "upstream": "Cave painting",
+    "style": "cave-painting",
+    "note": ""
+   },
+   {
+    "upstream": "Petroglyph",
+    "style": "petroglyph",
+    "note": ""
+   },
+   {
+    "upstream": "Greek black-figure vase",
+    "style": "greek-black-figure",
+    "note": ""
+   },
+   {
+    "upstream": "Roman mosaic",
+    "style": "mosaic",
+    "note": "Mosaic of invented landscapes, not Roman"
+   },
+   {
+    "upstream": "Stained glass",
+    "style": "stained-glass",
+    "note": ""
+   },
+   {
+    "upstream": "Illuminated manuscript",
+    "style": "illuminated-manuscript",
+    "note": ""
+   },
+   {
+    "upstream": "Leonardo codex",
+    "style": "renaissance-codex",
+    "note": "Named for the period, not a person"
+   },
+   {
+    "upstream": "Delft tiles",
+    "style": "delft-tiles",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "family": "Retro tech & screens (12)",
+  "styles": [
+   {
+    "upstream": "Pixel art",
+    "style": "pixel-art",
+    "note": ""
+   },
+   {
+    "upstream": "1-bit paint program",
+    "style": "one-bit-paint",
+    "note": ""
+   },
+   {
+    "upstream": "Green-screen CRT",
+    "style": "green-screen-crt",
+    "note": ""
+   },
+   {
+    "upstream": "ASCII art (line printer)",
+    "style": "ascii-line-printer",
+    "note": ""
+   },
+   {
+    "upstream": "Low poly",
+    "style": "low-poly-neon-3d",
+    "note": ""
+   },
+   {
+    "upstream": "Retro synthwave",
+    "style": "retro-synthwave",
+    "note": ""
+   },
+   {
+    "upstream": "VHS home video",
+    "style": "vhs-home-video",
+    "note": ""
+   },
+   {
+    "upstream": "Cyberpunk",
+    "style": "cyberpunk-neon",
+    "note": ""
+   },
+   {
+    "upstream": "1930s rubber hose",
+    "style": "rubber-hose",
+    "note": ""
+   },
+   {
+    "upstream": "Vintage instrument panel",
+    "style": "instrument-panel",
+    "note": ""
+   },
+   {
+    "upstream": "Thermal camera",
+    "style": "thermal-camera",
+    "note": ""
+   },
+   {
+    "upstream": "X-ray",
+    "style": "x-ray",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "family": "3D, UI & diagrams (12)",
+  "styles": [
+   {
+    "upstream": "Soft 3D",
+    "style": "soft-3d",
+    "note": ""
+   },
+   {
+    "upstream": "Isometric 2.5D",
+    "style": "isometric-vector",
+    "note": ""
+   },
+   {
+    "upstream": "Aurora glass",
+    "style": "aurora-glass",
+    "note": ""
+   },
+   {
+    "upstream": "Shape morph",
+    "style": "shape-morph",
+    "note": ""
+   },
+   {
+    "upstream": "Pastel UI",
+    "style": "pastel-ui",
+    "note": ""
+   },
+   {
+    "upstream": "Obsidian-style notes UI",
+    "style": "notes-app-ui",
+    "note": "Generic notes interface; no affiliation"
+   },
+   {
+    "upstream": "Canvas board",
+    "style": "canvas-board",
+    "note": ""
+   },
+   {
+    "upstream": "Flexoki-style paper",
+    "style": "warm-paper-ui",
+    "note": "Original warm palette, not a copy of any scheme"
+   },
+   {
+    "upstream": "Lab notebook x stickers",
+    "style": "lab-notebook-stickers",
+    "note": ""
+   },
+   {
+    "upstream": "Exam grading",
+    "style": "exam-grading",
+    "note": ""
+   },
+   {
+    "upstream": "Overlay sheets",
+    "style": "overlay-sheets",
+    "note": ""
+   },
+   {
+    "upstream": "Chalkboard",
+    "style": "chalkboard",
+    "note": ""
+   }
+  ]
+ }
+]

@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "hatched-nocturne",
+  "version": "0.1.0",
+  "title": "Hatched Nocturne",
+  "aliases": [
+    "night hatching",
+    "cross-hatched night scene"
+  ],
+  "summary": "A night scene drawn only in dense cross-hatching, light left as bare paper around moon and lamps.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation of pen hatching drawn by code, not made with real ink.",
+  "look": {
+    "materials": "fine pen on cream paper",
+    "texture": "cross-hatching, bare-paper highlights",
+    "lighting": "moonlight and lamplight",
+    "typography": "system serif",
+    "framing": "vignetted picture",
+    "palette": [
+      "#f1ece0",
+      "#1c1d24",
+      "#8a7a5a",
+      "#3a4a6a"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "graphite-pencil",
+    "woodcut-print"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An invented landscape or still life; no portraits, products or specific places"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

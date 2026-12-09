@@ -3,7 +3,7 @@
   "id": "scene.painted-story",
   "version": "0.1.0",
   "title": "Painted story: a landscape that draws itself (Canvas)",
-  "description": "One original landscape (mountain lake, lighthouse coast or hill village) is drawn in outline and then painted far to near while a title, three captions and a sign-off are set around it. Eight media, each with its own mark-making: watercolour, ink wash, coloured pencil, graphite, cyanotype, mosaic, stained glass and cross-stitch. Code simulations, not real paint, glass, thread or photographic process, and not a picture of any real place. 16:9, 9:16 and 1:1.",
+  "description": "One original landscape (mountain lake, lighthouse coast or hill village) is drawn in outline and then painted far to near while a title, three captions and a sign-off are set around it. Fourteen media, each with its own mark-making: watercolour, ink wash, coloured pencil, graphite, cyanotype, mosaic, stained glass, cross-stitch, impasto oil, gouache, oil pastel, pen and wash, dry brush and crayon. Code simulations, not real paint, wax, glass, thread or photographic process, and not a picture of any real place. 16:9, 9:16 and 1:1.",
   "media": ["video", "image"],
   "runtime": "browser",
   "entry": "index.html",
@@ -17,7 +17,7 @@
       "captions": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 56}, "default": ["Mist lifts off the far ridge.", "The water holds every colour.", "One boat is already out."], "description": "One line per passage: far, middle, near"},
       "signoff": {"type": "string", "maxLength": 44, "default": "", "description": "Small closing line under the finished picture (empty for none)"},
       "scene": {"enum": ["mountain-lake", "lighthouse-coast", "hill-village"], "default": "mountain-lake", "description": "The composition; an invented landscape"},
-      "medium": {"enum": ["watercolour", "ink-wash", "coloured-pencil", "graphite", "cyanotype", "mosaic", "stained-glass", "cross-stitch"], "default": "watercolour", "description": "How the picture is laid down (simulated)"},
+      "medium": {"enum": ["watercolour", "ink-wash", "coloured-pencil", "graphite", "cyanotype", "mosaic", "stained-glass", "cross-stitch", "impasto-oil", "gouache", "oil-pastel", "pen-and-wash", "dry-brush", "crayon"], "default": "watercolour", "description": "How the picture is laid down (simulated)"},
       "palette": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}, "default": ["#f4efe2", "#2c3340", "#b4472f"], "description": "Mount paper, ink, accent"}
     }
   },
@@ -29,9 +29,15 @@
     "cyanotype": {"medium": "cyanotype", "palette": ["#eef0ea", "#123a6b", "#2b6ea3"]},
     "mosaic": {"medium": "mosaic", "palette": ["#e9e0cc", "#2e261f", "#a8432b"]},
     "stained-glass": {"medium": "stained-glass", "palette": ["#14121a", "#f1e9d6", "#c23a2b"]},
-    "cross-stitch": {"medium": "cross-stitch", "palette": ["#efe8d8", "#3a2f33", "#bd3b3b"]}
+    "cross-stitch": {"medium": "cross-stitch", "palette": ["#efe8d8", "#3a2f33", "#bd3b3b"]},
+    "impasto-oil": {"medium": "impasto-oil", "palette": ["#efe6d2", "#241f2b", "#c0532f"]},
+    "gouache": {"medium": "gouache", "palette": ["#f6efe0", "#2f2b3a", "#d9503f"]},
+    "oil-pastel": {"medium": "oil-pastel", "palette": ["#2f3140", "#ece4cd", "#ff7a45"]},
+    "pen-and-wash": {"medium": "pen-and-wash", "palette": ["#f4efe2", "#25262e", "#c6503a"]},
+    "dry-brush": {"medium": "dry-brush", "palette": ["#efe6d2", "#2c2a33", "#c0532f"]},
+    "crayon": {"medium": "crayon", "palette": ["#fbf5e4", "#3d3a4a", "#e8453c"]}
   },
-  "tags": ["painting", "draw-on", "watercolour", "ink", "mosaic", "stained-glass", "cross-stitch", "cyanotype", "story"],
+  "tags": ["painting", "draw-on", "watercolour", "ink", "mosaic", "stained-glass", "cross-stitch", "cyanotype", "oil-painting", "gouache", "oil-pastel", "pen-and-wash", "dry-brush", "crayon", "story"],
   "license": "MIT",
   "authors": ["VideoGenome"],
   "notes": [

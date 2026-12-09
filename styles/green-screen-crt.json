@@ -1,0 +1,50 @@
+{
+  "style_schema": "0.1.0",
+  "id": "green-screen-crt",
+  "version": "0.1.0",
+  "title": "Green-screen CRT",
+  "aliases": [
+    "phosphor terminal",
+    "green monochrome terminal"
+  ],
+  "summary": "Glowing green text and line graphics on a curved dark tube with scanlines, bloom and slight flicker.",
+  "family": "pixel",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not footage of a real monitor.",
+  "look": {
+    "materials": "phosphor on curved glass",
+    "texture": "scanlines, bloom, persistence",
+    "lighting": "self-lit glow",
+    "typography": "terminal monospace",
+    "framing": "curved screen with bezel",
+    "palette": [
+      "#07120a",
+      "#6bff8a",
+      "#2fa84f",
+      "#b8ffcb"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "linear",
+    "easing": "none",
+    "poses": "boot, display, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "explainer",
+    "story",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "pixel-art",
+    "dark-pixel-grunge"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A simulation of a display, not a capture of real hardware or software",
+    "Must not imitate a real product's interface or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

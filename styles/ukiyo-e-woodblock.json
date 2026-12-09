@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "ukiyo-e-woodblock",
+  "version": "0.1.0",
+  "title": "Ukiyo-e Woodblock",
+  "aliases": [
+    "ukiyo-e",
+    "japanese woodblock print"
+  ],
+  "summary": "Flat colour blocks, bold keyline and gradient bokashi skies, in the manner of Edo-period woodblock prints.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage drawn by code, not a woodblock print and not a historic artwork.",
+  "look": {
+    "materials": "printed colour blocks on washi",
+    "texture": "keyline, bokashi gradient, paper fibre",
+    "lighting": "flat",
+    "typography": "vertical cartouche title",
+    "framing": "landscape or portrait sheet with cartouche",
+    "palette": [
+      "#efe3c8",
+      "#1f2d4d",
+      "#c8473a",
+      "#4f7f8c"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story",
+    "history"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "mosaic"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An invented landscape or still life; no portraits, products or specific places",
+    "A stylistic homage to a historic medium, not an artefact, and not a claim about any culture or period"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

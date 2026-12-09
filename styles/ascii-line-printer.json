@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "ascii-line-printer",
+  "version": "0.1.0",
+  "title": "ASCII Line Printer",
+  "aliases": [
+    "ascii art",
+    "text-mode art"
+  ],
+  "summary": "Images built entirely from text characters in rows, printed on green-bar or plain fan-fold paper.",
+  "family": "pixel",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not a real printout.",
+  "look": {
+    "materials": "monospace characters on paper",
+    "texture": "character ramp tone, hole-punched edges",
+    "lighting": "even",
+    "typography": "monospace",
+    "framing": "wide fan-fold page",
+    "palette": [
+      "#f2f1e6",
+      "#1c1d20",
+      "#8ab99a",
+      "#4a4d52"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "linear",
+    "easing": "none",
+    "poses": "boot, display, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "explainer",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "pixel-art",
+    "dark-pixel-grunge"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A simulation of a display, not a capture of real hardware or software",
+    "Must not imitate a real product's interface or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

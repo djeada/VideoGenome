@@ -21,7 +21,7 @@ from typing import Iterable
 from jsonschema import Draft202012Validator
 
 from videogenome.compiler import ProductionError, read_json
-from videogenome.resources import DATA_ROOT, SCHEMAS, template_roots
+from videogenome.resources import DATA_ROOT, SCHEMAS
 
 STYLE_SCHEMA = SCHEMAS / "style.schema.json"
 BUILTIN_STYLES = DATA_ROOT / "styles"

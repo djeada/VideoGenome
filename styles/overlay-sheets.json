@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "overlay-sheets",
+  "version": "0.1.0",
+  "title": "Overlay Sheets",
+  "aliases": [
+    "transparency overlays",
+    "layered acetate diagram"
+  ],
+  "summary": "A diagram built up from translucent coloured sheets laid over a base drawing, each sheet adding a layer of meaning.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not photographed acetate.",
+  "look": {
+    "materials": "translucent coloured sheets over a base drawing",
+    "texture": "multiply overlap, edge shine",
+    "lighting": "light table",
+    "typography": "hand lettering",
+    "framing": "base drawing with stacked overlays",
+    "palette": [
+      "#f3f1ea",
+      "#26303f",
+      "#e8574a",
+      "#3a8fd9"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "blueprint",
+    "sketchnote"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

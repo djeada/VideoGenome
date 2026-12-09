@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "renaissance-codex",
+  "version": "0.1.0",
+  "title": "Renaissance Codex Sketches",
+  "aliases": [
+    "renaissance notebook",
+    "codex sketch page"
+  ],
+  "summary": "Brown-ink sketches with hatching, mirror-writing-style marginalia and diagrams on aged paper.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage drawn by code. Not a copy of any real notebook page.",
+  "look": {
+    "materials": "iron-gall-style brown ink on aged paper",
+    "texture": "fine hatching, foxing",
+    "lighting": "even",
+    "typography": "handwriting-like marginalia (invented)",
+    "framing": "dense notebook page",
+    "palette": [
+      "#e9dcb9",
+      "#4a2f1e",
+      "#8a6a4a",
+      "#b9a47a"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "history",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "graphite-pencil",
+    "sketchnote"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A stylistic homage to a historic medium, not an artefact, and not a claim about any culture or period",
+    "Marginal writing must be invented, not copied from a real manuscript"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "vhs-home-video",
+  "version": "0.1.0",
+  "title": "VHS Home Video",
+  "aliases": [
+    "vhs tape",
+    "camcorder look"
+  ],
+  "summary": "Soft smeared colour, tracking bars, timestamp overlay and tape noise, as if from a worn home tape.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not footage from real tape. Must not pass as found footage.",
+  "look": {
+    "materials": "analogue video on magnetic tape",
+    "texture": "tracking noise, colour bleed, jitter",
+    "lighting": "on-camera",
+    "typography": "camcorder overlay type",
+    "framing": "4:3 frame inside the format",
+    "palette": [
+      "#1a1d2a",
+      "#e8e6d8",
+      "#d94a4a",
+      "#4a8fd9"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "linear",
+    "easing": "none",
+    "poses": "boot, display, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "silent-film",
+    "archival-documentary"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Must not be presented as found or authentic footage"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

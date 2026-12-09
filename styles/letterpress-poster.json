@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "letterpress-poster",
+  "version": "0.1.0",
+  "title": "Letterpress Poster",
+  "aliases": [
+    "letterpress",
+    "wood-type poster"
+  ],
+  "summary": "Large wood-type lettering pressed into thick paper, slightly uneven ink and a visible bite at every edge.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code. Fonts are limited to those bundled with VideoGenome.",
+  "look": {
+    "materials": "inked type pressed into cotton paper",
+    "texture": "ink squash, deboss shadow",
+    "lighting": "raking light",
+    "typography": "slab and grotesque display type",
+    "framing": "centred poster stack",
+    "palette": [
+      "#f1eadb",
+      "#1e2330",
+      "#b7352a",
+      "#2f5d62"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "promo",
+    "history"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "editorial-typography"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Wood-type faces are not bundled; the nearest bundled type is used"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

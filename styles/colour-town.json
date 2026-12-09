@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "colour-town",
+  "version": "0.1.0",
+  "title": "Colour Town",
+  "aliases": [
+    "colorful town",
+    "toy town illustration"
+  ],
+  "summary": "A tiny town of flat, brightly coloured houses with geometric windows, roofs and a single winding road.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not a picture of any real town.",
+  "look": {
+    "materials": "flat gouache-like colour",
+    "texture": "clean edges, light grain",
+    "lighting": "bright, flat daylight",
+    "typography": "rounded sans",
+    "framing": "bird's-eye or elevation view",
+    "palette": [
+      "#f7efd9",
+      "#2d3142",
+      "#e4572e",
+      "#29a3a3"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "flat-vector-cartoon",
+    "gouache"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An invented town, not a real place"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

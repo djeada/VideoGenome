@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "warm-pencil-storybook",
+  "version": "0.1.0",
+  "title": "Warm Pencil Storybook",
+  "aliases": [
+    "pencil picture book",
+    "soft pencil storybook"
+  ],
+  "summary": "Soft coloured-pencil figures in warm browns and oranges with pencil outlines left visible.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not drawn with real pencils.",
+  "look": {
+    "materials": "coloured pencil on cream paper",
+    "texture": "soft hatching, visible outlines",
+    "lighting": "warm afternoon",
+    "typography": "friendly serif",
+    "framing": "full page with margin",
+    "palette": [
+      "#f6eedb",
+      "#4a3427",
+      "#d98a3d",
+      "#8aa05a"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "coloured-pencil",
+    "watercolour-storybook"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

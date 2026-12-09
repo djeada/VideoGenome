@@ -25,17 +25,17 @@ def _timeline_errors(data: dict) -> list[str]:
     timeline = data.get("timeline", {})
     total = sum(scene["duration_frames"] for scene in data["scenes"])
     errors = []
-    for label, entries in (
+    for kind, entries in (
         ("audio track", timeline.get("audio_tracks", [])),
         ("caption cue", timeline.get("captions", {}).get("cues", [])),
     ):
         ids = set()
         for entry in entries:
             if entry["id"] in ids:
-                errors.append(f"duplicate {label} id: {entry['id']}")
+                errors.append(f"duplicate {kind} id: {entry['id']}")
             ids.add(entry["id"])
             if entry["start_frame"] + entry["duration_frames"] > total:
-                errors.append(f"{label} {entry['id']}: extends beyond the picture timeline")
+                errors.append(f"{kind} {entry['id']}: extends beyond the picture timeline")
     for track in timeline.get("audio_tracks", []):
         spec = data["inputs"].get(track["input_ref"], {})
         if spec.get("type") != "audio":

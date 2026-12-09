@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "sticker-receipt-collage",
+  "version": "0.1.0",
+  "title": "Sticker and Receipt Collage",
+  "aliases": [
+    "sticker collage",
+    "ephemera collage",
+    "scrapbook receipts"
+  ],
+  "summary": "A page of sticky-tape, die-cut stickers and till receipts stuck down at angles, with handwritten notes.",
+  "family": "craft",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code. Receipts and stickers must be invented, never real records.",
+  "look": {
+    "materials": "paper ephemera and vinyl stickers on a page",
+    "texture": "tape shine, curl, thermal-paper fade",
+    "lighting": "soft overhead",
+    "typography": "receipt monospace and handwriting",
+    "framing": "dense scrapbook page",
+    "palette": [
+      "#f2ead6",
+      "#2a2a33",
+      "#ee5d6c",
+      "#3fb6a8"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "paper-collage",
+    "newsprint-collage"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Receipts must be invented; never fabricate a real purchase record"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

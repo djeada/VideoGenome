@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "stencil-graffiti",
+  "version": "0.1.0",
+  "title": "Stencil Graffiti",
+  "aliases": [
+    "stencil street art",
+    "spray stencil"
+  ],
+  "summary": "Bold cut-out stencil shapes sprayed in one or two colours on a concrete wall, with drips and overspray.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not painted on any real wall.",
+  "look": {
+    "materials": "spray paint through cut stencils on concrete",
+    "texture": "overspray, drips, bridges",
+    "lighting": "street light",
+    "typography": "stencil capitals",
+    "framing": "wall with a single image",
+    "palette": [
+      "#8b8d8f",
+      "#121214",
+      "#f5f0e1",
+      "#e8453c"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "promo",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "punk-zine"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Does not imitate any real street artist or deface a real place"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

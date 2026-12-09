@@ -81,7 +81,8 @@ class MediaRouteTests(unittest.TestCase):
         self.assertEqual((status, headers["Content-Type"]), (200, "video/mp4"))
         status, part, _ = self.get(video, cookie | {"Range": "bytes=0-99"})
         self.assertEqual((status, part), (206, body[:100]))
-        for escape in ("/media/../pyproject.toml", "/media/%2e%2e/pyproject.toml", "/media/%2Fetc%2Fpasswd"):
+        for escape in ("/media/../pyproject.toml", "/media/%2e%2e/pyproject.toml", "/media/%2Fetc%2Fpasswd",
+                       "/media/a%00b", "/files/a%00b", "/static/a%00b"):
             with self.subTest(path=escape):
                 self.assertEqual(self.get(escape, cookie)[0], 404)
         status, body, _ = self.get("/api/showcase", cookie)

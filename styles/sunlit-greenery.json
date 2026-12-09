@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "sunlit-greenery",
+  "version": "0.1.0",
+  "title": "Sunlit Greenery",
+  "aliases": [
+    "sunlit green",
+    "dappled foliage"
+  ],
+  "summary": "Layers of leaves in warm greens with bright sun breaking through, built from overlapping translucent shapes.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not made with real paint.",
+  "look": {
+    "materials": "translucent layered paint",
+    "texture": "leaf clusters, light pooling",
+    "lighting": "low warm sun, dappled",
+    "typography": "system serif",
+    "framing": "full-bleed foliage with a small clearing",
+    "palette": [
+      "#f6f0d8",
+      "#24392a",
+      "#e3b23c",
+      "#5b9a4a"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "watercolour-draw-on",
+    "gouache"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An invented landscape or still life; no portraits, products or specific places"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

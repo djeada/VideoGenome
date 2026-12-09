@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "oil-pastel",
+  "version": "0.1.0",
+  "title": "Oil Pastel",
+  "aliases": [
+    "oil pastel drawing",
+    "wax pastel"
+  ],
+  "summary": "Waxy sticks pressed hard in crossing layers on dark paper, the tooth of the sheet showing through the colour.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "A simulation of oil pastel drawing drawn by code; not made with real wax and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#2f3140",
+      "#ece4cd",
+      "#ff7a45",
+      "#6fb3e0"
+    ],
+    "materials": "oil pastel on dark toned paper",
+    "texture": "waxy strokes, paper tooth showing through",
+    "lighting": "flat, colour glowing against dark paper",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "oil-pastel"
+    }
+  ],
+  "fallbacks": [
+    "coloured-pencil",
+    "graphite-pencil"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

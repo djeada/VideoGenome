@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "notes-app-ui",
+  "version": "0.1.0",
+  "title": "Notes App UI",
+  "aliases": [
+    "note-taking interface",
+    "linked notes graph"
+  ],
+  "summary": "A dark note-taking window with a file list, a page of text and a graph of linked notes.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation of a generic note-taking interface by code. No affiliation with any real product.",
+  "look": {
+    "materials": "flat dark interface",
+    "texture": "crisp text, graph nodes",
+    "lighting": "self-lit screen",
+    "typography": "system sans and monospace",
+    "framing": "window with sidebar, page and graph",
+    "palette": [
+      "#1b1b1f",
+      "#dcdde0",
+      "#8f7cf5",
+      "#4fb286"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "ui-microinteractions",
+    "live-dashboard"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Interface is generic and invented; no real product's layout, name or branding"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "flat-spot-illustration",
+  "version": "0.1.0",
+  "title": "Flat Spot Illustration",
+  "aliases": [
+    "spot illustration",
+    "editorial spot art"
+  ],
+  "summary": "A single small flat illustration on white with a few colours and no outline, in the manner of editorial spot art.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code.",
+  "look": {
+    "materials": "flat vector shapes",
+    "texture": "clean edges, no texture",
+    "lighting": "none",
+    "typography": "system sans",
+    "framing": "one object on white",
+    "palette": [
+      "#ffffff",
+      "#1d2433",
+      "#f26b4f",
+      "#3aa6a0"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "explainer",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "flat-vector-cartoon",
+    "minimal-geometric-motion"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

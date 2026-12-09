@@ -340,8 +340,11 @@ class Studio:
                                                    "connect-src 'self'"})
                     return
                 if url.path.startswith("/static/"):
-                    name = url.path.removeprefix("/static/")
-                    path = (STATIC / name).resolve()
+                    name = unquote(url.path.removeprefix("/static/"))
+                    try:
+                        path = (STATIC / name).resolve()
+                    except ValueError:  # An encoded NUL byte cannot name a file.
+                        path = STATIC / "\0"
                     if not path.is_file() or not path.is_relative_to(STATIC):
                         self._send(404, b"not found", "text/plain")
                         return
@@ -389,7 +392,10 @@ class Studio:
 
             def serve_file(self, relative: str, root: Path | None = None, cache: str = "no-store") -> None:
                 root = (root or studio.service.workspace.root).resolve()
-                path = (root / relative).resolve()
+                try:
+                    path = (root / relative).resolve()
+                except ValueError:  # An encoded NUL byte cannot name a file.
+                    path = root / "\0"
                 if not path.is_file() or not path.is_relative_to(root):
                     self._send(404, b"not found", "text/plain")
                     return

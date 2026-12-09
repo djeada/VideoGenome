@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "childrens-crayon",
+  "version": "0.1.0",
+  "title": "Children's Crayon",
+  "aliases": [
+    "crayon",
+    "wax crayon drawing"
+  ],
+  "summary": "Bold waxy crayon scribbles in bright primaries, coloured over the lines on cream paper with white gaps showing.",
+  "family": "drawn",
+  "production": "code-2d",
+  "emulation": "A simulation of crayon colouring drawn by code; not made with real wax, not drawn by a child and not a picture of a real place.",
+  "look": {
+    "materials": "wax crayon on paper",
+    "texture": "waxy grain, white gaps",
+    "lighting": "flat",
+    "typography": "round hand lettering",
+    "framing": "page with a wobbly border",
+    "palette": [
+      "#fbf5e4",
+      "#3d3a4a",
+      "#e8453c",
+      "#2f8f4e"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "crayon"
+    }
+  ],
+  "fallbacks": [
+    "oil-pastel",
+    "coloured-pencil"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions",
+    "Must not be presented as drawn by a real child"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

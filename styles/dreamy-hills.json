@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "dreamy-hills",
+  "version": "0.1.0",
+  "title": "Dreamy Hills",
+  "aliases": [
+    "soft rolling hills",
+    "hazy hills illustration"
+  ],
+  "summary": "Layered rolling hills in soft gradients with hazy distance, tiny trees and a pale sun.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not a picture of a real place.",
+  "look": {
+    "materials": "soft gradient shapes",
+    "texture": "gentle grain, atmospheric haze",
+    "lighting": "low pale sun",
+    "typography": "rounded sans",
+    "framing": "wide landscape bands",
+    "palette": [
+      "#f6efe4",
+      "#3a3f57",
+      "#e6a7a0",
+      "#8db8c4"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "watercolour-draw-on",
+    "gouache"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An invented landscape or still life; no portraits, products or specific places"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

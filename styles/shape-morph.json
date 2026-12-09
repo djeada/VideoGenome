@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "shape-morph",
+  "version": "0.1.0",
+  "title": "Shape Morph",
+  "aliases": [
+    "morphing shapes",
+    "blob morph"
+  ],
+  "summary": "Flat geometric shapes that flow into one another along smooth outlines, one idea per shape.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code.",
+  "look": {
+    "materials": "flat colour shapes",
+    "texture": "clean edges, no texture",
+    "lighting": "none",
+    "typography": "geometric sans",
+    "framing": "centred shape on a plain ground",
+    "palette": [
+      "#f5f3ee",
+      "#1f2433",
+      "#f2634a",
+      "#3a9ad9"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "eased",
+    "easing": "ease in and out",
+    "poses": "enter, hold, exit",
+    "camera": "slow push"
+  },
+  "narratives": [
+    "explainer",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "minimal-geometric-motion",
+    "icon-flow-diagram"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

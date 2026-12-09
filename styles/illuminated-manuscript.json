@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "illuminated-manuscript",
+  "version": "0.1.0",
+  "title": "Illuminated Manuscript",
+  "aliases": [
+    "illumination",
+    "medieval manuscript page"
+  ],
+  "summary": "Ornate initials, gold leaf, vine borders and miniature scenes on parchment, with ruled text lines.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylistic homage drawn by code, not a manuscript and not real gold leaf.",
+  "look": {
+    "materials": "pigment and gold on parchment",
+    "texture": "gold shimmer, vellum grain, ruled lines",
+    "lighting": "candlelight",
+    "typography": "blackletter-like display and serif",
+    "framing": "page with border and initial",
+    "palette": [
+      "#eadcb8",
+      "#2a1f1a",
+      "#b0302a",
+      "#d9a82e"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "history",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "gilded-deco",
+    "stained-glass"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "A stylistic homage to a historic medium, not an artefact, and not a claim about any culture or period",
+    "Blackletter faces are not bundled; the nearest bundled serif is used"
+  ],
+  "rights": "Original description by VideoGenome contributors (MIT). Names a general look or historical medium; no third-party characters, footage or fonts."
+}

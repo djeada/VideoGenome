@@ -9,7 +9,7 @@
 
   The composition is shared by every medium; each medium has its own way of
   laying it down (washes, pencil hatching, contact print, tesserae, leaded
-  glass, thread). All of it is a simulation drawn by code: not paint, thread,
+  glass, thread, thick oil, matte gouache, oil pastel). All of it is a simulation drawn by code: not paint, thread,
   glass or a photographic process, and not a picture of a real place.
 -->
 <html>
@@ -198,6 +198,12 @@ const HUES = {
   glass: { sky: "#2f6fc4", sun: "#f6b21b", far: "#8a58b0", mid: "#1f8a80", water: "#1d4f9e", near: "#2e8b3c", land: "#b3a02b", accent: ACCENT, dark: "#4a1f2e", light: "#e9e2c9" },
   thread: { sky: "#b8d3e6", sun: "#f2b33d", far: "#9a9fc4", mid: "#5d8a80", water: "#4d86ab", near: "#3c7347", land: "#92a443", accent: ACCENT, dark: "#38302f", light: "#f6efe0" },
 };
+
+HUES.oil = { sky: "#7fa3c4", sun: "#f3c04e", far: "#7d8fb0", mid: "#4c7a72", water: "#3f7494", near: "#2f5a43", land: "#9a9a45", accent: ACCENT, dark: "#2b2a33", light: "#f6ecd2" };
+HUES.gouache = { sky: "#9ccbe0", sun: "#f6b93b", far: "#a59fcf", mid: "#5aa08f", water: "#4fa3c9", near: "#3a7a52", land: "#b4b84a", accent: ACCENT, dark: "#3a3340", light: "#fbf3df" };
+HUES.pastel = { sky: "#6fb3e0", sun: "#ffc933", far: "#9a86c9", mid: "#3f9e8a", water: "#3a8fc2", near: "#2e7d4f", land: "#c2b92f", accent: ACCENT, dark: "#463a68", light: "#fff3cf" };
+
+HUES.crayon = { sky: "#5db7ff", sun: "#ffd400", far: "#a56cd6", mid: "#2fb67c", water: "#2f8fe8", near: "#1f9a45", land: "#9bd13b", accent: ACCENT, dark: "#3d3a4a", light: "#fffbe6" };
 
 HUES.wash = { sky: "#8cbfe6", sun: "#f2a52e", far: "#8f98cc", mid: "#4b9183", water: "#4797c0", near: "#2c7350", land: "#a3b03c", accent: ACCENT, dark: "#33323a", light: "#f3ead8" };
 
@@ -407,6 +413,151 @@ function pencil(g, marks, r, graphite) {
   g.globalCompositeOperation = "source-over";
 }
 
+// ---- opaque media: oil, gouache and oil pastel ---------------------------------------------------------------------
+// Each mark is a polygon; the paint inside it is laid as strokes whose direction follows the form
+// (level for sky and water, leaning for ground), so the picture reads as made of touches, not fills.
+const lean = (m, r) => m.water ? 0.03 : m.sky ? -0.12 : m.role === "far" || m.role === "mid" ? -0.35 + r() * 0.7 : [-1.1, -0.7, 1.25, 0.8][Math.floor(r() * 4)];
+// Sky and water meet along the horizon: roughening both edges would open a gap between them.
+const ragged = (r, m, amount, rounds) => (m.sky || m.water ? m.pts : deform(r, m.pts, amount, rounds));
+const shift = (colour, r, amount) => vg.mix(colour, r() > 0.5 ? "#fff6e0" : "#1c1822", r() * amount);
+
+function impasto(g, marks, r) {   // oil: thick bristle touches, each with a lit upper edge and a shadowed lower edge
+  for (const m of marks) {
+    const base = HUES.oil[m.role];
+    if (m.kind === "line") {
+      if (m.role === "light") { brush(g, r, m.pts, m.width * 1.6, HUES.oil.light, 0.8); continue; }
+      brush(g, r, m.pts, m.width * 1.5, vg.mix(base, "#1c1822", 0.45), 0.85);
+      continue;
+    }
+    if (m.role === "light" && m.soft) continue;
+    const [x0, y0, x1, y1] = bounds(m.pts), colour = m.role === "light" ? HUES.oil.light : base;
+    g.save(); trace(g, ragged(r, m, 0.05, 1)); g.clip();
+    g.globalAlpha = 0.96; g.fillStyle = vg.mix(colour, "#1c1822", m.sky ? 0.06 : 0.18); g.fillRect(x0, y0, x1 - x0, y1 - y0); g.globalAlpha = 1;
+    const size = (x1 - x0) * (y1 - y0), fine = Math.sqrt(size) * 0.14;   // small shapes get small touches
+    const len = Math.min(U * (m.sky || m.water ? 0.16 : 0.08), fine * 6), thick = Math.max(2, Math.min(U * 0.02, fine));
+    const count = Math.ceil((size / (len * thick)) * 1.35);
+    g.lineCap = "round";
+    for (let i = 0; i < count; i++) {
+      const a = lean(m, r) + (m.sky ? Math.sin(((x0 + i * 37) % AW) / AW * 6) * 0.22 : 0), l = len * (0.55 + r() * 0.8), w = thick * (0.7 + r() * 0.7);
+      const x = vg.lerp(x0 - len / 2, x1 + len / 2, r()), y = vg.lerp(y0 - len / 2, y1 + len / 2, r());
+      const dx = Math.cos(a) * l / 2, dy = Math.sin(a) * l / 2, nx = -Math.sin(a) * w * 0.34, ny = Math.cos(a) * w * 0.34;
+      let c = shift(colour, r, 0.3);
+      if (m.sky) c = vg.mix(c, "#fbe6c0", 0.42 * vg.clamp((y - y0) / (y1 - y0)));   // warmer toward the horizon
+      g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = 0.95;
+      g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x + dx, y + dy); g.stroke();
+      g.lineWidth = Math.max(1, w * 0.22);   // the ridge catching light, and the trough beside it
+      g.strokeStyle = vg.mix(c, "#fffaf0", 0.55); g.globalAlpha = 0.5;
+      g.beginPath(); g.moveTo(x - dx + nx, y - dy + ny); g.lineTo(x + dx + nx, y + dy + ny); g.stroke();
+      g.strokeStyle = vg.mix(c, "#150f1c", 0.5); g.globalAlpha = 0.34;
+      g.beginPath(); g.moveTo(x - dx - nx, y - dy - ny); g.lineTo(x + dx - nx, y + dy - ny); g.stroke();
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
+  // Canvas weave under the paint: faint light and dark grain that follows no stroke.
+  g.globalCompositeOperation = "source-atop";
+  for (const [key, alpha, tint] of [[301, 0.16, [255, 245, 225]], [302, 0.14, [20, 14, 28]]]) {
+    g.fillStyle = g.createPattern(noiseTile(key, 96, alpha, tint), "repeat"); g.fillRect(0, 0, AW, AH);
+  }
+  g.globalCompositeOperation = "source-over";
+}
+
+function gouache(g, marks, r) {   // opaque, matte, flat planes with a lighter plane inside each and a dry rim
+  for (const m of marks) {
+    const base = HUES.gouache[m.role];
+    if (m.kind === "line") {
+      brush(g, r, m.pts, m.width * 1.3, m.role === "light" ? HUES.gouache.light : vg.mix(base, HUES.gouache.dark, 0.6), 0.95);
+      continue;
+    }
+    if (m.role === "light" && m.soft) continue;
+    const colour = m.role === "light" ? HUES.gouache.light : base, [x0, y0, x1, y1] = bounds(m.pts);
+    const edge = ragged(r, m, 0.035, 2);
+    trace(g, edge); g.fillStyle = vg.mix(colour, HUES.gouache.dark, m.sky ? 0.0 : 0.1 + (m.tone || 0) * 0.12); g.fill();
+    if (m.sky || m.water) {   // a second, lighter pass in a few flat bands
+      g.save(); trace(g, edge); g.clip(); g.fillStyle = vg.mix(colour, "#ffffff", 0.22); g.globalAlpha = 0.9;
+      const bands = m.sky ? 3 : 5;
+      for (let i = 0; i < bands; i++) { const y = vg.lerp(y0, y1, (i + r() * 0.4) / bands), h = (y1 - y0) / bands * (0.28 + r() * 0.22); g.fillRect(x0 - 4, y, x1 - x0 + 8, h); }
+      g.restore(); g.globalAlpha = 1;
+    } else {   // the lit side of the form: the same shape shrunk toward its top-left
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      g.save(); trace(g, edge); g.clip();
+      trace(g, edge.map(([x, y]) => [cx + (x - cx) * 0.84 - (x1 - x0) * 0.05, cy + (y - cy) * 0.8 - (y1 - y0) * 0.08]));
+      g.fillStyle = vg.mix(colour, "#ffffff", 0.2); g.globalAlpha = 0.85; g.fill(); g.restore(); g.globalAlpha = 1;
+    }
+    // Dry-brush rim: drag the edge with a bristle line that skips along the paper.
+    if (!m.sky && !m.soft) brush(g, r, [...edge.filter((_, i) => i % 3 === 0), edge[0]], Math.max(3, U * 0.006), vg.mix(colour, HUES.gouache.dark, 0.5), 0.6);
+  }
+  g.globalCompositeOperation = "destination-out";   // chalky pinholes where the paint did not cover
+  g.fillStyle = g.createPattern(noiseTile(311, 160, 0.34, [0, 0, 0]), "repeat"); g.fillRect(0, 0, AW, AH);
+  g.globalCompositeOperation = "source-over";
+}
+
+function oilPastel(g, marks, r, crayon = false) {   // waxy sticks pressed hard, built up in crossing layers, paper showing in the hollows
+  const HP = crayon ? HUES.crayon : HUES.pastel;   // a crayon is looser: primaries, fatter sticks, more white gaps
+  for (const m of marks) {
+    const base = HP[m.role];
+    if (m.kind === "line") {
+      for (let k = 0; k < 2; k++) strokeLine(g, { ...m, width: m.width * 1.5, pts: m.pts.map(([x, y]) => [x + (r() - 0.5) * m.width, y + (r() - 0.5) * m.width]) }, m.role === "light" ? HP.light : vg.mix(base, HP.dark, 0.55), 0.9);
+      continue;
+    }
+    if (m.role === "light" && m.soft) continue;
+    const colour = m.role === "light" ? HP.light : base, [x0, y0, x1, y1] = bounds(m.pts);
+    const size = (x1 - x0) * (y1 - y0), fine = Math.sqrt(size) * 0.12;   // small shapes get small sticks
+    const len = Math.min(U * (m.sky || m.water ? 0.1 : 0.05), fine * 5), thick = Math.max(2, Math.min(U * (crayon ? 0.014 : 0.0095), fine * (crayon ? 1.3 : 1)));
+    g.save(); trace(g, ragged(r, m, 0.04, 1)); g.clip(); g.lineCap = "round";
+    if (!crayon) { g.globalAlpha = 0.8; g.fillStyle = vg.mix(colour, HP.dark, 0.35); g.fillRect(x0, y0, x1 - x0, y1 - y0); }   // first layer, pressed flat
+    for (let pass = 0; pass < (crayon ? 2 : 3); pass++) {
+      const count = Math.ceil((size / (len * thick)) * (crayon ? (pass === 0 ? 1.1 : 0.55) : pass === 0 ? 1.6 : 0.8)), a0 = lean(m, r) + pass * (m.sky || m.water ? 0.16 : 0.4);
+      for (let i = 0; i < count; i++) {
+        const a = a0 + (r() - 0.5) * 0.3, l = len * (0.5 + r() * 0.9);
+        const x = vg.lerp(x0 - len / 2, x1 + len / 2, r()), y = vg.lerp(y0 - len / 2, y1 + len / 2, r());
+        g.strokeStyle = pass === 0 ? vg.mix(colour, HP.dark, 0.25 + r() * 0.15) : shift(colour, r, pass === 1 ? 0.3 : 0.45);
+        g.lineWidth = thick * (0.8 + r() * 0.6); g.globalAlpha = crayon ? 0.88 : pass === 0 ? 0.95 : 0.7;
+        g.beginPath(); g.moveTo(x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2); g.lineTo(x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2); g.stroke();
+      }
+    }
+    g.restore(); g.globalAlpha = 1;
+    if (crayon && !m.sky && !m.water) strokeLine(g, { pts: [...m.pts, m.pts[0]].map(([x, y]) => [x + (r() - 0.5) * thick, y + (r() - 0.5) * thick]), width: thick * 0.7 }, vg.mix(colour, HP.dark, 0.6), 0.85);   // coloured over the lines, outline wobbling
+  }
+  g.globalCompositeOperation = "destination-out";   // the tooth of the sheet: wax skips the hollows
+  g.fillStyle = g.createPattern(noiseTile(321, 140, crayon ? 0.6 : 0.4, [0, 0, 0]), "repeat"); g.fillRect(0, 0, AW, AH);
+  g.globalCompositeOperation = "source-over";
+}
+
+function penWash(g, marks, r) {   // loose watercolour that does not quite meet a confident ink line
+  g.save(); g.translate(U * 0.007, U * 0.005);
+  watercolour(g, marks, r);
+  g.restore();
+  for (const m of marks) {
+    if (m.kind === "line") { if (m.role !== "light") strokeLine(g, m, INK_IN, 0.85); continue; }
+    if (m.sky || m.soft || m.water || m.role === "light" || m.role === "sun") continue;
+    const round = m.pts.length >= 30;   // foliage is built from overlapping circles: a light line keeps the overlaps quiet
+    for (let k = 0; k < 2; k++) {   // two quick passes, the second a little off the first
+      const pts = [...m.pts, m.pts[0]].map(([x, y]) => [x + (r() - 0.5) * U * 0.005, y + (r() - 0.5) * U * 0.005]);
+      strokeLine(g, { pts, width: Math.max(1.2, U * (k ? 0.0022 : 0.0034) * (round ? 0.55 : 1)) }, INK_IN, (k ? 0.55 : 0.9) * (round ? 0.45 : 1));
+    }
+  }
+}
+
+function dryBrush(g, marks, r) {   // broad blocks dragged across rough paper until the stroke breaks into streaks
+  for (const m of marks) {
+    const base = HUES.oil[m.role];
+    if (m.kind === "line") { brush(g, r, m.pts, m.width * 1.5, m.role === "light" ? HUES.oil.light : vg.mix(base, "#1c1822", 0.5), 0.85); continue; }
+    if (m.role === "light" && m.soft) continue;
+    const colour = m.role === "light" ? HUES.oil.light : base, [x0, y0, x1, y1] = bounds(m.pts);
+    g.save(); trace(g, ragged(r, m, 0.05, 1)); g.clip();
+    g.globalAlpha = 0.82; g.fillStyle = vg.mix(colour, "#1c1822", 0.18); g.fillRect(x0, y0, x1 - x0, y1 - y0); g.globalAlpha = 1;
+    const step = Math.max(5, Math.min(U * 0.04, Math.sqrt((x1 - x0) * (y1 - y0)) * 0.2));
+    for (let y = y0 - step / 2; y < y1 + step; y += step * 0.62) {
+      const slope = (m.sky || m.water ? 0.02 : (r() - 0.5) * 0.25) * (x1 - x0);
+      brush(g, r, [[x0 - U * 0.05, y], [(x0 + x1) / 2, y + slope / 2], [x1 + U * 0.05, y + slope]], step * 1.5, shift(colour, r, 0.3), 1);
+    }
+    g.restore();
+  }
+  g.globalCompositeOperation = "destination-out";   // the dry paper: paint catches only the raised grain
+  g.fillStyle = g.createPattern(noiseTile(331, 120, 0.22, [0, 0, 0]), "repeat"); g.fillRect(0, 0, AW, AH);
+  g.globalCompositeOperation = "source-over";
+}
+
 // ---- cyanotype ---------------------------------------------------------------------------------------------------
 // Whatever blocks the light stays pale; the open emulsion turns deep blue.
 function cyanotype(g, marks, r) {
@@ -539,7 +690,7 @@ function panes(n, r) {
 }
 
 // ---- bake ------------------------------------------------------------------------------------------------------
-const MEDIA = ["ink-wash", "watercolour", "coloured-pencil", "graphite", "cyanotype", "mosaic", "stained-glass", "cross-stitch"];
+const MEDIA = ["ink-wash", "watercolour", "coloured-pencil", "graphite", "cyanotype", "mosaic", "stained-glass", "cross-stitch", "impasto-oil", "gouache", "oil-pastel", "pen-and-wash", "dry-brush", "crayon"];
 if (!MEDIA.includes(P.medium)) throw new Error(`painted-story: unknown medium "${P.medium}"`);
 const tiled = P.medium === "mosaic" || P.medium === "cross-stitch";
 
@@ -580,7 +731,7 @@ if (tiled) {
 } else if (P.medium === "stained-glass") {
   layers = [0, 1, 2].map((n) => panes(n, R(79)));
 } else {
-  const paint = { "ink-wash": inkWash, watercolour, "coloured-pencil": (g, m, r) => pencil(g, m, r, false), graphite: (g, m, r) => pencil(g, m, r, true), cyanotype }[P.medium];
+  const paint = { "ink-wash": inkWash, watercolour, "coloured-pencil": (g, m, r) => pencil(g, m, r, false), graphite: (g, m, r) => pencil(g, m, r, true), cyanotype, "impasto-oil": impasto, gouache, "oil-pastel": oilPastel, "pen-and-wash": penWash, "dry-brush": dryBrush, crayon: (g, m, r) => oilPastel(g, m, r, true) }[P.medium];
   // Each layer is the picture so far, so later paint can lift what lies behind it.
   layers = [0, 1, 2].map((n) => {
     const c = canvasOf(AW, AH), g = c.getContext("2d");

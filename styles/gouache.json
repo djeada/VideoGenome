@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "gouache",
+  "version": "0.1.0",
+  "title": "Gouache",
+  "aliases": [
+    "gouache painting",
+    "opaque watercolour",
+    "matte poster paint"
+  ],
+  "summary": "Flat, opaque, matte planes with a lighter plane inside each form, dry-brushed rims and chalky pinholes, as in a gouache illustration.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "A simulation of gouache painting drawn by code; not made with real paint and not a picture of a real place.",
+  "look": {
+    "palette": [
+      "#f6efe0",
+      "#2f2b3a",
+      "#d9503f",
+      "#9ccbe0"
+    ],
+    "materials": "opaque water-based paint on paper",
+    "texture": "flat matte planes, chalky pinholes",
+    "lighting": "flat daylight",
+    "typography": "system serif",
+    "framing": "mounted picture with title above and caption below"
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "draw-on",
+    "easing": "eased passes",
+    "poses": "outline, paint, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.painted-story",
+      "preset": "gouache"
+    }
+  ],
+  "fallbacks": [
+    "watercolour-draw-on",
+    "flat-vector-cartoon"
+  ],
+  "limits": [
+    "Three invented landscapes; no portraits, products or specific places",
+    "Exactly three captions"
+  ],
+  "rights": "Original code and artwork by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

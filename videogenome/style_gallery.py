@@ -117,7 +117,7 @@ def _page(cards: list[dict], note: str) -> str:
                 f"<h3>{e(card['title'])} <code>{e(card['id'])}</code></h3><p>{e(card['summary'])}</p>"
                 f"<p class='facts'>{e(' · '.join(facts))}</p><p class='truth'>{e(card['emulation'])}</p>"
                 + (f"<ul>{templates}</ul>" if templates else "")
-                + f"<details><summary>Limits and fallbacks</summary><ul>"
+                + "<details><summary>Limits and fallbacks</summary><ul>"
                 + "".join(f"<li>{e(x)}</li>" for x in card["limits"])
                 + f"<li>Nearest styles: {e(', '.join(card['fallbacks']))}</li></ul></details></article>")
         body.append("</div></section>")
