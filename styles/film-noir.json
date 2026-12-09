@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "film-noir",
+  "version": "0.1.0",
+  "title": "Film Noir",
+  "aliases": [
+    "noir",
+    "high-contrast black and white"
+  ],
+  "summary": "Deep blacks and hard shafts of light through blinds, long shadows and monochrome grain.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a grade and shadow simulation by code. Not footage of a real noir film.",
+  "look": {
+    "materials": "monochrome film with hard light",
+    "texture": "grain, deep contrast",
+    "lighting": "single hard key with shafts of light",
+    "typography": "period serif titles",
+    "framing": "wide frame with heavy shadow",
+    "palette": [
+      "#0c0c0e",
+      "#e8e6df",
+      "#8a8a8a",
+      "#c9c3b4"
+    ]
+  },
+  "motion": {
+    "cadence": "source frame rate",
+    "interpolation": "cut",
+    "easing": "none",
+    "poses": "shot, hold",
+    "camera": "as filmed"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "silent-film",
+    "ink-wash"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Keep contrast and any flicker within comfortable limits"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

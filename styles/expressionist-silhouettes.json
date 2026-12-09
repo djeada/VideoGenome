@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "expressionist-silhouettes",
+  "version": "0.1.0",
+  "title": "Expressionist Silhouettes",
+  "aliases": [
+    "german expressionist shadows",
+    "angular shadow theatre"
+  ],
+  "summary": "Distorted, angular silhouettes and tilted sets in stark black and white, with long diagonal shadows.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a stylised homage drawn by code, not film footage.",
+  "look": {
+    "materials": "flat black shapes on white or tint",
+    "texture": "hard edges, grain",
+    "lighting": "single hard light",
+    "typography": "intertitle serif",
+    "framing": "tilted stage with long shadows",
+    "palette": [
+      "#0d0d10",
+      "#ece8de",
+      "#b23a3a",
+      "#7a7a80"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "silhouette-theatre",
+    "silent-film"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

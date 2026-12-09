@@ -130,7 +130,7 @@ class StyleRegistryTests(unittest.TestCase):
                           "animated-chart"})
         self.assertEqual({r["id"] for r in styles.library(narrative="data", level="prompt")},
                          {"cut-paper-infographic", "animated-infographic", "live-dashboard", "split-screen-comparison",
-                          "instrument-panel", "thermal-camera"})
+                          "instrument-panel", "thermal-camera", "scientific-visualization"})
         self.assertEqual([r["id"] for r in styles.library(narrative="journey")], ["animated-route-map"])
         self.assertTrue(all("9:16" in r["formats"] for r in styles.library(aspect="9:16")))
         cheap = styles.library(max_cost=2)

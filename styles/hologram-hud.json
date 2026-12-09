@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "hologram-hud",
+  "version": "0.1.0",
+  "title": "Hologram and HUD",
+  "aliases": [
+    "holographic display",
+    "sci-fi heads-up display"
+  ],
+  "summary": "Translucent cyan line models and overlays with scanning bars, readouts and soft flicker over a dark scene.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation drawn by code. Readouts are invented, never real measurements.",
+  "look": {
+    "materials": "additive cyan lines on dark",
+    "texture": "scan lines, glow, jitter",
+    "lighting": "self-lit",
+    "typography": "condensed monospace",
+    "framing": "central model with edge readouts",
+    "palette": [
+      "#04121c",
+      "#4de2ff",
+      "#a6f3ff",
+      "#ff8a4d"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera moves",
+    "poses": "object turns or builds",
+    "camera": "orbit or fly-through"
+  },
+  "narratives": [
+    "explainer",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-technical",
+    "low-poly-neon-3d"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Readouts must not be presented as real data",
+    "Use reduced-flicker settings for sensitive viewers"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

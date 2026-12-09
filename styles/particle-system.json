@@ -1,0 +1,46 @@
+{
+  "style_schema": "0.1.0",
+  "id": "particle-system",
+  "version": "0.1.0",
+  "title": "Particle System",
+  "aliases": [
+    "particles",
+    "swarm and sparks"
+  ],
+  "summary": "Thousands of small points emitted, pulled by forces and faded out, forming shapes, bursts or trails.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation by code. Seeded and repeatable; not a physical model.",
+  "look": {
+    "materials": "additive points on dark",
+    "texture": "glow, trails",
+    "lighting": "self-lit",
+    "typography": "none",
+    "framing": "full-frame emitters",
+    "palette": [
+      "#06070f",
+      "#ffd166",
+      "#ef476f",
+      "#06d6a0"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "none, steady drift",
+    "poses": "none",
+    "camera": "static"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-neon-3d"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "lithograph",
+  "version": "0.1.0",
+  "title": "Lithograph",
+  "aliases": [
+    "stone lithograph",
+    "crayon lithograph"
+  ],
+  "summary": "Soft greasy crayon tones and grainy blacks on a pale sheet, with a velvety range from grey to deep black.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation of lithography drawn by code, not a real print.",
+  "look": {
+    "materials": "greasy crayon on stone, printed on paper",
+    "texture": "grain, soft edges",
+    "lighting": "even",
+    "typography": "plain serif",
+    "framing": "sheet with margin and caption",
+    "palette": [
+      "#eee7d9",
+      "#1d1b1a",
+      "#6b645a",
+      "#b8ae9c"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "history",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "graphite-pencil"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

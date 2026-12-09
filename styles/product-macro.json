@@ -1,0 +1,51 @@
+{
+  "style_schema": "0.1.0",
+  "id": "product-macro",
+  "version": "0.1.0",
+  "title": "Product Macro",
+  "aliases": [
+    "macro product shots",
+    "close-up product detail"
+  ],
+  "summary": "Extreme close-ups of surfaces and details with shallow focus, slow slides and crisp light.",
+  "family": "cinematic",
+  "production": "physical",
+  "emulation": "A shot-on-camera look: VideoGenome can assemble supplied footage; the stylised 3D product stand-in is not a macro photograph.",
+  "look": {
+    "materials": "real product footage",
+    "texture": "shallow depth of field, specular highlights",
+    "lighting": "controlled studio light",
+    "typography": "small sans captions",
+    "framing": "slow slider moves",
+    "palette": [
+      "#101014",
+      "#f4f1ea",
+      "#c8a164",
+      "#6b7280"
+    ]
+  },
+  "motion": {
+    "cadence": "source frame rate",
+    "interpolation": "cut",
+    "easing": "none",
+    "poses": "shot, hold",
+    "camera": "as filmed"
+  },
+  "narratives": [
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-pastel",
+    "soft-3d"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Needs real footage of the real product; never imply a stand-in is the product",
+    "Claims about the product must come from the supplied facts"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "needs": [
+    "Footage of the actual product"
+  ]
+}

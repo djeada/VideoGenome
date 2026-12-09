@@ -1,0 +1,51 @@
+{
+  "style_schema": "0.1.0",
+  "id": "photo-essay-ken-burns",
+  "version": "0.1.0",
+  "title": "Photo Essay with Ken Burns Moves",
+  "aliases": [
+    "ken burns effect",
+    "still photo documentary"
+  ],
+  "summary": "A sequence of still photographs with slow pans and zooms, captions and a steady voice or music bed.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "No recipe yet; moves are applied by code to supplied stills. It generates no photographs.",
+  "look": {
+    "materials": "supplied photographs",
+    "texture": "none added, gentle vignette",
+    "lighting": "as photographed",
+    "typography": "plain serif captions",
+    "framing": "full-frame stills with slow moves",
+    "palette": [
+      "#111114",
+      "#f1ede4",
+      "#b9a37a",
+      "#6c7a89"
+    ]
+  },
+  "motion": {
+    "cadence": "source frame rate",
+    "interpolation": "cut",
+    "easing": "none",
+    "poses": "shot, hold",
+    "camera": "as filmed"
+  },
+  "narratives": [
+    "history",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "newsprint-collage",
+    "silent-film"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Needs rights-cleared photographs; captions must be grounded in the supplied facts"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "needs": [
+    "Rights-cleared photographs with captions and credits"
+  ]
+}

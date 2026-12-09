@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "toon-shaded-3d",
+  "version": "0.1.0",
+  "title": "Toon-shaded 3D",
+  "aliases": [
+    "cel-shaded 3d",
+    "toon shading"
+  ],
+  "summary": "3D forms lit in a few hard tones with inked outlines, like a cartoon drawn over geometry.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation by code, not footage from a game or film.",
+  "look": {
+    "materials": "hard-banded shaded forms with outlines",
+    "texture": "flat tone bands",
+    "lighting": "single key light",
+    "typography": "rounded sans",
+    "framing": "object or small scene, slow orbit",
+    "palette": [
+      "#fff4d6",
+      "#232634",
+      "#ef476f",
+      "#06d6a0"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera moves",
+    "poses": "object turns or builds",
+    "camera": "orbit or fly-through"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "anime-cel",
+    "low-poly-pastel"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,767 @@
+[
+ {
+  "issue": 12,
+  "title": "Pixel art, illustrated 2D and character stories",
+  "groups": [
+   {
+    "group": "Starter styles",
+    "rows": [
+     {
+      "label": "Dark Pixel Grunge",
+      "kind": "style",
+      "id": "dark-pixel-grunge",
+      "note": ""
+     },
+     {
+      "label": "Pixel Art",
+      "kind": "style",
+      "id": "pixel-art",
+      "note": ""
+     },
+     {
+      "label": "HD Pixel Sprite 3D",
+      "kind": "style",
+      "id": "hd-pixel-sprite-3d",
+      "note": ""
+     },
+     {
+      "label": "Stick Figure Story",
+      "kind": "style",
+      "id": "stick-figure-story",
+      "note": ""
+     },
+     {
+      "label": "Limited Animation",
+      "kind": "style",
+      "id": "limited-animation",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Adjacent styles",
+    "rows": [
+     {
+      "label": "Hand-drawn cel animation",
+      "kind": "style",
+      "id": "full-hand-drawn-animation",
+      "note": "Described only: frame-by-frame drawing is not simulated; limited animation is the nearest renderable look"
+     },
+     {
+      "label": "Anime-inspired generic cel shading",
+      "kind": "style",
+      "id": "anime-cel",
+      "note": ""
+     },
+     {
+      "label": "Comic panels",
+      "kind": "style",
+      "id": "comic-panels",
+      "note": ""
+     },
+     {
+      "label": "Manga-style screentone",
+      "kind": "style",
+      "id": "manga-screentone",
+      "note": ""
+     },
+     {
+      "label": "Vector / flat cartoon",
+      "kind": "style",
+      "id": "flat-vector-cartoon",
+      "note": ""
+     },
+     {
+      "label": "Rubber-hose",
+      "kind": "style",
+      "id": "rubber-hose",
+      "note": ""
+     },
+     {
+      "label": "Line art",
+      "kind": "style",
+      "id": "line-art",
+      "note": ""
+     },
+     {
+      "label": "Rotoscope-inspired",
+      "kind": "style",
+      "id": "rotoscope",
+      "note": "Needs rights-cleared source footage"
+     },
+     {
+      "label": "Game cutscenes",
+      "kind": "style",
+      "id": "game-cutscene",
+      "note": ""
+     },
+     {
+      "label": "Isometric pixel worlds",
+      "kind": "style",
+      "id": "isometric-pixel-world",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Class",
+    "rows": [
+     {
+      "label": "Character micro-story genome (setup, conflict, payoff)",
+      "kind": "genome",
+      "id": "character-story",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "issue": 13,
+  "title": "Tactile craft, puppetry and stop motion",
+  "groups": [
+   {
+    "group": "Starter styles",
+    "rows": [
+     {
+      "label": "Paper Cut-out Puppet",
+      "kind": "style",
+      "id": "paper-cutout-puppet",
+      "note": ""
+     },
+     {
+      "label": "Cardboard Diorama",
+      "kind": "style",
+      "id": "cardboard-diorama",
+      "note": ""
+     },
+     {
+      "label": "Hand Puppet Theatre",
+      "kind": "style",
+      "id": "hand-puppet-theatre",
+      "note": ""
+     },
+     {
+      "label": "Colored Shadow Puppetry",
+      "kind": "style",
+      "id": "colored-shadow-puppetry",
+      "note": ""
+     },
+     {
+      "label": "Stop-Motion Clay",
+      "kind": "style",
+      "id": "stop-motion-clay",
+      "note": ""
+     },
+     {
+      "label": "Paper Craft",
+      "kind": "style",
+      "id": "paper-craft",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Adjacent styles",
+    "rows": [
+     {
+      "label": "Collage",
+      "kind": "style",
+      "id": "paper-collage",
+      "note": ""
+     },
+     {
+      "label": "Scrapbook",
+      "kind": "style",
+      "id": "paper-collage",
+      "note": "An alias of paper collage"
+     },
+     {
+      "label": "Felt and fabric",
+      "kind": "style",
+      "id": "felt-and-fabric",
+      "note": ""
+     },
+     {
+      "label": "Embroidery",
+      "kind": "style",
+      "id": "embroidery",
+      "note": ""
+     },
+     {
+      "label": "Origami",
+      "kind": "style",
+      "id": "origami-figure",
+      "note": ""
+     },
+     {
+      "label": "Pop-up book",
+      "kind": "style",
+      "id": "paper-craft",
+      "note": "Paper craft renders the pop-up explainer"
+     },
+     {
+      "label": "Toy / brick-like miniatures",
+      "kind": "style",
+      "id": "toy-brick-miniature",
+      "note": "Generic bricks only; no brand assets"
+     },
+     {
+      "label": "Object animation",
+      "kind": "style",
+      "id": "object-animation",
+      "note": ""
+     },
+     {
+      "label": "Sand animation",
+      "kind": "style",
+      "id": "sand-animation",
+      "note": ""
+     },
+     {
+      "label": "Silhouette theatre",
+      "kind": "style",
+      "id": "silhouette-theatre",
+      "note": ""
+     },
+     {
+      "label": "Miniature / tilt-shift",
+      "kind": "style",
+      "id": "tilt-shift-miniature",
+      "note": ""
+     },
+     {
+      "label": "Cut-paper infographics",
+      "kind": "style",
+      "id": "cut-paper-infographic",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Classes",
+    "rows": [
+     {
+      "label": "Paper explainer",
+      "kind": "genome",
+      "id": "paper-craft",
+      "note": ""
+     },
+     {
+      "label": "Miniature character and scene story",
+      "kind": "genome",
+      "id": "diorama-story",
+      "note": ""
+     },
+     {
+      "label": "Puppet performance",
+      "kind": "genome",
+      "id": "puppet-theatre",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "issue": 14,
+  "title": "Whiteboard, sketchnote, counters and motion design",
+  "groups": [
+   {
+    "group": "Starter styles",
+    "rows": [
+     {
+      "label": "Minimal Counter Story",
+      "kind": "style",
+      "id": "minimal-counter-story",
+      "note": ""
+     },
+     {
+      "label": "Whiteboard Explainer",
+      "kind": "style",
+      "id": "whiteboard-explainer",
+      "note": ""
+     },
+     {
+      "label": "Sketchnote",
+      "kind": "style",
+      "id": "sketchnote",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Adjacent styles",
+    "rows": [
+     {
+      "label": "Chalkboard",
+      "kind": "style",
+      "id": "chalkboard",
+      "note": ""
+     },
+     {
+      "label": "Notebook",
+      "kind": "style",
+      "id": "notebook-doodle",
+      "note": ""
+     },
+     {
+      "label": "Blueprint / technical drawing",
+      "kind": "style",
+      "id": "blueprint",
+      "note": ""
+     },
+     {
+      "label": "Infographic",
+      "kind": "style",
+      "id": "animated-infographic",
+      "note": ""
+     },
+     {
+      "label": "Animated maps",
+      "kind": "style",
+      "id": "animated-route-map",
+      "note": ""
+     },
+     {
+      "label": "Motion comics",
+      "kind": "style",
+      "id": "motion-comics",
+      "note": ""
+     },
+     {
+      "label": "Kinetic typography",
+      "kind": "style",
+      "id": "kinetic-typography",
+      "note": ""
+     },
+     {
+      "label": "Editorial typography",
+      "kind": "style",
+      "id": "editorial-typography",
+      "note": ""
+     },
+     {
+      "label": "Swiss / grid design",
+      "kind": "style",
+      "id": "swiss-grid",
+      "note": ""
+     },
+     {
+      "label": "Minimalist geometric graphics",
+      "kind": "style",
+      "id": "minimal-geometric-motion",
+      "note": ""
+     },
+     {
+      "label": "Collage motion",
+      "kind": "style",
+      "id": "collage-motion",
+      "note": ""
+     },
+     {
+      "label": "Dashboard / data visualization",
+      "kind": "style",
+      "id": "live-dashboard",
+      "note": "Values must be supplied; nothing is invented"
+     },
+     {
+      "label": "UI microinteractions",
+      "kind": "style",
+      "id": "ui-microinteractions",
+      "note": ""
+     },
+     {
+      "label": "Icon-based explainers",
+      "kind": "style",
+      "id": "icon-flow-diagram",
+      "note": ""
+     },
+     {
+      "label": "Split-screen comparisons",
+      "kind": "style",
+      "id": "split-screen-comparison",
+      "note": ""
+     },
+     {
+      "label": "Diagram-driven storytelling",
+      "kind": "style",
+      "id": "icon-flow-diagram",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Classes",
+    "rows": [
+     {
+      "label": "Whiteboard / sketchnote explainer",
+      "kind": "genome",
+      "id": "sketch-explainer",
+      "note": ""
+     },
+     {
+      "label": "Multi-stat counter narrative",
+      "kind": "genome",
+      "id": "stat-reveal",
+      "note": ""
+     },
+     {
+      "label": "Chart story",
+      "kind": "genome",
+      "id": "chart-story",
+      "note": ""
+     },
+     {
+      "label": "History timeline",
+      "kind": "genome",
+      "id": "history-timeline",
+      "note": ""
+     },
+     {
+      "label": "How it works",
+      "kind": "genome",
+      "id": "how-it-works",
+      "note": ""
+     },
+     {
+      "label": "Kinetic type",
+      "kind": "genome",
+      "id": "kinetic-type",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "issue": 15,
+  "title": "Stylized 3D, procedural worlds and mixed media",
+  "groups": [
+   {
+    "group": "Starter styles",
+    "rows": [
+     {
+      "label": "Low-Poly Neon 3D",
+      "kind": "style",
+      "id": "low-poly-neon-3d",
+      "note": ""
+     },
+     {
+      "label": "HD Pixel Sprite 3D",
+      "kind": "style",
+      "id": "hd-pixel-sprite-3d",
+      "note": ""
+     },
+     {
+      "label": "Cardboard Diorama",
+      "kind": "style",
+      "id": "cardboard-diorama",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Adjacent styles",
+    "rows": [
+     {
+      "label": "Low-poly pastel",
+      "kind": "style",
+      "id": "low-poly-pastel",
+      "note": ""
+     },
+     {
+      "label": "Isometric miniatures",
+      "kind": "style",
+      "id": "isometric-miniature",
+      "note": "Isometric vector art renders as `isometric-vector`"
+     },
+     {
+      "label": "Voxel worlds",
+      "kind": "style",
+      "id": "voxel-world",
+      "note": ""
+     },
+     {
+      "label": "Wireframe",
+      "kind": "style",
+      "id": "low-poly-technical",
+      "note": "Line work over the same geometry; not an engineering drawing"
+     },
+     {
+      "label": "Hologram / HUD",
+      "kind": "style",
+      "id": "hologram-hud",
+      "note": ""
+     },
+     {
+      "label": "Toon / cel shading",
+      "kind": "style",
+      "id": "toon-shaded-3d",
+      "note": ""
+     },
+     {
+      "label": "Stylized clay",
+      "kind": "style",
+      "id": "stylized-clay-3d",
+      "note": ""
+     },
+     {
+      "label": "Smooth stylized 3D",
+      "kind": "style",
+      "id": "soft-3d",
+      "note": ""
+     },
+     {
+      "label": "Product CGI",
+      "kind": "genome",
+      "id": "product-hero-3d",
+      "note": "A stylised stand-in, not the real product"
+     },
+     {
+      "label": "Photorealistic 3D where supported",
+      "kind": "genome",
+      "id": "product-turntable",
+      "note": "Only from your own 3D model; no photorealism is claimed for generated scenes"
+     },
+     {
+      "label": "Abstract generative geometry",
+      "kind": "recipe",
+      "id": "visual.dot-wave",
+      "note": ""
+     },
+     {
+      "label": "Particle systems",
+      "kind": "style",
+      "id": "particle-system",
+      "note": ""
+     },
+     {
+      "label": "Fluid-like motion",
+      "kind": "recipe",
+      "id": "visual.flow-lines",
+      "note": "Looks fluid but is not a fluid simulation"
+     },
+     {
+      "label": "Scientific / technical visualization",
+      "kind": "style",
+      "id": "scientific-visualization",
+      "note": ""
+     },
+     {
+      "label": "Exploded views",
+      "kind": "style",
+      "id": "exploded-view",
+      "note": ""
+     },
+     {
+      "label": "Architectural flythroughs",
+      "kind": "style",
+      "id": "architectural-flythrough",
+      "note": ""
+     },
+     {
+      "label": "Physics-based motion",
+      "kind": "genome",
+      "id": "physics-sim",
+      "note": ""
+     },
+     {
+      "label": "2.5D multiplane compositing",
+      "kind": "style",
+      "id": "cardboard-diorama",
+      "note": "Parallax layers; `diorama-story` is the template"
+     }
+    ]
+   },
+   {
+    "group": "Classes",
+    "rows": [
+     {
+      "label": "Neon low-poly scene and object/world explainer (illustrative and technical variants)",
+      "kind": "genome",
+      "id": "lowpoly-world",
+      "note": ""
+     },
+     {
+      "label": "Cinematic 3D world",
+      "kind": "genome",
+      "id": "cinematic-3d",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "issue": 16,
+  "title": "Vintage, cinematic, documentary and editorial looks",
+  "groups": [
+   {
+    "group": "Starter styles",
+    "rows": [
+     {
+      "label": "Woodcut Print",
+      "kind": "style",
+      "id": "woodcut-print",
+      "note": ""
+     },
+     {
+      "label": "Silent Film",
+      "kind": "style",
+      "id": "silent-film",
+      "note": "`silent-film-steady` removes flicker"
+     }
+    ]
+   },
+   {
+    "group": "Adjacent styles",
+    "rows": [
+     {
+      "label": "Etching",
+      "kind": "style",
+      "id": "etching",
+      "note": ""
+     },
+     {
+      "label": "Lithograph",
+      "kind": "style",
+      "id": "lithograph",
+      "note": ""
+     },
+     {
+      "label": "Ink wash",
+      "kind": "style",
+      "id": "ink-wash",
+      "note": ""
+     },
+     {
+      "label": "Watercolor",
+      "kind": "style",
+      "id": "watercolour-draw-on",
+      "note": ""
+     },
+     {
+      "label": "Painterly animation",
+      "kind": "style",
+      "id": "impasto-oil",
+      "note": "Also gouache and dry brush"
+     },
+     {
+      "label": "Noir",
+      "kind": "style",
+      "id": "film-noir",
+      "note": ""
+     },
+     {
+      "label": "Expressionist silhouettes",
+      "kind": "style",
+      "id": "expressionist-silhouettes",
+      "note": ""
+     },
+     {
+      "label": "Archival newsreel",
+      "kind": "style",
+      "id": "archival-documentary",
+      "note": "Must not present generated material as authentic footage"
+     },
+     {
+      "label": "Retro VHS / analog",
+      "kind": "style",
+      "id": "vhs-home-video",
+      "note": ""
+     },
+     {
+      "label": "Film-grain / 16mm-inspired",
+      "kind": "style",
+      "id": "film-grain-16mm",
+      "note": ""
+     },
+     {
+      "label": "Documentary naturalism",
+      "kind": "genome",
+      "id": "stock-documentary",
+      "note": "Open footage with provenance; no staged material presented as evidence"
+     },
+     {
+      "label": "Handheld / lo-fi UGC",
+      "kind": "genome",
+      "id": "ugc-testimonial",
+      "note": ""
+     },
+     {
+      "label": "Cinematic advertising",
+      "kind": "genome",
+      "id": "cinematic-product-reveal",
+      "note": ""
+     },
+     {
+      "label": "Fashion editorial",
+      "kind": "style",
+      "id": "fashion-editorial",
+      "note": ""
+     },
+     {
+      "label": "Product macro",
+      "kind": "style",
+      "id": "product-macro",
+      "note": ""
+     },
+     {
+      "label": "Music-video montage",
+      "kind": "genome",
+      "id": "beat-visualizer",
+      "note": "Partial: a tempo-synced visualizer, not a footage montage"
+     },
+     {
+      "label": "Talking head plus B-roll",
+      "kind": "genome",
+      "id": "ugc-testimonial",
+      "note": "Partial: a vertical testimonial; B-roll comes from `stock-documentary`"
+     },
+     {
+      "label": "Found-footage aesthetic",
+      "kind": "style",
+      "id": "archival-documentary",
+      "note": "An alias; must not be presented as found footage"
+     },
+     {
+      "label": "Screen recordings mixed with graphics",
+      "kind": "genome",
+      "id": "software-walkthrough",
+      "note": ""
+     },
+     {
+      "label": "Split-screen",
+      "kind": "style",
+      "id": "split-screen-comparison",
+      "note": ""
+     },
+     {
+      "label": "Photo essay / Ken Burns",
+      "kind": "style",
+      "id": "photo-essay-ken-burns",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "group": "Classes",
+    "rows": [
+     {
+      "label": "Silent-film micro-story",
+      "kind": "genome",
+      "id": "character-story",
+      "note": "Preset `silent-film`"
+     },
+     {
+      "label": "Woodcut historical explainer",
+      "kind": "genome",
+      "id": "woodcut-history",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ }
+]
