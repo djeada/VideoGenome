@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "isometric-miniature",
+  "version": "0.1.0",
+  "title": "Isometric Miniature",
+  "aliases": [
+    "isometric 3d diorama",
+    "tiny isometric room"
+  ],
+  "summary": "A small cutaway room or street seen from a fixed isometric angle, with tiny objects and soft shadows.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation by code, not a real miniature.",
+  "look": {
+    "materials": "simple solids with soft shadow",
+    "texture": "clean edges, subtle ambient occlusion",
+    "lighting": "soft top light",
+    "typography": "small sans labels",
+    "framing": "fixed isometric camera",
+    "palette": [
+      "#f5eee3",
+      "#3a3a4a",
+      "#e9724c",
+      "#5aa9a2"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera moves",
+    "poses": "object turns or builds",
+    "camera": "orbit or fly-through"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "isometric-vector",
+    "low-poly-pastel"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

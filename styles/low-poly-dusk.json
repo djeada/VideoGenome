@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "low-poly-dusk",
+  "version": "0.1.0",
+  "title": "Low-Poly Dusk",
+  "aliases": [
+    "dusk low poly",
+    "twilight low-poly 3d"
+  ],
+  "summary": "Faceted islands lit by a low orange sun against a violet sky, with warm rim light on every object.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "Stylised real-time-style geometry rendered by code; no photorealism, physical accuracy or game footage.",
+  "look": {
+    "materials": "flat-shaded primitives with edge lines",
+    "texture": "none",
+    "lighting": "low warm sun and violet fill",
+    "typography": "bold sans on panels",
+    "framing": "wide establishing view and close views per object",
+    "palette": [
+      "#1b1440",
+      "#e2607a",
+      "#6f7bd8",
+      "#ffb454",
+      "#fff2e6"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera flights, overshooting drop-in",
+    "poses": "objects hop when visited",
+    "camera": "flies between islands with a slow drift"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.lowpoly-world",
+      "preset": "dusk"
+    }
+  ],
+  "fallbacks": [
+    "low-poly-neon-3d",
+    "hd-pixel-sprite-3d"
+  ],
+  "limits": [
+    "Eleven built-in objects; no imported models",
+    "Exactly three steps",
+    "Software WebGL is slow without a GPU"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

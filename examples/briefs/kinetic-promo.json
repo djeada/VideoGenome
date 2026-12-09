@@ -1,0 +1,35 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for the kinetic-type promo (social.kinetic-promo): a hook, two facts and a payoff, including one brief that gives no facts to write from and one that gives only one.",
+  "briefs": [
+    {
+      "id": "ferry-app",
+      "template": "social.kinetic-promo",
+      "brief": "Vertical promo for Harbourline, a ferry app: buy tickets in ten seconds, see live departure times, and board by scanning your phone. Close on the name. Calm look, product energy."
+    },
+    {
+      "id": "night-market",
+      "template": "social.kinetic-promo",
+      "brief": "Teaser for the Eastgate Night Market, every Friday in July from six to eleven. Fifty street-food stalls and live music on two stages. Neon look, night energy. End on the market name."
+    },
+    {
+      "id": "launch-keynote",
+      "template": "social.kinetic-promo",
+      "brief": "Keynote-style opener for Ledgerly 3, accounting software: bank feeds reconcile themselves and month-end close takes one afternoon. Swiss look. Land on the version number."
+    },
+    {
+      "id": "no-facts",
+      "template": "social.kinetic-promo",
+      "expect": "incomplete",
+      "brief": "Make a really punchy promo for my company. Something exciting that gets people talking.",
+      "note": "The brief names no product and gives no facts. The points are grounded in the brief, so the writer must report what is missing rather than invent claims."
+    },
+    {
+      "id": "one-fact",
+      "template": "social.kinetic-promo",
+      "expect": "incomplete",
+      "brief": "Promo for Tidewater Kayaks. We rent kayaks by the hour.",
+      "note": "One fact is not enough for two distinct points; the writer must not invent a second feature, price or location."
+    }
+  ]
+}

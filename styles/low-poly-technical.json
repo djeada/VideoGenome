@@ -1,0 +1,56 @@
+{
+  "style_schema": "0.1.0",
+  "id": "low-poly-technical",
+  "version": "0.1.0",
+  "title": "Low-Poly Technical Line Work",
+  "aliases": [
+    "technical line drawing 3d",
+    "wireframe explainer",
+    "white line 3d"
+  ],
+  "summary": "The same geometry drawn as white line work on deep blue, like a technical drawing, with slow turntable spin.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "A drawing style rendered by code; not an engineering drawing, a measured model or a physical simulation.",
+  "look": {
+    "materials": "white line work on deep blue",
+    "texture": "none",
+    "lighting": "none, line only",
+    "typography": "bold sans on panels",
+    "framing": "wide establishing view and close views per object",
+    "palette": [
+      "#0e2a47",
+      "#7fb4e6",
+      "#9fd8d0",
+      "#f2d48a",
+      "#eef6ff"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera flights, overshooting drop-in",
+    "poses": "objects hop when visited",
+    "camera": "flies between islands with a slow drift"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.lowpoly-world",
+      "preset": "technical"
+    }
+  ],
+  "fallbacks": [
+    "blueprint",
+    "low-poly-neon-3d"
+  ],
+  "limits": [
+    "Eleven built-in objects; no imported models",
+    "Exactly three steps",
+    "Software WebGL is slow without a GPU",
+    "Not to scale and not usable as an engineering or scientific figure"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

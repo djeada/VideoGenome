@@ -1,0 +1,49 @@
+{
+  "style_schema": "0.1.0",
+  "id": "film-grain-16mm",
+  "version": "0.1.0",
+  "title": "16mm Film Grain",
+  "aliases": [
+    "16mm film look",
+    "grainy film stock"
+  ],
+  "summary": "Visible grain, soft halation, gentle gate weave and warm colour, applied over stills or supplied footage.",
+  "family": "cinematic",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a grade and grain simulation by code, not scanned film. Must not pass as archival footage.",
+  "look": {
+    "materials": "emulated 16mm film stock",
+    "texture": "grain, halation, weave, dust",
+    "lighting": "as filmed",
+    "typography": "none or plain titles",
+    "framing": "4:3 or full frame",
+    "palette": [
+      "#1a1612",
+      "#efe2c8",
+      "#c07a3a",
+      "#5a7a74"
+    ]
+  },
+  "motion": {
+    "cadence": "source frame rate",
+    "interpolation": "cut",
+    "easing": "none",
+    "poses": "shot, hold",
+    "camera": "as filmed"
+  },
+  "narratives": [
+    "story",
+    "history"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "silent-film",
+    "archival-documentary"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Must not be presented as real archival or period footage",
+    "Keep flicker and weave within comfortable limits"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

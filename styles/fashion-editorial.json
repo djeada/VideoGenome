@@ -1,0 +1,51 @@
+{
+  "style_schema": "0.1.0",
+  "id": "fashion-editorial",
+  "version": "0.1.0",
+  "title": "Fashion Editorial",
+  "aliases": [
+    "fashion magazine look",
+    "editorial lookbook"
+  ],
+  "summary": "Large crops, white space, tall type and confident poses, cut to a steady beat like a magazine spread.",
+  "family": "cinematic",
+  "production": "physical",
+  "emulation": "A shot-on-camera look: VideoGenome can assemble supplied photographs or footage, not generate people.",
+  "look": {
+    "materials": "photographed models and garments",
+    "texture": "clean grade, white space",
+    "lighting": "studio or daylight",
+    "typography": "tall serif and grotesque",
+    "framing": "full-bleed crops with margins",
+    "palette": [
+      "#f6f3ee",
+      "#15151a",
+      "#b3262e",
+      "#cdb79e"
+    ]
+  },
+  "motion": {
+    "cadence": "source frame rate",
+    "interpolation": "cut",
+    "easing": "none",
+    "poses": "shot, hold",
+    "camera": "as filmed"
+  },
+  "narratives": [
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "swiss-modern-collage",
+    "newsprint-collage"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Needs supplied photographs or footage with model and brand releases",
+    "No synthetic people presented as real"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "needs": [
+    "Rights-cleared photographs or footage with releases"
+  ]
+}

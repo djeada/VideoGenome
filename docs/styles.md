@@ -43,6 +43,9 @@ tells an agent exactly what to build and refuses to fake it meanwhile.
 [claude-drawing-map.md](claude-drawing-map.md) maps the 83 styles listed in
 issue #19 to their entries and current level (regenerate with
 `python -m tools.claude_drawing_map`; a test fails if it is stale).
+[style-coverage.md](style-coverage.md) does the same for every starter and
+adjacent look named in the family issues #12 to #16, mapping each to a style, a
+class (genome) or a recipe (regenerate with `python -m tools.style_coverage`).
 
 ## The starter set
 

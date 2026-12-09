@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "etching",
+  "version": "0.1.0",
+  "title": "Etching",
+  "aliases": [
+    "copperplate etching",
+    "etched line illustration"
+  ],
+  "summary": "Fine dark lines and cross-hatching in one ink on cream paper, with plate tone and slightly irregular line weight.",
+  "family": "print",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation of etching drawn by code, not a real print.",
+  "look": {
+    "materials": "single ink on cream paper",
+    "texture": "fine hatching, plate tone",
+    "lighting": "even",
+    "typography": "engraved-style serif",
+    "framing": "framed plate with margin",
+    "palette": [
+      "#f1e9d6",
+      "#26211d",
+      "#7a5c3a",
+      "#a89577"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "reveal",
+    "easing": "eased passes",
+    "poses": "blank, reveal, hold",
+    "camera": "static"
+  },
+  "narratives": [
+    "history",
+    "story"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "woodcut-print",
+    "graphite-pencil"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "scientific-visualization",
+  "version": "0.1.0",
+  "title": "Scientific Visualization",
+  "aliases": [
+    "technical visualisation",
+    "data model render"
+  ],
+  "summary": "Fields, surfaces and trajectories drawn from supplied data with labelled colour scales and calm camera moves.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; only data that a person supplies may be shown, and results are not validated by VideoGenome.",
+  "look": {
+    "materials": "colour-mapped surfaces and streamlines",
+    "texture": "smooth gradients, axes",
+    "lighting": "even",
+    "typography": "labels and legends in sans",
+    "framing": "model with scale bar and legend",
+    "palette": [
+      "#0b1d33",
+      "#f4f7fb",
+      "#ff7f50",
+      "#4cc9f0"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera moves",
+    "poses": "object turns or builds",
+    "camera": "orbit or fly-through"
+  },
+  "narratives": [
+    "explainer",
+    "data"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-technical",
+    "blueprint"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Never invent or smooth data; every number must come from the supplied source",
+    "Not scientific validation"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "needs": [
+    "Data files or a simulation exported by the operator (for example from ParaView)"
+  ]
+}

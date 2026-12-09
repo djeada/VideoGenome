@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "stylized-clay-3d",
+  "version": "0.1.0",
+  "title": "Stylized Clay 3D",
+  "aliases": [
+    "claymation-style 3d",
+    "clay-style 3d model"
+  ],
+  "summary": "Rounded 3D shapes with a fingerprinted matte surface and soft shadows, in the manner of clay models.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation by code. Not photographed clay: that is physical stop motion.",
+  "look": {
+    "materials": "matte plasticine with fingerprint noise",
+    "texture": "soft bumps, rounded edges",
+    "lighting": "soft studio light",
+    "typography": "rounded sans",
+    "framing": "single model on a coloured ground",
+    "palette": [
+      "#f2e3d0",
+      "#4b3b32",
+      "#e76f51",
+      "#2a9d8f"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "stop-motion-clay",
+    "low-poly-pastel"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Simulated, not photographed clay; the physical technique is a separate production method"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

@@ -1,0 +1,48 @@
+{
+  "style_schema": "0.1.0",
+  "id": "voxel-world",
+  "version": "0.1.0",
+  "title": "Voxel World",
+  "aliases": [
+    "voxel art",
+    "blocky 3d world"
+  ],
+  "summary": "Scenes built from visible cubes of one size, lit with simple shading and orbited slowly.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation by code. Generic cubes only; no brand blocks or characters.",
+  "look": {
+    "materials": "flat-shaded cubes",
+    "texture": "hard edges, ambient occlusion",
+    "lighting": "soft key and ambient",
+    "typography": "blocky sans",
+    "framing": "diorama orbit",
+    "palette": [
+      "#8ecae6",
+      "#219ebc",
+      "#ffb703",
+      "#fb8500"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera moves",
+    "poses": "object turns or builds",
+    "camera": "orbit or fly-through"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "hd-pixel-sprite-3d",
+    "low-poly-pastel"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Must not imitate any game's blocks, characters or branding"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

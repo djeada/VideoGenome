@@ -1,0 +1,50 @@
+{
+  "style_schema": "0.1.0",
+  "id": "motion-comics",
+  "version": "0.1.0",
+  "title": "Motion Comics",
+  "aliases": [
+    "animated comic panels",
+    "panel pan and zoom"
+  ],
+  "summary": "Comic pages cut into panels that pan, zoom and reveal in turn, with speech balloons and sound-effect lettering.",
+  "family": "illustrated",
+  "production": "code-2d",
+  "emulation": "No recipe yet; a simulation drawn by code, not scans of a printed comic.",
+  "look": {
+    "materials": "inked panels and flat colour",
+    "texture": "halftone, panel borders",
+    "lighting": "flat",
+    "typography": "comic lettering (bundled fonts only)",
+    "framing": "page broken into panels",
+    "palette": [
+      "#f6f1e3",
+      "#1a1a22",
+      "#e3412f",
+      "#2f6fb5"
+    ]
+  },
+  "motion": {
+    "cadence": "6 to 12 drawings per second",
+    "interpolation": "stepped",
+    "easing": "none on held steps",
+    "poses": "build, hold",
+    "camera": "slow drift"
+  },
+  "narratives": [
+    "story",
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "comic-panels",
+    "manga-screentone"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "needs": [
+    "Original panel artwork, or a recipe that draws it"
+  ]
+}

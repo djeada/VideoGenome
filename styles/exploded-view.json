@@ -1,0 +1,47 @@
+{
+  "style_schema": "0.1.0",
+  "id": "exploded-view",
+  "version": "0.1.0",
+  "title": "Exploded View",
+  "aliases": [
+    "exploded diagram",
+    "parts breakout"
+  ],
+  "summary": "An object's parts slide apart along their axes with leader lines and numbered labels, then close up again.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a simulation by code, not an engineering drawing or a real product's parts list.",
+  "look": {
+    "materials": "line and flat-shaded parts",
+    "texture": "none",
+    "lighting": "even",
+    "typography": "numerals and sans labels",
+    "framing": "centred object with leader lines",
+    "palette": [
+      "#f4f7fb",
+      "#1f2a44",
+      "#e76f51",
+      "#2a9d8f"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera moves",
+    "poses": "object turns or builds",
+    "camera": "orbit or fly-through"
+  },
+  "narratives": [
+    "explainer"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-technical",
+    "blueprint"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "Parts and labels must be invented or supplied, never taken from a real product without permission"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones."
+}

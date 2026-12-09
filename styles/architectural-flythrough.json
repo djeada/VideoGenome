@@ -1,0 +1,51 @@
+{
+  "style_schema": "0.1.0",
+  "id": "architectural-flythrough",
+  "version": "0.1.0",
+  "title": "Architectural Flythrough",
+  "aliases": [
+    "building fly-through",
+    "walkthrough camera"
+  ],
+  "summary": "A smooth camera glides through or around a simple building model with daylight and soft materials.",
+  "family": "3d",
+  "production": "code-3d",
+  "emulation": "No recipe yet; a stylised simulation by code. Not a rendering of any real design.",
+  "look": {
+    "materials": "simplified materials and daylight",
+    "texture": "soft shadows, clean edges",
+    "lighting": "sun and sky",
+    "typography": "small sans captions",
+    "framing": "long tracking camera",
+    "palette": [
+      "#f2efe9",
+      "#2b2d33",
+      "#c8a27c",
+      "#7fa8c9"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "eased camera moves",
+    "poses": "object turns or builds",
+    "camera": "orbit or fly-through"
+  },
+  "narratives": [
+    "explainer",
+    "promo"
+  ],
+  "implementations": [],
+  "fallbacks": [
+    "low-poly-dusk",
+    "cardboard-diorama"
+  ],
+  "limits": [
+    "No recipe yet: author one from this entry (videogenome style ID --prompt)",
+    "An operator-supplied model is needed for any real building"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party characters, footage or fonts beyond the bundled ones.",
+  "needs": [
+    "A 3D model, or a recipe that builds a simple one"
+  ]
+}

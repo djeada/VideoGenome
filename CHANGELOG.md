@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+### The style families are complete (closes #12, #13, #14, #15 and #16)
+- `docs/style-coverage.md` (built by `python -m tools.style_coverage`) maps all 110
+  starter, adjacent and class names in #12 to #16 to a style, a genome or a recipe,
+  with the level read from disk. Every starter look renders from a template in
+  16:9, 9:16 and 1:1; each recipe behind them has at least three presets; each
+  starter template has copy examples, a sample job and a bench brief that lacks
+  facts. Tests enforce all of this, so it cannot quietly regress.
+- Three real looks that the low-poly template already rendered now have styles:
+  `low-poly-pastel`, `low-poly-dusk` and `low-poly-technical` (white line work,
+  a drawing style and not an engineering drawing). Reviewed in all three formats.
+- 19 described-only adjacent looks: motion comics, voxel world, hologram and HUD,
+  toon-shaded 3D, stylized clay 3D, particle system, scientific visualization,
+  exploded view, architectural flythrough, isometric miniature, etching,
+  lithograph, film noir, expressionist silhouettes, 16mm film grain, fashion
+  editorial, product macro, photo essay with Ken Burns moves, and the like. Each
+  states what it must not be presented as and its nearest renderable looks.
+  Footage looks need supplied, rights-cleared material.
+- Acquisition methods that are classes rather than looks (handheld UGC, screen
+  recording, documentary naturalism, product CGI) map to their genomes, with a
+  note where the match is partial (music-video montage, talking head plus B-roll).
+- New bench suite `examples/briefs/kinetic-promo.json`, with two briefs that lack
+  facts, for the one starter template that had no missing-facts brief.
+- #11 stays open: it also tracks #18 and #19.
+
 ### Six more painted media (a slice of #19)
 - `scene.painted-story` and `social.painted-story` gain **impasto oil** (thick
   bristle touches with a lit and a shadowed edge over a canvas weave), **gouache**
