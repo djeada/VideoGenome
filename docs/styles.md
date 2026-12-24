@@ -108,6 +108,25 @@ a person's work and stays described only.
 | Animated Chart (also "data visualization") | `educational.chart-story` `look=paper` | data |
 | Animated Route Map | `social.route-story` `look=atlas` | journey |
 
+### Looks for directed films
+
+Ten looks for films told in shots ([directed films](directed-films.md)). Each sets
+four colour schemes, type, a moving background, how props are drawn, how words
+arrive and how shots change.
+
+| Style | Template and input | Narrative |
+|---|---|---|
+| Cinematic Dark | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=cinematic-dark` | promo, explainer |
+| Poster Colour Block | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=color-block` | promo, explainer |
+| Editorial Light | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=editorial-light` | promo, explainer |
+| Paper and Print | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=paper-print` | promo, explainer |
+| Retro Analog | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=retro-analog` | promo, explainer |
+| Brutalist Mono | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=brutalist-mono` | promo, explainer |
+| Pastel Playful | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=pastel-playful` | promo, explainer |
+| Luxury Dark | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=luxury-dark` | promo, explainer |
+| Flat Pop | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=flat-pop` | promo, explainer |
+| Grainy Gradient | `social.directed-promo`, `educational.directed-explainer`, `social.myth-buster` `look=grainy-gradient` | promo, explainer |
+
 Motion comics are Comic Panels. Animated Chart is 16:9 and 9:16 only (its
 template has no square format); everything else is 16:9, 9:16 and 1:1. A style
 names a look, not a story: Whiteboard draws an explainer and a set of numbers, and

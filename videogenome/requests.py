@@ -15,6 +15,9 @@ FORMATS = {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": True,
            "items": {"type": "string", "pattern": "^(all|[1-9][0-9]?[x:][1-9][0-9]?)$"},
            "description": "Delivery formats to render (aspect ids from the template's formats, e.g. 9x16, "
                           "or 'all'); default: the template's main format"}
+ASPECT = {"enum": ["9x16", "16x9", "1x1"], "description": "Main shape; the film can be delivered in all three"}
+FILM_SECONDS = {"type": "number", "minimum": 8, "maximum": 90,
+                "description": "Wanted length; without it the shots take the time they need"}
 RENDER_PROPERTIES = {
     "size": {"type": "string", "pattern": "^[0-9]{2,4}x[0-9]{2,4}$"},
     "fps": {"type": "integer", "minimum": 1, "maximum": 120},

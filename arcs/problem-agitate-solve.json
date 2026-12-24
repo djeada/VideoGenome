@@ -1,0 +1,53 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "problem-agitate-solve",
+  "title": "Problem, agitate, solve",
+  "aliases": [
+    "pas"
+  ],
+  "summary": "Name a problem, show what it costs, then offer the way out.",
+  "beats": [
+    {
+      "role": "problem",
+      "job": "Name the problem in the viewer's own words",
+      "share": 0.22,
+      "shot": "statement"
+    },
+    {
+      "role": "agitate",
+      "job": "Show what it costs them, concretely",
+      "share": 0.26,
+      "shot": "stack"
+    },
+    {
+      "role": "solve",
+      "job": "Show the way out and why it works",
+      "share": 0.3,
+      "shot": "object"
+    },
+    {
+      "role": "close",
+      "job": "Say who offers it and what to do next",
+      "share": 0.22,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "services",
+    "tools that remove a chore",
+    "safety and habit campaigns"
+  ],
+  "avoid": "When the problem is trivial or sensitive; do not frighten people into watching.",
+  "hooks": [
+    "pain_point",
+    "mistake_callout",
+    "direct_question"
+  ],
+  "endings": [
+    "quick_cta",
+    "hard_cut"
+  ],
+  "cta": "expected",
+  "truth": "The cost of the problem comes from the brief; no invented losses, urgency or fear.",
+  "templates": []
+}

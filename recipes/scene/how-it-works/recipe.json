@@ -1,7 +1,7 @@
 {
   "recipe_schema": "0.1.0",
   "id": "scene.how-it-works",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "How it works: system diagram explainer (Canvas)",
   "description": "A concept/flow diagram explainer: a kicker and title rise in and glide up into a header; 2-6 labelled node cards with code-drawn line icons spring in one per beat, each at the tip of an arrow that draws itself from the previous node; packets stream along every finished arrow; the current node is lit (glow, ring, filled icon disc) while a caption band explains it and the camera leans towards it. The last beat lights the whole system in a wave, speeds up the flow, and lands a takeaway line. Lays out as a row, column, snake grid or loop depending on node count and aspect ratio.",
   "media": [
@@ -153,7 +153,7 @@
         "minimum": 0,
         "maximum": 1.5,
         "default": 1,
-        "description": "How far the camera leans and pushes towards the current node"
+        "description": "How closely the camera walks from node to node: 1 fills the frame with the current node and the one before it, 0 is a fixed view"
       },
       "grain": {
         "type": "number",
@@ -216,7 +216,8 @@
     "Needs `pip install playwright` and `playwright install chromium-headless-shell`.",
     "Uses the system's Inter (fonts-inter) when installed, else Helvetica Neue/Arial.",
     "Beats: intro = clamp(0.13 D, 1.6, 2.6); outro = clamp(0.2 D, 2.2, 3.6); node k pops at intro + k (D - intro - outro) / N + 0.35; the system lights at D - outro and the takeaway lands 0.35 s later.",
-    "Render cost measured side by side with scene.steps under identical load: within 5% of it at 1080x1920; vg.grain is about 12% of the total."
+    "Render cost measured side by side with scene.steps under identical load: within 5% of it at 1080x1920; vg.grain is about 12% of the total.",
+    "The header is on screen for the title, the first node and the ending; it steps aside in between so the diagram can be read close."
   ],
   "cost": {
     "seconds_per_output_second": 2.0

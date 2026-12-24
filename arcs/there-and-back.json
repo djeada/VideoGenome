@@ -1,0 +1,63 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "there-and-back",
+  "title": "Story circle",
+  "aliases": [
+    "story circle",
+    "story_circle"
+  ],
+  "summary": "Someone leaves what they know, pays a price for what they need and returns changed.",
+  "beats": [
+    {
+      "role": "home",
+      "job": "Show what they know",
+      "share": 0.13,
+      "shot": "object"
+    },
+    {
+      "role": "need",
+      "job": "Show what is missing",
+      "share": 0.13,
+      "shot": "question"
+    },
+    {
+      "role": "crossing",
+      "job": "Take them somewhere unfamiliar, and through it",
+      "share": 0.36,
+      "shot": "journey"
+    },
+    {
+      "role": "price",
+      "job": "Say what it cost",
+      "share": 0.12,
+      "shot": "statement"
+    },
+    {
+      "role": "return",
+      "job": "Bring them home",
+      "share": 0.13,
+      "shot": "versus"
+    },
+    {
+      "role": "changed",
+      "job": "Show what is different",
+      "share": 0.13,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "travel and learning journeys",
+    "long-form character pieces"
+  ],
+  "avoid": "Under twenty seconds; use fall and rise.",
+  "hooks": [
+    "experiment_story",
+    "secret_reveal"
+  ],
+  "endings": [
+    "loop_close"
+  ],
+  "cta": "none",
+  "truth": "A real journey keeps its real order and cost.",
+  "templates": []
+}

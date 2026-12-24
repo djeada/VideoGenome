@@ -76,7 +76,10 @@ class Service:
     def __init__(self, profile: Profile, workspace: Workspace, *, template_dirs: Iterable[Path] = ()) -> None:
         self.profile = profile
         self.workspace = workspace
-        self.template_dirs = list(template_dirs)
+        # Films designed here are templates of this workspace only.
+        self.films = workspace.root / "films"
+        self.films.mkdir(exist_ok=True)
+        self.template_dirs = [*template_dirs, self.films]
 
     # ---- discovery ------------------------------------------------------------
     def library(self, level: str | None = None, family: str | None = None) -> list[dict]:
@@ -96,6 +99,56 @@ class Service:
         from videogenome import styles
         row = styles.detail(name, template_dirs=self.template_dirs)
         return {**row, "prompt_text": styles.prompt(row)}
+
+    def arcs(self, name: str | None = None, seconds: float | None = None) -> object:
+        """Every story arc, or one arc; with ``seconds``, also its shot list for scene.directed-film."""
+        from videogenome import arcs
+        if name is None:
+            return arcs.library()
+        return {**arcs.detail(name), **({"film": arcs.skeleton(name, seconds)} if seconds else {})}
+
+    def design_film(self, storyboard: dict, brief: str = "", *, seconds: float | None = None,
+                    aspect: str = "9x16", author: str = "an agent") -> dict:
+        """Turn a storyboard into a template of this workspace; fill and render it like any other."""
+        from videogenome import direct
+        issues = direct.storyboard_issues(storyboard, brief, seconds)
+        if issues:
+            return {"ok": False, "issues": [i["problem"] for i in issues]}
+        blueprint, settled = direct.compose_film(storyboard, seconds=seconds, aspect=aspect, brief=brief, author=author)
+        direct.save(blueprint, storyboard, self.films / blueprint["id"], {"by": author, "brief": brief},
+                    settled=settled, brief=brief)
+        return {"ok": True, "issues": [], "template": blueprint["id"],
+                "seconds": round(blueprint["scenes"][0]["duration_frames"] / blueprint["output"]["fps"], 1),
+                "slots_text": describe_slots(slot_contracts(blueprint)),
+                "next": "Write the slots, then call check_inputs and render with this template id and the brief. "
+                        "No person has reviewed this story: say so when you hand the video over."}
+
+    def plan_film(self, brief: str, *, arc: str | None = None, look: str | None = None, energy: str | None = None,
+                  seconds: float | None = None, aspect: str = "9x16",
+                  log: Callable[[str], None] = lambda _: None) -> dict:
+        """A template for this brief: told with ``arc``, or as the operator's writer directs it."""
+        from videogenome import direct
+        choices = {"look": look, "energy": energy}
+        if arc:
+            board, record = direct.from_arc(arc, brief=brief, **{k: v for k, v in choices.items() if v}), None
+            author = f"the story arc {board['arc']}"
+        else:
+            log("the writer is choosing the shots")
+            board, record = direct.storyboard(brief, self.profile.writer(), seconds=seconds, pinned=choices)
+            author = record["by"] if record["by"] != "writer" else (
+                (record["writer"].get("model") or {}).get("name") or record["writer"]["name"])
+        blueprint, settled = direct.compose_film(board, seconds=seconds, aspect=aspect, brief=brief, author=author)
+        direct.save(blueprint, board, self.films / blueprint["id"], record or {"by": author}, settled=settled, brief=brief)
+        log("story: " + " > ".join(f"{b['role']} ({b['shot']})" for b in board["beats"]))
+        return {"template": blueprint["id"], "title": board["title"], "look": board["look"], "by": author,
+                "note": (record or {}).get("note"), "story": [
+                    {k: beat[k] for k in ("shot", "role", "purpose")} for beat in board["beats"]]}
+
+    def film_options(self) -> dict:
+        """What a person may decide about a film before anyone writes it."""
+        from videogenome import arcs, direct
+        return {"arcs": [{k: arc[k] for k in ("id", "title", "summary")} for arc in arcs.library()],
+                "looks": direct.LOOKS, "energies": direct.ENERGIES}
 
     def templates(self) -> list[dict]:
         from videogenome.catalog import discover
@@ -362,13 +415,16 @@ class Service:
                 "automated_gates_failed": [g["id"] for g in receipt["quality_gates"] if g["status"] == "failed"],
                 "contains_placeholder_media": receipt["contains_placeholder_media"],
                 "loudness_lufs": receipt["measurements"].get("integrated_lufs"),
+                "advice": [f"{f['problem']} {f['suggestion']}" for f in
+                           (receipt["measurements"].get("details", {}).get("PictureAnalyzer") or {})
+                           .get("critique", {}).get("findings", [])],
             })
         lead = rows[0]
         summary = {
             "run": run.name, "directory": str(run), "template": template_id, "kind": "template",
             "created": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
             **{k: lead[k] for k in ("output", "review_page", "contact_sheet", "poster", "receipt",
-                                    "duration_seconds", "gates", "loudness_lufs")},
+                                    "duration_seconds", "gates", "loudness_lufs", "advice")},
             # A gate that fails in any format fails the run; each format says where.
             "automated_gates_failed": sorted({g for row in rows for g in row["automated_gates_failed"]}),
             "contains_placeholder_media": any(row["contains_placeholder_media"] for row in rows),

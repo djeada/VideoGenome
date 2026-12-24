@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "luxury-dark",
+  "version": "0.1.0",
+  "title": "Luxury Dark",
+  "aliases": [
+    "dark luxury",
+    "gold hairline"
+  ],
+  "summary": "A dark room, one lamp, gold hairline arcs with a slow glint and quiet serif type.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Gold and light are gradients drawn by code; no precious material or real product is shown.",
+  "look": {
+    "materials": "dark ground with gold hairlines",
+    "texture": "fine grain",
+    "lighting": "a single soft pool of light",
+    "typography": "light serif with wide small capitals",
+    "framing": "much empty space inside a thin frame",
+    "palette": [
+      "#0D1512",
+      "#F0E8D6",
+      "#C9A35A",
+      "#1E3A30"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "very long settle",
+    "poses": "letters fade up in a slow cascade",
+    "camera": "small slow moves; a sweep of light as the cut"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "luxury-dark"
+    }
+  ],
+  "fallbacks": [
+    "gilded-deco",
+    "cinematic-dark"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

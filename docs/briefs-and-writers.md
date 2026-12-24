@@ -14,6 +14,36 @@ videogenome create social.kinetic-promo --pipeline procedural-writer -o out/harb
 videogenome bench examples/briefs/smoke.json --pipeline procedural-writer -o bench.json
 ~~~
 
+## Connect any language model
+
+Two settings are enough; no pipeline file is needed:
+
+~~~bash
+# any server that speaks the OpenAI chat format (Ollama, llama.cpp, vLLM, LM Studio, hosted APIs)
+export VIDEOGENOME_LLM_URL=http://127.0.0.1:11434/v1 VIDEOGENOME_LLM_MODEL=qwen2.5:3b
+export VIDEOGENOME_LLM_KEY=...          # only if the server needs a key
+
+# or any program that reads a prompt on stdin and prints a reply
+export VIDEOGENOME_LLM_COMMAND="claude -p"
+
+videogenome film --pipeline procedural --brief-file brief.txt -o out/film.mp4
+~~~
+
+A pipeline that names its own `writer` keeps it. Servers differ: some reject a
+reply schema or a temperature. A request refused as malformed is repeated with
+less, and what the server accepted is recorded with each attempt. Agents need none
+of this: they connect over [MCP](cockpits.md#mcp-server-for-agents) and write the
+copy themselves.
+
+A hosted model receives the whole brief. Use a local one for confidential briefs.
+
+## A brief that no template tells
+
+`create` needs a template. `videogenome film` makes one first: the writer
+chooses the shots, code composes them into a template, and then everything
+on this page applies unchanged. See
+[directed films](directed-films.md#any-brief-without-a-template).
+
 ## Who decides what
 
 | Decision | Made by |
@@ -21,6 +51,7 @@ videogenome bench examples/briefs/smoke.json --pipeline procedural-writer -o ben
 | Story, timing, layout, motion, palette, sound, gates | Template author (locked in the blueprint) |
 | Which writer model, endpoint, temperature | Operator (pipeline profile `writer`) |
 | Copy for text slots, choices among enums | Writer, within the slot contracts |
+| The shots and their order, for `videogenome film` only | Writer, agent or person (a checked storyboard) |
 | Whether copy fits, reads in time, is speakable in its slot | Compiler and renderer (measured) |
 | Whether a quote, name or testimonial is real | The brief: verbatim slots must match it |
 | Media, rights, approvals | Never the writer |
@@ -55,6 +86,12 @@ Schema 0.5.0 lets an input declare a `fill` policy:
 | `write` (default for text) | The writer composes it from the brief |
 | `verbatim` | It must be words copied exactly from the brief: names, quotes, testimonials, approved calls to action |
 | `never` (default for `url`) | Only a person supplies it |
+
+A `write` slot with `"stated_numbers": true` (schema 0.6.0) may only contain
+numbers in digits that the brief states, so a writer cannot slip a figure, price
+or date into a line it composed. With `"brief_words": true` it may only use words
+the brief uses, which keeps a title from becoming an invented name. `max_chars` sets a tighter limit than the
+renderer's own.
 
 For verbatim slots the filler extracts candidate phrases from the brief
 (quoted text, `Label: value` pairs, proper-name runs) and offers them to the
@@ -112,6 +149,10 @@ came from a model and which brief it answered.
 
 ## Benchmarking a writer
 
+`--model ID`, repeated, runs the suite for several models of the same server and
+reports them side by side. A suite entry with `"template": "film"` has no
+template: the writer makes the storyboard too.
+
 `videogenome bench SUITE.json` runs a suite of briefs, each with an expected
 outcome (`complete`, or `incomplete` for briefs that lack required facts), and
 reports:
@@ -156,6 +197,31 @@ efficiently increases capacity"). Templates keep their human review gates
 numbers next to their labels) hold up well even with a 3B model; slots the
 writer composes cannot be checked against the brief, so human review gates
 remain essential for code, diagrams and claims.
+
+### Films without a template (2026-12-24, Ollama, `procedural`)
+
+`examples/briefs/any-film.json` has eight briefs that no template tells: six say
+enough, two only describe a video. The writer makes the storyboard and the copy.
+The checks were changed between the two runs *because of* the first one, so the
+second shows that the fixes work on these briefs, not how new briefs will do.
+
+| Model | As expected, first run | Second run | Usable briefs completed | Vague briefs refused |
+|---|---|---|---|---|
+| Qwen2.5 3B | 3/8 | 5/8 | 3/6 | 2/2 |
+| Llama 3.2 3B | 3/8 | 6/8 | 4/6 | 2/2 |
+| Qwen2.5 7B | 2/8 | 7/8 | 5/6 | 2/2 |
+
+Refusals are now made by code, before a model is asked. Completed copy is valid,
+not good: one line ended in "Northbay Counci", one film closed on the title "Echo
+of", and several stage names were not stages. After these runs came checks for
+those two lines, limits that follow each shot's reading time, and the button and
+source taken from the brief; they are tested but not measured with a model.
+
+`examples/briefs/any-film-held-out.json` holds twelve briefs by a separate author
+who had not seen the code. **No model has been run on it yet.** Run it before
+claiming a rate for new briefs, and do not tune against it. No hosted model has
+been measured. For copy worth publishing, let an agent write it over MCP or edit
+the job by hand.
 
 **quiz-challenge (2026-11-06, same writer and profile):** 3/5, 3/5 and 2/5 over
 three runs (temperature 0.4). The Spanish two-answer quiz filled every time and

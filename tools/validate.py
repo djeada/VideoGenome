@@ -77,16 +77,18 @@ def _validate_library() -> int:
             for error in errors:
                 print(f"  - {error}")
             failures += bool(errors)
-    return failures + _validate_styles()
+    return failures + _validate_collection("styles") + _validate_collection("arcs")
 
 
-def _validate_styles() -> int:
+def _validate_collection(name: str) -> int:
+    """Styles and story arcs: files that point at recipes and templates which must exist."""
+    from importlib import import_module
+
     from videogenome.compiler import ProductionError
-    from videogenome.styles import library_errors
     try:
-        report = library_errors()
+        report = import_module(f"videogenome.{name}").library_errors()
     except ProductionError as exc:
-        print(f"FAIL styles\n  - {exc}")
+        print(f"FAIL {name}\n  - {exc}")
         return 1
     for path, errors in report.items():
         print(f"{'FAIL' if errors else 'PASS'} {path}")

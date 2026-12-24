@@ -1,10 +1,10 @@
 {
   "schema_version": "0.6.0",
   "id": "social.painted-story",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Painted story: a picture that draws itself (9:16)",
   "category": "social",
-  "description": "An 18-second story told over a landscape that is sketched and then painted far to near, one caption per passage. Choose one of three invented landscapes and one of fourteen simulated media (watercolour, ink wash, coloured pencil, graphite, cyanotype, mosaic, stained glass, cross-stitch, impasto oil, gouache, oil pastel, pen and wash, dry brush, crayon). Code-rendered (scene.painted-story) with a procedural pad and brush cues. The picture is not of any real place and was not painted by hand.",
+  "description": "An 18-second story told over a landscape that is sketched and then painted far to near, one caption per passage; the camera works close to each passage and steps back for the finished picture. Choose one of three invented landscapes and one of fourteen simulated media (watercolour, ink wash, coloured pencil, graphite, cyanotype, mosaic, stained glass, cross-stitch, impasto oil, gouache, oil pastel, pen and wash, dry brush, crayon). Code-rendered (scene.painted-story) with a procedural pad and brush cues. The picture is not of any real place and was not painted by hand.",
   "tags": [
     "social",
     "story",

@@ -1,0 +1,74 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "how-it-works",
+  "title": "How it works",
+  "aliases": [
+    "how it works",
+    "process explainer"
+  ],
+  "summary": "A question about a thing, the thing itself, its stages in order and what to remember.",
+  "beats": [
+    {
+      "role": "question",
+      "job": "Ask what the film will answer",
+      "share": 0.14,
+      "shot": "question"
+    },
+    {
+      "role": "subject",
+      "job": "Show the thing and say what it is",
+      "share": 0.15,
+      "shot": "object"
+    },
+    {
+      "role": "stages",
+      "job": "Walk through the stages in order",
+      "share": 0.33,
+      "shot": "journey"
+    },
+    {
+      "role": "scale",
+      "job": "Give one number that shows its size or effect",
+      "share": 0.14,
+      "shot": "number"
+    },
+    {
+      "role": "takeaway",
+      "job": "Say what to remember",
+      "share": 0.12,
+      "shot": "statement"
+    },
+    {
+      "role": "source",
+      "job": "Name the source",
+      "share": 0.12,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "science and technology",
+    "product mechanics",
+    "public information"
+  ],
+  "avoid": "When the order of the stages does not matter; use a listicle.",
+  "hooks": [
+    "direct_question",
+    "surprising_stat",
+    "secret_reveal"
+  ],
+  "endings": [
+    "loop_close",
+    "hard_cut"
+  ],
+  "cta": "optional",
+  "truth": "Stages, their order, the number and its source all come from the brief.",
+  "templates": [
+    "educational.directed-explainer",
+    "educational.how-it-works",
+    "educational.steps-explainer",
+    "educational.cutaway-explainer",
+    "educational.sketch-explainer",
+    "educational.lowpoly-world",
+    "educational.paper-popup"
+  ]
+}

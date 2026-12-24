@@ -48,9 +48,10 @@ packages = ["videogenome"]
 "recipes" = "videogenome/_data/recipes"
 "genomes" = "videogenome/_data/genomes"
 "styles" = "videogenome/_data/styles"
+"arcs" = "videogenome/_data/arcs"
 "examples" = "videogenome/_data/examples"
 "previews" = "videogenome/_data/previews"
 
 [tool.hatch.build.targets.sdist]
-include = ["videogenome", "schemas", "templates", "pipelines", "recipes", "genomes", "styles", "examples", "previews", "tools", "tests", "docs",
+include = ["videogenome", "schemas", "templates", "pipelines", "recipes", "genomes", "styles", "arcs", "examples", "previews", "tools", "tests", "docs",
            "README.md", "LICENSE", "CHANGELOG.md"]

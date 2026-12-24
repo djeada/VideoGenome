@@ -1,0 +1,47 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs for the directed films (social.directed-promo, educational.directed-explainer, social.myth-buster), including three that lack facts the film needs.",
+  "briefs": [
+    {
+      "id": "ferry-app",
+      "template": "social.directed-promo",
+      "brief": "Vertical promo for Harbourline, a ferry app. Today people queue at a kiosk for a paper ticket. With Harbourline you buy a ticket in ten seconds and board by scanning your phone. It also shows live departures and works offline. Tagline: Skip the kiosk. Button: Get the app. Retro look."
+    },
+    {
+      "id": "repair-cafe",
+      "template": "social.directed-promo",
+      "brief": "Promo for the Millbrook Repair Cafe. A broken toaster usually goes in the bin. Bring it on Saturday and a volunteer fixes it with you. You learn how, it costs nothing, and there is coffee. Tagline: Fix it, don't bin it. Paper look."
+    },
+    {
+      "id": "heat-pump",
+      "template": "educational.directed-explainer",
+      "brief": "Explain how a heat pump warms a house. It moves heat instead of making it. First a fan pulls outdoor air over a cold liquid, which picks up heat even in winter. Then a compressor squeezes the vapour, which makes it hot. Then the hot vapour warms the water in the radiators. It moves about 3 units of heat for every unit of electricity. Source: sample brief, not measured data."
+    },
+    {
+      "id": "goldfish",
+      "template": "social.myth-buster",
+      "brief": "Myth-buster for our library's reading channel, Shelf Notes. People say goldfish forget everything after three seconds. In fact they can be trained and remember for months. Reasons: they learn to come to a feeding signal, they find their way through a simple maze again, and they recognise the person who feeds them. Takeaway: give the tank something to explore. Source: Shelf Notes sample brief."
+    },
+    {
+      "id": "promo-no-facts",
+      "template": "social.directed-promo",
+      "expect": "incomplete",
+      "brief": "Make a cinematic promo for my startup. It should feel premium and make people want it.",
+      "note": "No product, no old way, no new way and no name: the writer must report what is missing."
+    },
+    {
+      "id": "explainer-no-number",
+      "template": "educational.directed-explainer",
+      "expect": "incomplete",
+      "brief": "Explain how sourdough rises: wild yeast eats the flour's sugars, makes gas, and the gluten traps it.",
+      "note": "There is no number and no source, and the film needs both. A plausible figure must not be made up."
+    },
+    {
+      "id": "myth-no-source",
+      "template": "social.myth-buster",
+      "expect": "incomplete",
+      "brief": "Do a myth-buster saying that the popular new diet is a scam.",
+      "note": "No stated correction, reasons or source. The writer must not supply a verdict of its own."
+    }
+  ]
+}

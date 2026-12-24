@@ -1,0 +1,547 @@
+{
+  "schema_version": "0.6.0",
+  "id": "educational.directed-explainer",
+  "version": "0.1.0",
+  "title": "Directed explainer (16:9)",
+  "category": "educational",
+  "description": "A 31-second explainer cut as a film: a question grows out of its own full stop, the thing itself is seen in close detail and named, the camera walks a route through three stages and pulls back to show them as one map, one number is counted (a percentage fills a field of a hundred marks), the takeaway is read close, and the ending names the source. Ten looks. Code-rendered (scene.directed-film), no footage, models or downloads.",
+  "tags": [
+    "education",
+    "explainer",
+    "process",
+    "how_it_works",
+    "multi_shot",
+    "camera",
+    "motion_graphics",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "question": {
+      "type": "string",
+      "required": true,
+      "description": "The question the film answers, 5-8 words, under 48 characters, ending in a question mark",
+      "stated_numbers": true,
+      "max_chars": 48
+    },
+    "object": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "phone",
+        "ticket",
+        "boat",
+        "clock",
+        "bulb",
+        "leaf",
+        "cup",
+        "book",
+        "key",
+        "globe",
+        "parcel",
+        "lock",
+        "drop",
+        "bolt",
+        "camera",
+        "rocket"
+      ],
+      "default": "bulb",
+      "description": "Drawn prop nearest to the subject; an illustration, not evidence"
+    },
+    "part": {
+      "type": "string",
+      "required": true,
+      "description": "What the thing is, 2-5 words, under 28 characters",
+      "stated_numbers": true,
+      "max_chars": 28
+    },
+    "part_detail": {
+      "type": "string",
+      "required": true,
+      "description": "One line about it from the brief, under 60 characters",
+      "stated_numbers": true,
+      "max_chars": 60
+    },
+    "stop_1": {
+      "type": "string",
+      "required": true,
+      "description": "The first stage, 1-3 words, under 20 characters, in the order the brief gives",
+      "stated_numbers": true,
+      "max_chars": 20
+    },
+    "stop_1_detail": {
+      "type": "string",
+      "required": true,
+      "description": "What happens there, one line under 44 characters from the brief",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "stop_2": {
+      "type": "string",
+      "required": true,
+      "description": "The second stage, 1-3 words, under 20 characters, in the order the brief gives",
+      "stated_numbers": true,
+      "max_chars": 20
+    },
+    "stop_2_detail": {
+      "type": "string",
+      "required": true,
+      "description": "What happens there, one line under 44 characters from the brief",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "stop_3": {
+      "type": "string",
+      "required": true,
+      "description": "The third stage, 1-3 words, under 20 characters, in the order the brief gives",
+      "stated_numbers": true,
+      "max_chars": 20
+    },
+    "stop_3_detail": {
+      "type": "string",
+      "required": true,
+      "description": "What happens there, one line under 44 characters from the brief",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "number": {
+      "type": "number",
+      "required": true,
+      "fill": "verbatim",
+      "grounded_with": "number_label",
+      "description": "The one number from the brief as a plain number: 98% is 98, 12,400 is 12400, 4.2 million is 4.2 with the unit million"
+    },
+    "number_unit": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "Unit as the brief writes it: %, km, million; empty for none",
+      "fill": "verbatim"
+    },
+    "number_label": {
+      "type": "string",
+      "required": true,
+      "description": "The words right after the number in the brief, copied exactly, under 48 characters",
+      "fill": "verbatim",
+      "max_chars": 48
+    },
+    "takeaway": {
+      "type": "string",
+      "required": true,
+      "description": "What to remember, 4-8 words, under 44 characters; no new claim",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "emphasis": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One word of the takeaway to set in the accent colour",
+      "stated_numbers": true
+    },
+    "name": {
+      "type": "string",
+      "required": true,
+      "description": "Title or name on the last frame, under 26 characters",
+      "stated_numbers": true,
+      "max_chars": 26
+    },
+    "source": {
+      "type": "string",
+      "required": true,
+      "description": "Who the facts come from, exactly as the brief says, under 70 characters",
+      "fill": "verbatim",
+      "max_chars": 70
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "cinematic-dark",
+        "color-block",
+        "editorial-light",
+        "paper-print",
+        "retro-analog",
+        "brutalist-mono",
+        "pastel-playful",
+        "luxury-dark",
+        "flat-pop",
+        "grainy-gradient"
+      ],
+      "default": "color-block",
+      "description": "Look: cinematic-dark (dusk ridges), color-block (poster shapes), editorial-light (serif page), paper-print (torn sheets), retro-analog (seventies bands), brutalist-mono (grid and mono), pastel-playful (soft blobs), luxury-dark (gold hairlines), flat-pop (rays and halftone), grainy-gradient (saturated mesh)"
+    },
+    "brand_colour": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "fill": "never",
+      "description": "Optional accent as #RRGGBB from the brand's own guide; a person supplies it"
+    },
+    "energy": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "upbeat",
+        "product",
+        "keynote",
+        "night",
+        "calm-tech"
+      ],
+      "default": "product",
+      "description": "Music energy for the procedural bed"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The film; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.directed-film",
+          "preset": "{{look}}",
+          "params": {
+            "brand_colour": "{{brand_colour}}",
+            "shots": [
+              {
+                "kind": "question",
+                "seconds": 4.2,
+                "text": "{{question}}"
+              },
+              {
+                "kind": "object",
+                "seconds": 4.8,
+                "object": "{{object}}",
+                "text": "{{part}}",
+                "detail": "{{part_detail}}"
+              },
+              {
+                "kind": "journey",
+                "seconds": 10,
+                "items": [
+                  {
+                    "label": "{{stop_1}}",
+                    "detail": "{{stop_1_detail}}"
+                  },
+                  {
+                    "label": "{{stop_2}}",
+                    "detail": "{{stop_2_detail}}"
+                  },
+                  {
+                    "label": "{{stop_3}}",
+                    "detail": "{{stop_3_detail}}"
+                  }
+                ]
+              },
+              {
+                "kind": "number",
+                "seconds": 4.6,
+                "value": "{{number}}",
+                "suffix": "{{number_unit}}",
+                "text": "{{number_label}}"
+              },
+              {
+                "kind": "statement",
+                "seconds": 3.6,
+                "text": "{{takeaway}}",
+                "emphasis": "{{emphasis}}"
+              },
+              {
+                "kind": "signoff",
+                "seconds": 3.8,
+                "text": "{{name}}",
+                "source": "{{source}}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.pulse",
+          "preset": "{{energy}}"
+        }
+      }
+    },
+    "whoosh": {
+      "type": "audio",
+      "required": false,
+      "description": "Air under each cut",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "whoosh"
+        }
+      }
+    },
+    "tick": {
+      "type": "audio",
+      "required": false,
+      "description": "Click as the route reaches a stop",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "tick"
+        }
+      }
+    },
+    "impact": {
+      "type": "audio",
+      "required": false,
+      "description": "Low hit as a number or bar lands",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "impact"
+        }
+      }
+    },
+    "chime": {
+      "type": "audio",
+      "required": false,
+      "description": "Bell as the name lands",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "Explain how a heat pump warms a house, for homeowners. It moves heat instead of making it. First a fan pulls outdoor air over a cold liquid, which picks up heat even in winter. Then a compressor squeezes the vapour, which makes it hot. Then the hot vapour warms the water in your radiators. It moves about 3 units of heat for every unit of electricity. Source: sample brief, not measured data.",
+      "inputs": {
+        "question": "How do you heat a house with cold air?",
+        "object": "leaf",
+        "part": "A pump, not a heater",
+        "part_detail": "It moves heat instead of making it",
+        "stop_1": "Collect",
+        "stop_1_detail": "Outdoor air warms a very cold liquid",
+        "stop_2": "Squeeze",
+        "stop_2_detail": "A compressor makes the vapour hot",
+        "stop_3": "Release",
+        "stop_3_detail": "The hot vapour warms your radiators",
+        "number": 3,
+        "number_label": "units of heat for every unit of electricity",
+        "takeaway": "It moves heat, it does not make it",
+        "emphasis": "moves",
+        "name": "The heat pump",
+        "source": "sample brief, not measured data",
+        "look": "grainy-gradient",
+        "energy": "calm-tech"
+      },
+      "note": "The question holds the surprise, the stages keep the brief's order with one verb each, the number keeps the brief's own words, and the source is copied so nobody mistakes the figure for a measurement."
+    }
+  ],
+  "style": {
+    "mood": "curious, clear, cinematic",
+    "palette": [
+      "#1F3FE0",
+      "#FFF4DC",
+      "#FFC21A"
+    ],
+    "typography": "Heavy sans lockups sized to the frame; each look brings its own faces",
+    "pacing": "measured"
+  },
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 498,
+    "loudness": {
+      "target_lufs": -16,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "9x16": {
+        "width": 1080,
+        "height": 1920
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "film",
+      "role": "film",
+      "duration_frames": 930,
+      "shots": [
+        {
+          "id": "directed_film",
+          "kind": "animation",
+          "duration_frames": 930,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "question 4.2 s; object 4.8 s; journey 10 s; number 4.6 s; statement 3.6 s; signoff 3.8 s",
+            "camera_move": "One camera per shot: close reading that pulls back, dives, a walk along a route; a small object is handed from shot to shot"
+          },
+          "input_refs": [
+            "scene",
+            "question",
+            "part",
+            "part_detail",
+            "stop_1",
+            "stop_1_detail",
+            "stop_2",
+            "stop_2_detail",
+            "stop_3",
+            "stop_3_detail",
+            "number",
+            "number_label",
+            "takeaway",
+            "name",
+            "source"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 930,
+        "gain_db": -4,
+        "fade_in_frames": 4,
+        "fade_out_frames": 40
+      },
+      {
+        "id": "cut_1",
+        "input_ref": "whoosh",
+        "start_frame": 113,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "cut_2",
+        "input_ref": "whoosh",
+        "start_frame": 257,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "stop_1",
+        "input_ref": "tick",
+        "start_frame": 348,
+        "duration_frames": 12,
+        "gain_db": -10
+      },
+      {
+        "id": "stop_2",
+        "input_ref": "tick",
+        "start_frame": 426,
+        "duration_frames": 12,
+        "gain_db": -10
+      },
+      {
+        "id": "cut_3",
+        "input_ref": "whoosh",
+        "start_frame": 557,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "land_1",
+        "input_ref": "impact",
+        "start_frame": 627,
+        "duration_frames": 42,
+        "gain_db": -11
+      },
+      {
+        "id": "cut_4",
+        "input_ref": "whoosh",
+        "start_frame": 695,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "cut_5",
+        "input_ref": "whoosh",
+        "start_frame": 803,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "name_lands",
+        "input_ref": "chime",
+        "start_frame": 839,
+        "duration_frames": 60,
+        "gain_db": -13
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "Story: question, the thing, three stages in order, one number, takeaway, source (how it works).",
+      "Sound cues are computed from the shot list by videogenome.film.cues; tests/test_directed_film.py fails if the shots change and the cues do not.",
+      "The page throws when a line cannot fit or cannot be read in its shot; shorten the copy, never the type.",
+      "Props are drawn by code and illustrate; they are not the product, a place or evidence."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -16 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -17,
+        "max": -15
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "accuracy_review",
+      "mode": "human",
+      "description": "A subject-matter reviewer confirms the stages, their order, the number and its source."
+    }
+  ]
+}

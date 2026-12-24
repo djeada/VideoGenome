@@ -1,7 +1,7 @@
 {
   "recipe_schema": "0.1.0",
   "id": "scene.code-snippet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Code snippet reveal (Canvas)",
   "description": "A self-contained code reveal: an editor window (title bar, file tab, line numbers) scales in under the title, the code types itself with a human rhythm (auto-indent, fast runs inside words, pauses after punctuation and at line ends, a blinking cursor when idle) and is syntax-highlighted by a built-in tokenizer for Python, JavaScript, Rust or Bash. The key lines then light up while the rest dims, an optional terminal panel slides up and shows supplied output, and the title gives way to the takeaway. The code is drawn as text and never executed. Portrait stacks title, editor and terminal; landscape sets the title beside the editor.",
   "media": [
@@ -12,7 +12,8 @@
   "entry": "index.html",
   "timing": "clock",
   "libraries": [
-    "vg-scene"
+    "vg-scene",
+    "vg-film"
   ],
   "params": {
     "type": "object",
@@ -140,6 +141,13 @@
         "maximum": 0.12,
         "default": 0.03,
         "description": "Film grain amount"
+      },
+      "camera": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "description": "How closely the camera follows: into the editor while typing, onto the key lines, to the terminal and back; 0 is a fixed view"
       }
     }
   },
@@ -220,7 +228,8 @@
     "The tokenizer is line-based and covers common syntax (keywords, builtins, strings, numbers, comments, calls, types, Rust macros, Bash variables and flags); it is not a full parser, so unusual syntax may be coloured as plain text.",
     "Code and output are supplied text. The page never runs them, so a reviewer must confirm the output matches what the code would print.",
     "code and output are multi-line strings bounded by a pattern (900 and 300 characters) instead of maxLength, and the page checks line count and length itself. Reason: videogenome fill treats a recipe string param with maxLength as one-line on-screen copy and refuses line breaks, and blueprints cannot pass string_array slots into a request.",
-    "Monospace face: JetBrains Mono when installed, else DejaVu Sans Mono or Noto Sans Mono. Needs `pip install playwright` and `playwright install chromium-headless-shell`."
+    "Monospace face: JetBrains Mono when installed, else DejaVu Sans Mono or Noto Sans Mono. Needs `pip install playwright` and `playwright install chromium-headless-shell`.",
+    "A line that is being read is never cropped: every close view is fitted to the text it shows."
   ],
   "cost": {
     "seconds_per_output_second": 2.0

@@ -205,6 +205,44 @@
             </div>
           </div>
 
+          <section class="home-block film-block" id="home-film" aria-labelledby="film-heading">
+            <div class="block-heading">
+              <h2 id="film-heading">No template tells your story?</h2>
+              <p class="muted">
+                Describe it. You get a film of its own: a few shots with a moving
+                camera, slots for your words, and the same checks. You see the
+                story before anything is rendered.
+              </p>
+            </div>
+            <div class="card film-card">
+              <label for="film-brief" class="sr-only">What the film is about</label
+              ><textarea
+                id="film-brief"
+                rows="4"
+                maxlength="12000"
+                placeholder="Who it is for, what it should say, and the facts, names and numbers to use."
+              ></textarea>
+              <div class="film-choices">
+                <label class="field"><span>Story</span><select id="film-arc"></select></label>
+                <label class="field"><span>Look</span><select id="film-look"></select></label>
+                <label class="field"
+                  ><span>Shape</span
+                  ><select id="film-aspect">
+                    <option value="9x16">Tall 9:16</option>
+                    <option value="16x9">Wide 16:9</option>
+                    <option value="1x1">Square 1:1</option>
+                  </select></label
+                >
+                <button type="button" class="btn primary" id="btn-film">
+                  Plan the film <svg class="icon"><use href="#i-arrow" /></svg>
+                </button>
+              </div>
+              <p class="hint" id="film-note"></p>
+              <div id="film-job" class="job hidden" aria-live="polite"></div>
+              <div id="film-deliverables"></div>
+            </div>
+          </section>
+
           <section class="home-block" id="home-wall" aria-labelledby="wall-heading">
             <div class="block-heading">
               <h2 id="wall-heading">Every one of these is rendered output</h2>

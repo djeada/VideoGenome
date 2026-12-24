@@ -223,6 +223,20 @@
           "pattern": "^[a-z][a-z0-9_]*$",
           "description": "Schema 0.5.0: another verbatim input this one must appear next to in the brief (a value with its label, a year with its event), so a writer cannot pair a real number with the wrong label."
         },
+        "max_chars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400,
+          "description": "Schema 0.6.0, string inputs only: the longest text the author wants here, when that is less than the renderer would accept. Writers are told it and longer copy is refused."
+        },
+        "stated_numbers": {
+          "type": "boolean",
+          "description": "Schema 0.6.0, written string inputs only: every number written in digits must be stated in the brief, so a writer cannot slip in a figure, a price or a date."
+        },
+        "brief_words": {
+          "type": "boolean",
+          "description": "Schema 0.6.0, written string inputs only: every word that carries meaning must appear in the brief in some form, so a writer cannot make up a name. Give the slot a default if it is optional."
+        },
         "whole_quote": {
           "type": "boolean",
           "description": "Schema 0.5.0, verbatim string inputs only: the value must be an entire quotation from the brief (text between quotation marks, or the whole brief sentence), never a fragment of one."
@@ -624,7 +638,7 @@
             "metric": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9_]*$",
-              "description": "A metric reported by a configured analyzer (built-in FFmpeg analyzer: integrated_lufs, true_peak_dbtp, loudness_range_lu, black_seconds, blank_seconds, longest_blank_seconds, longest_silence_seconds)"
+              "description": "A metric reported by a configured analyzer (built-in FFmpeg analyzer: integrated_lufs, true_peak_dbtp, loudness_range_lu, black_seconds, blank_seconds, longest_blank_seconds, longest_silence_seconds; built-in picture analyzer: mean_occupied_share, still_share, longest_still_seconds, recompositions, longest_take_seconds, layout_variety)"
             },
             "min": {
               "type": "number"

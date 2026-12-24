@@ -130,6 +130,33 @@ class StudioBrowserTests(unittest.TestCase):
         expect(self.page.locator("#watch-dialog")).to_be_visible()
         self.until("document.querySelector('#watch-dialog video').readyState >= 2")
 
+    def test_a_film_is_planned_from_a_story_without_a_model(self) -> None:
+        from playwright.sync_api import expect
+        self.page.locator("#btn-film").click()
+        expect(self.page.locator("#film-job")).to_contain_text("Say what the film is about first")
+        self.page.locator("#film-brief").fill(
+            "Promo for Millbrook Seed Library. Members borrow vegetable seeds in spring and return seeds in autumn.")
+        expect(self.page.locator("#film-job")).to_be_hidden()
+        self.page.locator("#film-arc").select_option("how-it-works")
+        self.page.locator("#film-look").select_option("paper-print")
+        shots = Path(os.environ.get("VIDEOGENOME_UI_ARTIFACTS", self.temp.name))
+        shots.mkdir(parents=True, exist_ok=True)
+        self.page.locator("#home-film").screenshot(path=str(shots / "studio-film-form.png"))
+        self.page.locator("#btn-film").click()
+        plan = self.page.locator(".film-plan")
+        plan.wait_for(timeout=60000)
+        expect(plan).to_contain_text("Promo for Millbrook Seed Library")
+        expect(plan).to_contain_text("No one has reviewed this story yet")
+        self.assertGreaterEqual(plan.locator("li").count(), 3)
+        self.assertTrue(self.page.locator("#template-select").input_value().startswith("film."))
+        self.assertEqual(json.loads(self.page.locator("#slot-look").input_value()), "paper-print")
+        self.page.screenshot(path=str(shots / "studio-film-plan.png"), full_page=True)
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        self.page.locator('.tab[data-view="home"]').evaluate("tab => tab.click()")
+        self.page.locator("#home-film").screenshot(path=str(shots / "studio-film-form-mobile.png"))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+
     def test_two_looks_can_be_compared_side_by_side(self) -> None:
         from playwright.sync_api import expect
         self.page.locator('.tab[data-view="styles"]').click()

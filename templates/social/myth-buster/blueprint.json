@@ -1,0 +1,500 @@
+{
+  "schema_version": "0.6.0",
+  "id": "social.myth-buster",
+  "version": "0.1.0",
+  "title": "Myth-buster (9:16)",
+  "category": "social",
+  "description": "A 28-second vertical myth-buster cut as a film: the question, the claim as people say it, a stroke through it, and the fact opening out of the end of the stroke; then the camera walks three reasons, a takeaway is read close and the ending names the source. Ten looks. Code-rendered (scene.directed-film), no footage, models or downloads.",
+  "tags": [
+    "social",
+    "vertical",
+    "education",
+    "myth_buster",
+    "multi_shot",
+    "camera",
+    "motion_graphics",
+    "code_animation",
+    "renderable"
+  ],
+  "inputs": {
+    "question": {
+      "type": "string",
+      "required": true,
+      "description": "The question people ask, 4-8 words, under 46 characters, ending in a question mark",
+      "stated_numbers": true,
+      "max_chars": 46
+    },
+    "myth": {
+      "type": "string",
+      "required": true,
+      "description": "The claim as the brief states it, under 48 characters; it is shown struck out",
+      "stated_numbers": true,
+      "max_chars": 48
+    },
+    "fact": {
+      "type": "string",
+      "required": true,
+      "description": "The correction from the brief, under 52 characters; never stronger than the brief",
+      "stated_numbers": true,
+      "max_chars": 52
+    },
+    "myth_tag": {
+      "type": "string",
+      "required": false,
+      "description": "Label over the claim, under 14 characters",
+      "default": "Myth",
+      "stated_numbers": true,
+      "max_chars": 14
+    },
+    "fact_tag": {
+      "type": "string",
+      "required": false,
+      "description": "Label over the correction, under 14 characters",
+      "default": "Fact",
+      "stated_numbers": true,
+      "max_chars": 14
+    },
+    "reason_1": {
+      "type": "string",
+      "required": true,
+      "description": "The first reason the fact holds, 2-5 words, under 28 characters, from the brief",
+      "stated_numbers": true,
+      "max_chars": 28
+    },
+    "reason_1_detail": {
+      "type": "string",
+      "required": true,
+      "description": "That reason in one line under 44 characters, from the brief",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "reason_2": {
+      "type": "string",
+      "required": true,
+      "description": "The second reason the fact holds, 2-5 words, under 28 characters, from the brief",
+      "stated_numbers": true,
+      "max_chars": 28
+    },
+    "reason_2_detail": {
+      "type": "string",
+      "required": true,
+      "description": "That reason in one line under 44 characters, from the brief",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "reason_3": {
+      "type": "string",
+      "required": true,
+      "description": "The third reason the fact holds, 2-5 words, under 28 characters, from the brief",
+      "stated_numbers": true,
+      "max_chars": 28
+    },
+    "reason_3_detail": {
+      "type": "string",
+      "required": true,
+      "description": "That reason in one line under 44 characters, from the brief",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "takeaway": {
+      "type": "string",
+      "required": true,
+      "description": "What to do or remember, 4-8 words, under 44 characters; no new claim",
+      "stated_numbers": true,
+      "max_chars": 44
+    },
+    "emphasis": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "One word of the takeaway to set in the accent colour",
+      "stated_numbers": true
+    },
+    "name": {
+      "type": "string",
+      "required": true,
+      "description": "Series or channel name on the last frame, under 26 characters",
+      "stated_numbers": true,
+      "max_chars": 26
+    },
+    "source": {
+      "type": "string",
+      "required": true,
+      "description": "Who the correction comes from, exactly as the brief says, under 70 characters",
+      "fill": "verbatim",
+      "max_chars": 70
+    },
+    "look": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "cinematic-dark",
+        "color-block",
+        "editorial-light",
+        "paper-print",
+        "retro-analog",
+        "brutalist-mono",
+        "pastel-playful",
+        "luxury-dark",
+        "flat-pop",
+        "grainy-gradient"
+      ],
+      "default": "flat-pop",
+      "description": "Look: cinematic-dark (dusk ridges), color-block (poster shapes), editorial-light (serif page), paper-print (torn sheets), retro-analog (seventies bands), brutalist-mono (grid and mono), pastel-playful (soft blobs), luxury-dark (gold hairlines), flat-pop (rays and halftone), grainy-gradient (saturated mesh)"
+    },
+    "brand_colour": {
+      "type": "string",
+      "required": false,
+      "default": "",
+      "fill": "never",
+      "description": "Optional accent as #RRGGBB from the brand's own guide; a person supplies it"
+    },
+    "energy": {
+      "type": "string",
+      "required": false,
+      "enum": [
+        "upbeat",
+        "product",
+        "keynote",
+        "night",
+        "calm-tech"
+      ],
+      "default": "upbeat",
+      "description": "Music energy for the procedural bed"
+    },
+    "scene": {
+      "type": "video",
+      "required": false,
+      "description": "The film; rendered from the copy unless supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "scene.directed-film",
+          "preset": "{{look}}",
+          "params": {
+            "brand_colour": "{{brand_colour}}",
+            "shots": [
+              {
+                "kind": "question",
+                "seconds": 3.6,
+                "text": "{{question}}"
+              },
+              {
+                "kind": "correction",
+                "seconds": 6.4,
+                "left_tag": "{{myth_tag}}",
+                "left": "{{myth}}",
+                "right_tag": "{{fact_tag}}",
+                "right": "{{fact}}"
+              },
+              {
+                "kind": "journey",
+                "seconds": 10.6,
+                "items": [
+                  {
+                    "label": "{{reason_1}}",
+                    "detail": "{{reason_1_detail}}"
+                  },
+                  {
+                    "label": "{{reason_2}}",
+                    "detail": "{{reason_2_detail}}"
+                  },
+                  {
+                    "label": "{{reason_3}}",
+                    "detail": "{{reason_3_detail}}"
+                  }
+                ]
+              },
+              {
+                "kind": "statement",
+                "seconds": 3.6,
+                "text": "{{takeaway}}",
+                "emphasis": "{{emphasis}}"
+              },
+              {
+                "kind": "signoff",
+                "seconds": 3.8,
+                "text": "{{name}}",
+                "source": "{{source}}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "audio",
+      "required": false,
+      "description": "Music bed; produced procedurally unless a cleared track is supplied",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.pulse",
+          "preset": "{{energy}}"
+        }
+      }
+    },
+    "whoosh": {
+      "type": "audio",
+      "required": false,
+      "description": "Air under each cut",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "whoosh"
+        }
+      }
+    },
+    "riser": {
+      "type": "audio",
+      "required": false,
+      "description": "Short build into the strike",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "riser"
+        }
+      }
+    },
+    "tick": {
+      "type": "audio",
+      "required": false,
+      "description": "Click as the route reaches a stop",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "tick"
+        }
+      }
+    },
+    "chime": {
+      "type": "audio",
+      "required": false,
+      "description": "Bell as the name lands",
+      "produce": {
+        "capability": "procedural",
+        "request": {
+          "recipe": "audio.transition",
+          "preset": "chime"
+        }
+      }
+    }
+  },
+  "copy_examples": [
+    {
+      "brief": "Myth-buster for our library's reading channel, Shelf Notes. People say goldfish forget everything after three seconds. In fact they can be trained and remember for months. Reasons from the brief: they learn to come to a feeding signal, they find their way through a simple maze again, and they recognise the person who feeds them. Takeaway: give the tank something to explore. Source: Shelf Notes sample brief.",
+      "inputs": {
+        "question": "Do goldfish really forget everything?",
+        "myth": "A goldfish remembers for three seconds",
+        "fact": "They can be trained, and remember for months",
+        "reason_1": "They learn a signal",
+        "reason_1_detail": "A feeding cue brings them over",
+        "reason_2": "They know the way",
+        "reason_2_detail": "They solve the same simple maze again",
+        "reason_3": "They know you",
+        "reason_3_detail": "They recognise the person who feeds them",
+        "takeaway": "Give the tank something to explore",
+        "emphasis": "explore",
+        "name": "Shelf Notes",
+        "source": "Shelf Notes sample brief",
+        "look": "paper-print",
+        "energy": "product"
+      },
+      "note": "The claim is worded as people say it, the correction is exactly as strong as the brief, each reason is one of the three the brief gives, and the source is copied."
+    }
+  ],
+  "style": {
+    "mood": "brisk, fair, graphic",
+    "palette": [
+      "#FFD400",
+      "#141414",
+      "#FF2F6D"
+    ],
+    "typography": "Heavy sans lockups sized to the frame; each look brings its own faces",
+    "pacing": "dynamic"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "captions": false,
+    "poster_frame": 276,
+    "loudness": {
+      "target_lufs": -14,
+      "max_true_peak_dbtp": -1.0
+    },
+    "formats": {
+      "16x9": {
+        "width": 1920,
+        "height": 1080
+      },
+      "1x1": {
+        "width": 1080,
+        "height": 1080
+      }
+    }
+  },
+  "engines": [
+    "ffmpeg",
+    "browser"
+  ],
+  "scenes": [
+    {
+      "id": "film",
+      "role": "film",
+      "duration_frames": 840,
+      "shots": [
+        {
+          "id": "directed_film",
+          "kind": "animation",
+          "duration_frames": 840,
+          "engine_hint": "browser",
+          "fit": "cover",
+          "direction": {
+            "action": "question 3.6 s; correction 6.4 s; journey 10.6 s; statement 3.6 s; signoff 3.8 s",
+            "camera_move": "One camera per shot: close reading that pulls back, dives, a walk along a route; a small object is handed from shot to shot"
+          },
+          "input_refs": [
+            "scene",
+            "question",
+            "myth",
+            "fact",
+            "reason_1",
+            "reason_1_detail",
+            "reason_2",
+            "reason_2_detail",
+            "reason_3",
+            "reason_3_detail",
+            "takeaway",
+            "name",
+            "source"
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "source_audio": "mute",
+    "fade_out_frames": 12,
+    "audio_tracks": [
+      {
+        "id": "music_bed",
+        "input_ref": "music",
+        "start_frame": 0,
+        "duration_frames": 840,
+        "gain_db": -4,
+        "fade_in_frames": 4,
+        "fade_out_frames": 40
+      },
+      {
+        "id": "cut_1",
+        "input_ref": "whoosh",
+        "start_frame": 95,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "strike_1",
+        "input_ref": "riser",
+        "start_frame": 146,
+        "duration_frames": 27,
+        "gain_db": -15
+      },
+      {
+        "id": "cut_2",
+        "input_ref": "whoosh",
+        "start_frame": 287,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "stop_1",
+        "input_ref": "tick",
+        "start_frame": 384,
+        "duration_frames": 12,
+        "gain_db": -10
+      },
+      {
+        "id": "stop_2",
+        "input_ref": "tick",
+        "start_frame": 468,
+        "duration_frames": 12,
+        "gain_db": -10
+      },
+      {
+        "id": "cut_3",
+        "input_ref": "whoosh",
+        "start_frame": 605,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "cut_4",
+        "input_ref": "whoosh",
+        "start_frame": 713,
+        "duration_frames": 24,
+        "gain_db": -9
+      },
+      {
+        "id": "name_lands",
+        "input_ref": "chime",
+        "start_frame": 749,
+        "duration_frames": 60,
+        "gain_db": -13
+      }
+    ]
+  },
+  "rules": {
+    "allow_scene_reordering": false,
+    "locked_elements": [
+      "style",
+      "output",
+      "scenes",
+      "timeline"
+    ],
+    "notes": [
+      "Story: question, claim, correction, three reasons, takeaway, source (myth-buster).",
+      "Sound cues are computed from the shot list by videogenome.film.cues; tests/test_directed_film.py fails if the shots change and the cues do not.",
+      "The page throws when a line cannot fit or cannot be read in its shot; shorten the copy, never the type.",
+      "Props are drawn by code and illustrate; they are not the product, a place or evidence."
+    ]
+  },
+  "quality_gates": [
+    {
+      "id": "programme_loudness",
+      "mode": "automated",
+      "description": "Integrated loudness lands within 1 LU of the -14 LUFS delivery target.",
+      "check": {
+        "metric": "integrated_lufs",
+        "min": -15,
+        "max": -13
+      }
+    },
+    {
+      "id": "true_peak_headroom",
+      "mode": "automated",
+      "description": "Decoded true peak stays at or below -0.5 dBTP after AAC encoding.",
+      "check": {
+        "metric": "true_peak_dbtp",
+        "max": -0.5
+      }
+    },
+    {
+      "id": "no_dead_picture",
+      "mode": "automated",
+      "description": "No stretch of blank picture (no visible contrast, any colour) lasts longer than 0.5 seconds.",
+      "check": {
+        "metric": "longest_blank_seconds",
+        "max": 0.5
+      }
+    },
+    {
+      "id": "accuracy_review",
+      "mode": "human",
+      "description": "A reviewer confirms the claim is fairly stated, the correction and reasons are supported by the named source, and nobody is mocked."
+    }
+  ]
+}

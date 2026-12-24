@@ -5,8 +5,9 @@
   line icon drawn in code) appear one per beat; each arrow draws itself from
   the previous node and the next node springs in at its tip. Packets stream
   along every finished arrow to show the flow. The current node is lit (ring,
-  glow, filled icon disc) while a caption band below explains it, and the
-  camera leans gently towards it. The last beat lights the whole system in a
+  glow, filled icon disc) while a caption band below explains it. Once the
+  first node stands, the header steps aside and the camera walks from node to
+  node, close enough to fill the frame (param `camera`; 0 is a fixed view). The last beat lights the whole system in a
   wave (a loop layout also draws the closing arrow), packets speed up, the
   camera settles back and a takeaway line replaces the caption.
 
@@ -470,19 +471,25 @@ function icon(name, i, s, t, color, holeColor, act) {
 
 // ---- camera: frames the nodes revealed so far, then pulls back to the whole system ----
 const diagramCenter = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
-const zoomMax = 1 + 0.35 * P.camera;
+const zoomMax = 1 + 1.25 * Math.min(1, P.camera);
+// While the header is away the stage reaches up to the top margin.
+const stageTop = aspect <= 0.8 ? H * 0.12 : H * 0.05;
+const stage = { y: (stageTop + band.y - unit * 0.02) / 2, w: W * 0.94, h: band.y - unit * 0.02 - stageTop };
+const awayAt = (t) => Math.min(1, P.camera) * tween(t, popT(0) + 0.7, 0.9, ease.inOutCubic) * (1 - tween(t, litT - 0.1, 1.0, ease.inOutCubic));
 const framing = cards.map((_, k) => {
-  const shown = cards.slice(0, k + 1);
+  const shown = cards.slice(Math.max(0, k - 1), k + 1);        // the current node and where the flow came from
   const x0 = Math.min(...shown.map((c) => c.x - c.w * 0.6)), x1 = Math.max(...shown.map((c) => c.x + c.w * 0.6));
   const y0 = Math.min(...shown.map((c) => c.y - c.h * 0.6)), y1 = Math.max(...shown.map((c) => c.y + c.h * 0.6));
-  const zoom = clamp(Math.min(area.w / (x1 - x0), area.h / (y1 - y0)), 1, zoomMax);
+  const zoom = clamp(Math.min(stage.w / (x1 - x0), stage.h / (y1 - y0)), 1, zoomMax);
+  const beside = clamp(Math.min(area.w / (x1 - x0), area.h / (y1 - y0)), 1, 1 + 0.35 * P.camera);   // under the header
   // Never frame beyond the diagram: at zoom z the view spans area / z around the centre.
   // Centre what exists so far; the empty rest of the diagram may fall outside the view.
   const on = P.camera > 0 ? 1 : 0;
-  return { x: lerp(diagramCenter.x, (x0 + x1) / 2, on), y: lerp(diagramCenter.y, (y0 + y1) / 2, on), zoom };
+  return { x: lerp(diagramCenter.x, (x0 + x1) / 2, on), y: lerp(diagramCenter.y, (y0 + y1) / 2, on), zoom, beside };
 });
 function camera(t) {
-  let { x, y, zoom } = framing[0];
+  const away = awayAt(t);
+  let { x, y } = framing[0], zoom = Math.exp(lerp(Math.log(framing[0].beside), Math.log(framing[0].zoom), away));
   for (let k = 1; k < N; k++) {
     const p = tween(t, edgeStart(k - 1) - 0.35, 0.8, ease.inOutCubic);
     if (p <= 0) break;
@@ -491,10 +498,10 @@ function camera(t) {
   }
   const back = tween(t, litT - 0.1, 1.2, ease.inOutCubic);
   const settle = 1 - 0.025 * P.camera * back;
-  // A slow breath keeps the frame alive during holds.
-  const breath = 1 + 0.006 * P.camera * Math.sin(t * 0.9);
+  // A slow push keeps the frame alive during holds.
+  const breath = 1 + 0.02 * P.camera * (0.5 - 0.5 * Math.cos(Math.max(0, t - popT(0)) / beat * TAU));
   return { x: lerp(x, diagramCenter.x, back), y: lerp(y, diagramCenter.y, back),
-           zoom: Math.exp(lerp(Math.log(zoom), 0, back)) * settle * breath };
+           zoom: Math.exp(lerp(Math.log(zoom), 0, back)) * settle * breath, sy: lerp(diagramCenter.y, stage.y, away) };
 }
 
 // ---- scene parts ----------------------------------------------------------------------------
@@ -530,8 +537,8 @@ function drawHeader(t) {
                    1 - clamp((move - 0.15) / 0.3), t, true);
   }
   if (move > 0.45) {
-    const a = clamp((move - 0.45) / 0.4);
-    drawTitleBlock(title, kickSize, W / 2, headerCenter.y + (1 - a) * title.size * 0.35, 1, a, t, false);
+    const a = clamp((move - 0.45) / 0.4), away = awayAt(t);
+    if (away < 1) drawTitleBlock(title, kickSize, W / 2, headerCenter.y + (1 - a) * title.size * 0.35 - away * unit * 0.08, 1, a * clamp(1 - away * 1.6), t, false);
   }
 }
 
@@ -674,7 +681,7 @@ function frame(t) {
   // World (camera) layer: arrows, packets, cards.
   const cam = camera(t);
   ctx.save();
-  ctx.translate(diagramCenter.x, diagramCenter.y); ctx.scale(cam.zoom, cam.zoom); ctx.translate(-cam.x, -cam.y);
+  ctx.translate(diagramCenter.x, cam.sy); ctx.scale(cam.zoom, cam.zoom); ctx.translate(-cam.x, -cam.y);
   const lit = tween(t, litT, 0.6, ease.outCubic);
   if (lit > 0) {                                   // the whole system lit: a soft halo behind it
     const g = ctx.createRadialGradient(diagramCenter.x, diagramCenter.y, 0, diagramCenter.x, diagramCenter.y, Math.max(area.w, area.h) * 0.6);

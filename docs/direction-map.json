@@ -1,0 +1,574 @@
+[
+  {
+    "group": "Look directions",
+    "entries": [
+      {
+        "upstream": "Cinematic dark",
+        "kind": "style",
+        "id": "cinematic-dark",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Poster color-block",
+        "kind": "style",
+        "id": "poster-colour-block",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Editorial light",
+        "kind": "style",
+        "id": "editorial-light",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Paper & print",
+        "kind": "style",
+        "id": "paper-and-print",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Retro / analog",
+        "kind": "style",
+        "id": "retro-analog",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Brutalist mono",
+        "kind": "style",
+        "id": "brutalist-mono",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Pastel playful",
+        "kind": "style",
+        "id": "pastel-playful",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Luxury dark",
+        "kind": "style",
+        "id": "luxury-dark",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Flat pop with photos",
+        "kind": "style",
+        "id": "flat-pop",
+        "partial": true,
+        "note": "without the photographs, which need supplied and cleared files"
+      },
+      {
+        "upstream": "Grainy gradient",
+        "kind": "style",
+        "id": "grainy-gradient",
+        "partial": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "group": "Narrative arcs",
+    "entries": [
+      {
+        "upstream": "hook_payoff",
+        "kind": "arc",
+        "id": "hook-payoff",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "pas",
+        "kind": "arc",
+        "id": "problem-agitate-solve",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "bab",
+        "kind": "arc",
+        "id": "before-after-bridge",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "aida",
+        "kind": "arc",
+        "id": "attention-interest-desire-action",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "storybrand",
+        "kind": "arc",
+        "id": "guide-and-hero",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "how_it_works",
+        "kind": "arc",
+        "id": "how-it-works",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "timeline",
+        "kind": "arc",
+        "id": "dated-timeline",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "man_in_hole",
+        "kind": "arc",
+        "id": "fall-and-rise",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "story_spine",
+        "kind": "arc",
+        "id": "because-of-that",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "origin",
+        "kind": "arc",
+        "id": "origin-story",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "myth_buster",
+        "kind": "arc",
+        "id": "myth-and-fact",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "listicle",
+        "kind": "arc",
+        "id": "numbered-list",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "three_act",
+        "kind": "arc",
+        "id": "three-acts",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "story_circle",
+        "kind": "arc",
+        "id": "there-and-back",
+        "partial": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "group": "Opener concepts",
+    "entries": [
+      {
+        "upstream": "One continuous shot",
+        "kind": "genome",
+        "id": "motion-showreel",
+        "partial": true,
+        "note": "one unbroken morph, but abstract: it carries no story"
+      },
+      {
+        "upstream": "Pure typography",
+        "kind": "genome",
+        "id": "kinetic-type",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Problem, then gone",
+        "kind": "arc",
+        "id": "problem-agitate-solve",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Before / after",
+        "kind": "arc",
+        "id": "before-after-bridge",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Journey inside UI",
+        "kind": "genome",
+        "id": "feature-launch",
+        "partial": true,
+        "note": "a stylised window, never a real interface"
+      },
+      {
+        "upstream": "Product macro",
+        "kind": "genome",
+        "id": "product-hero-3d",
+        "partial": true,
+        "note": "a stand-in product, one close move"
+      },
+      {
+        "upstream": "Object metaphor",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "needs a prop that stands for the idea and changes with it"
+      },
+      {
+        "upstream": "Living number",
+        "kind": "genome",
+        "id": "stat-reveal",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "One feature fully demonstrated",
+        "kind": "genome",
+        "id": "software-walkthrough",
+        "partial": true,
+        "note": "needs your genuine recording"
+      },
+      {
+        "upstream": "Diegetic question and answer",
+        "kind": "genome",
+        "id": "directed-film",
+        "partial": true,
+        "note": "the question fills the frame; it is not part of a depicted world"
+      },
+      {
+        "upstream": "Rhythmic collage",
+        "kind": "genome",
+        "id": "collage-story",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Logo as stage",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "needs a supplied logo shape to stage scenes in"
+      },
+      {
+        "upstream": "Object relay",
+        "kind": "genome",
+        "id": "directed-film",
+        "partial": true,
+        "note": "one small mark changes role from shot to shot; whole objects do not morph"
+      },
+      {
+        "upstream": "Brand system showcase",
+        "kind": "genome",
+        "id": "motion-showreel",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Claim, how, result",
+        "kind": "genome",
+        "id": "directed-film",
+        "partial": true,
+        "note": "can be written as a shot list; no template locks it yet"
+      },
+      {
+        "upstream": "Living UI ecosystem",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "needs a richer set of drawn interface parts"
+      },
+      {
+        "upstream": "Flat pop with photos",
+        "kind": "style",
+        "id": "flat-pop",
+        "partial": true,
+        "note": "without photographs"
+      },
+      {
+        "upstream": "Through gradient shapes",
+        "kind": "style",
+        "id": "grainy-gradient",
+        "partial": true,
+        "note": "the ground is there; the camera does not fly through shapes"
+      },
+      {
+        "upstream": "Product tour with claims",
+        "kind": "genome",
+        "id": "feature-launch",
+        "partial": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "group": "Explainer modes",
+    "entries": [
+      {
+        "upstream": "Continuous action",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "needs a persistent hero in a flowing world"
+      },
+      {
+        "upstream": "Cartoon collage",
+        "kind": "genome",
+        "id": "collage-story",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Visual journalism",
+        "kind": "genome",
+        "id": "stock-documentary",
+        "partial": true,
+        "note": "archive clips and captions; no dashed annotations or source tags on the picture"
+      },
+      {
+        "upstream": "White catalog",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "needs photo cut-outs on a white grid"
+      },
+      {
+        "upstream": "Vintage sketch",
+        "kind": "style",
+        "id": "etching",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Cartoon stage",
+        "kind": "genome",
+        "id": "character-story",
+        "partial": true,
+        "note": "one character and one stage at a time"
+      }
+    ]
+  },
+  {
+    "group": "Object rendering families",
+    "entries": [
+      {
+        "upstream": "Flat solid",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": false,
+        "note": "family `flat`"
+      },
+      {
+        "upstream": "Flat with coloured dots",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": false,
+        "note": "family `dots`"
+      },
+      {
+        "upstream": "Soft 3D / clay",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": true,
+        "note": "family `soft`: shading painted on flat shapes, not 3D"
+      },
+      {
+        "upstream": "Glossy 3D",
+        "kind": "genome",
+        "id": "product-hero-3d",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Glass / glowing orb",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": true,
+        "note": "family `glow`: lit outlines; no refraction"
+      },
+      {
+        "upstream": "Isometric",
+        "kind": "style",
+        "id": "isometric-vector",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "Realistic metal / marble",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": true,
+        "note": "family `metal`: gradients on flat shapes, no marble"
+      },
+      {
+        "upstream": "Dark neon outline",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": false,
+        "note": "family `glow`"
+      },
+      {
+        "upstream": "Flat character illustration",
+        "kind": "genome",
+        "id": "character-story",
+        "partial": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "group": "Collage themes",
+    "entries": [
+      {
+        "upstream": "american-retro",
+        "kind": "style",
+        "id": "american-retro",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "swiss-modern",
+        "kind": "style",
+        "id": "swiss-modern-collage",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "punk-zine",
+        "kind": "style",
+        "id": "punk-zine",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "soviet-constructivist",
+        "kind": "style",
+        "id": "constructivist",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "wpa-propaganda",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "a poster aesthetic from the 1930s; no entry yet"
+      },
+      {
+        "upstream": "70s-groovy",
+        "kind": "style",
+        "id": "seventies-groovy",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "chinese-ink",
+        "kind": "style",
+        "id": "ink-wash",
+        "partial": true,
+        "note": "as a painted story, not as a collage theme"
+      },
+      {
+        "upstream": "atomic-age",
+        "kind": "style",
+        "id": "atomic-age",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "newsprint-editorial",
+        "kind": "style",
+        "id": "newsprint-collage",
+        "partial": false,
+        "note": ""
+      },
+      {
+        "upstream": "gilded-deco",
+        "kind": "style",
+        "id": "gilded-deco",
+        "partial": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "group": "Camera and transitions",
+    "entries": [
+      {
+        "upstream": "Static, push-in, pull-out, pan, tilt, element-led focus, parallax",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": false,
+        "note": "`camera: still` nearly locks a shot off"
+      },
+      {
+        "upstream": "Hard cut, object crossing the lens, light leak, shape mask, whip with blur, depth push",
+        "kind": "recipe",
+        "id": "scene.directed-film",
+        "partial": false,
+        "note": "as `cut`, `slab`, `sweep`, `iris`, `carry` and `push`; also `sheet` and `slip`"
+      },
+      {
+        "upstream": "Match cuts between objects, UI and device transitions, flat to 3D",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "not built"
+      },
+      {
+        "upstream": "Orbit, dolly zoom, crane and roll",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "not built for flat scenes; the three.js scenes have their own cameras"
+      }
+    ]
+  },
+  {
+    "group": "Production paths",
+    "entries": [
+      {
+        "upstream": "Layered collage from a supplied poster (cut-outs, clean plate, keyframed layers)",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "not built"
+      },
+      {
+        "upstream": "Presenter restyling, host mode, A-roll and C-roll",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "needs supplied footage, consent and a provider"
+      },
+      {
+        "upstream": "Three-concept approval and look bake-off in Studio",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "the parts exist (`arcs`, style gallery, Studio compare); the approval flow does not"
+      },
+      {
+        "upstream": "After Effects export",
+        "kind": "none",
+        "id": null,
+        "partial": false,
+        "note": "not built"
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "genome_schema": "0.1.0",
+  "id": "directed-film",
+  "title": "Directed multi-shot film",
+  "summary": "A story told in shots instead of cards: each beat has its own composition and camera, one small object travels through all of them, and a look changes colour, type, background, props and cuts together.",
+  "family": "social",
+  "formats": ["9:16", "16:9", "1:1"],
+  "duration_seconds": [15, 45],
+  "recipes": ["scene.directed-film"],
+  "templates": ["social.directed-promo", "educational.directed-explainer", "social.myth-buster"],
+  "prompt": "prompt.md",
+  "needs": [],
+  "techniques": ["Canvas 2D", "virtual camera with parallax", "shot list as data", "relay object across cuts", "measured type lockups", "sound cued from the shot list"],
+  "gallery_share": "Multi-shot promos and explainers with a moving camera are the most requested step up from animated cards.",
+  "limits": [
+    "Nine kinds of shot and sixteen drawn props; no photographs, footage or real interfaces",
+    "Latin scripts set best; long copy is refused, not shrunk",
+    "Props illustrate and are never the product"
+  ]
+}

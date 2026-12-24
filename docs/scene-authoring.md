@@ -95,6 +95,9 @@ someone else's published prompt.
 
 ## Checks before you call it done
 
+- Run `videogenome critique` on the render. Fix each finding or be able to say
+  why the stillness is meant ([directed films](directed-films.md)).
+
 ~~~bash
 python -m tools.validate                                     # blueprints, copy examples, recipes, genomes
 videogenome recipe scene.my-scene --preset P --size 1080x1920 --duration 10 -o p.mp4   # every preset

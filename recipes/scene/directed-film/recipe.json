@@ -1,0 +1,302 @@
+{
+  "recipe_schema": "0.1.0",
+  "id": "scene.directed-film",
+  "version": "0.1.0",
+  "title": "Directed film: a shot list with camera, transitions and ten looks (Canvas)",
+  "description": "Plays a list of shots as one film. Nine stagings (statement, question, object, number, versus, journey, stack, correction, signoff) each bring their own composition and camera move: close reading that pulls back to a poster, a dive out of a question mark, prop close-ups, a hundred marks filling up, a walk along a route. Ten looks supply colour, type, a moving background, a render family for props and their own transitions, and one small object travels through every shot. New films are written as data, without new code. 16:9, 9:16 and 1:1.",
+  "media": [
+    "video",
+    "image"
+  ],
+  "runtime": "browser",
+  "entry": "index.html",
+  "timing": "clock",
+  "libraries": [
+    "vg-scene",
+    "vg-film"
+  ],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "look": {
+        "enum": [
+          "cinematic-dark",
+          "color-block",
+          "editorial-light",
+          "paper-print",
+          "retro-analog",
+          "brutalist-mono",
+          "pastel-playful",
+          "luxury-dark",
+          "flat-pop",
+          "grainy-gradient"
+        ],
+        "default": "color-block",
+        "description": "Look direction: colour schemes, type, background, props, motion and transitions"
+      },
+      "brand_colour": {
+        "type": "string",
+        "pattern": "^(#[0-9A-Fa-f]{6})?$",
+        "default": "",
+        "description": "Replaces the accent in every scheme; adjusted only if it would not be seen (empty: the look's own)"
+      },
+      "shots": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 9,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "seconds"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "statement",
+                "question",
+                "object",
+                "number",
+                "versus",
+                "journey",
+                "stack",
+                "correction",
+                "signoff"
+              ],
+              "description": "The staging: composition, camera and what the copy fields mean"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 20,
+              "description": "Relative length; the shots share the whole duration in this proportion"
+            },
+            "transition": {
+              "enum": [
+                "look",
+                "cut",
+                "carry",
+                "iris",
+                "push",
+                "slab",
+                "sheet",
+                "sweep",
+                "slip"
+              ],
+              "description": "How this shot replaces the one before it; look = the look's own"
+            },
+            "camera": {
+              "enum": [
+                "auto",
+                "still"
+              ],
+              "description": "still keeps the staging almost locked off, for a quiet beat"
+            },
+            "ground": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "Which of the look's colour schemes to use (default: in turn)"
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 70,
+              "description": "Main copy: the statement, question, object title, number label, stack title or closing name"
+            },
+            "emphasis": {
+              "type": "string",
+              "maxLength": 24,
+              "description": "A word of the text to set in the accent colour"
+            },
+            "kicker": {
+              "type": "string",
+              "maxLength": 28,
+              "description": "Small line above a statement or object title"
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 90,
+              "description": "Second line: object detail, number source or closing line"
+            },
+            "object": {
+              "enum": [
+                "phone",
+                "ticket",
+                "boat",
+                "clock",
+                "bulb",
+                "leaf",
+                "cup",
+                "book",
+                "key",
+                "globe",
+                "parcel",
+                "lock",
+                "drop",
+                "bolt",
+                "camera",
+                "rocket"
+              ],
+              "description": "The drawn prop of an object shot; an illustration, not a real product"
+            },
+            "value": {
+              "type": "number",
+              "description": "The number of a number shot. A whole number from 1000 to 2099 without a unit reads as a year: no thousands separator"
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "Decimals shown while counting and at rest"
+            },
+            "prefix": {
+              "type": "string",
+              "maxLength": 4,
+              "description": "Written before the number"
+            },
+            "suffix": {
+              "type": "string",
+              "maxLength": 12,
+              "description": "Unit after the number; % up to 100 fills a field of a hundred marks"
+            },
+            "left_tag": {
+              "type": "string",
+              "maxLength": 18,
+              "description": "versus: label of the first side; correction: label of the claim"
+            },
+            "left": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "versus: the first side; correction: the claim that is struck out"
+            },
+            "right_tag": {
+              "type": "string",
+              "maxLength": 18,
+              "description": "versus: label of the second side; correction: label of the fact"
+            },
+            "right": {
+              "type": "string",
+              "maxLength": 70,
+              "description": "versus: the second side; correction: the fact"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "description": "Stop or item"
+                  },
+                  "detail": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Journey only: one line under the stop"
+                  }
+                }
+              },
+              "description": "Stops of a journey (2 to 4) or bars of a stack (2 to 5)"
+            },
+            "cta": {
+              "type": "string",
+              "maxLength": 28,
+              "description": "signoff: the button"
+            },
+            "source": {
+              "type": "string",
+              "maxLength": 90,
+              "description": "signoff: a source or legal line in small type"
+            }
+          }
+        },
+        "description": "The film, in order",
+        "default": [
+            {
+              "kind": "question",
+              "seconds": 3.6,
+              "text": "Where does your parcel sleep tonight?",
+              "emphasis": "sleep"
+            },
+            {
+              "kind": "number",
+              "seconds": 4.6,
+              "value": 98,
+              "suffix": "%",
+              "text": "of parcels arrive on the first try",
+              "detail": "Invented sample figure"
+            },
+            {
+              "kind": "signoff",
+              "seconds": 3.8,
+              "text": "Northwind",
+              "detail": "Parcels that keep moving",
+              "cta": "Track yours"
+            }
+          ]
+      }
+    }
+  },
+  "presets": {
+    "cinematic-dark": {
+      "look": "cinematic-dark"
+    },
+    "color-block": {
+      "look": "color-block"
+    },
+    "editorial-light": {
+      "look": "editorial-light"
+    },
+    "paper-print": {
+      "look": "paper-print"
+    },
+    "retro-analog": {
+      "look": "retro-analog"
+    },
+    "brutalist-mono": {
+      "look": "brutalist-mono"
+    },
+    "pastel-playful": {
+      "look": "pastel-playful"
+    },
+    "luxury-dark": {
+      "look": "luxury-dark"
+    },
+    "flat-pop": {
+      "look": "flat-pop"
+    },
+    "grainy-gradient": {
+      "look": "grainy-gradient"
+    }
+  },
+  "tags": [
+    "scene",
+    "film",
+    "multi-shot",
+    "camera",
+    "promo",
+    "explainer",
+    "motion-design",
+    "canvas"
+  ],
+  "license": "MIT",
+  "authors": [
+    "VideoGenome contributors"
+  ],
+  "notes": [
+    "Shot i starts at D * (seconds before it) / (sum of seconds); a transition is centred on that moment. videogenome.film.cues() lists every cut and inner beat, which do not depend on the look.",
+    "Each shot must be long enough to read: about 0.7 s plus 22 characters a second, or the page throws.",
+    "Needs `pip install playwright` and `playwright install chromium-headless-shell`. Uses the system's Inter when installed."
+  ],
+  "cost": {
+    "seconds_per_output_second": 3.0
+  }
+}

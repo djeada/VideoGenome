@@ -1,0 +1,53 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "attention-interest-desire-action",
+  "title": "Attention, interest, desire, action",
+  "aliases": [
+    "aida"
+  ],
+  "summary": "A launch in four steps: stop them, tell them, make them want it, ask.",
+  "beats": [
+    {
+      "role": "attention",
+      "job": "Stop the viewer with the result or the object",
+      "share": 0.16,
+      "shot": "statement"
+    },
+    {
+      "role": "interest",
+      "job": "Show what it is and what it does",
+      "share": 0.26,
+      "shot": "object"
+    },
+    {
+      "role": "desire",
+      "job": "Show what it gives them, one benefit at a time",
+      "share": 0.36,
+      "shot": "journey"
+    },
+    {
+      "role": "action",
+      "job": "Ask for one clear thing",
+      "share": 0.22,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "app and product launches",
+    "events with tickets"
+  ],
+  "avoid": "When there is nothing to act on; an explainer without an ask is better served by how-it-works.",
+  "hooks": [
+    "outcome_tease",
+    "pattern_interrupt",
+    "surprising_stat"
+  ],
+  "endings": [
+    "quick_cta"
+  ],
+  "cta": "expected",
+  "truth": "Benefits are features the brief states, not outcomes it does not.",
+  "templates": [
+    "commercial.feature-launch"
+  ]
+}

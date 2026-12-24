@@ -1,10 +1,10 @@
 {
   "schema_version": "0.6.0",
   "id": "educational.code-snippet-vertical",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Code snippet reveal (9:16)",
   "category": "educational",
-  "description": "A 15-second code reveal rendered in the browser with no external tools: an editor window types the snippet with a human rhythm and syntax highlighting (Python, JavaScript, Rust or Bash), the key line lights up while the rest dims, a terminal panel shows what the program prints, and the title gives way to a takeaway. The code is displayed, never executed. Code-rendered (scene.code-snippet).",
+  "description": "A 15-second code reveal rendered in the browser with no external tools: an editor window types the snippet with a human rhythm and syntax highlighting (Python, JavaScript, Rust or Bash), the camera leans in as it is typed, the key line lights up while the rest dims, a terminal panel shows what the program prints, and the title gives way to a takeaway. The code is displayed, never executed. Code-rendered (scene.code-snippet).",
   "tags": [
     "educational",
     "code",

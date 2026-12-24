@@ -1,0 +1,26 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.directed-promo",
+  "template": "social.directed-promo",
+  "template_version": "0.1.0",
+  "inputs": {
+    "hook": "You pay for a gym you never visit",
+    "before": "A contract, a queue, a guilty conscience",
+    "after": "Ten minutes in your own kitchen",
+    "feature": "A coach in your pocket",
+    "feature_detail": "Short sessions that fit between two kettles",
+    "list_title": "What you need",
+    "item_1": "One mat",
+    "item_2": "Your phone",
+    "item_3": "Ten minutes",
+    "name": "Kettle",
+    "tagline": "Small workouts, every day",
+    "cta": "Try a session",
+    "object": "phone",
+    "look": "color-block",
+    "energy": "upbeat"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

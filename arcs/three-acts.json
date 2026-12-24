@@ -1,0 +1,55 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "three-acts",
+  "title": "Three acts",
+  "aliases": [
+    "three act",
+    "three_act"
+  ],
+  "summary": "Set it up, make it hard, resolve it.",
+  "beats": [
+    {
+      "role": "setup",
+      "job": "Introduce who, where and what is wanted",
+      "share": 0.25,
+      "shot": "statement"
+    },
+    {
+      "role": "confrontation",
+      "job": "Make it hard",
+      "share": 0.4,
+      "shot": "versus"
+    },
+    {
+      "role": "resolution",
+      "job": "Resolve it and show the change",
+      "share": 0.2,
+      "shot": "statement"
+    },
+    {
+      "role": "close",
+      "job": "Leave a last image",
+      "share": 0.15,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "micro-dramas",
+    "trailers",
+    "stage pieces"
+  ],
+  "avoid": "Under ten seconds; there is no room for an act two.",
+  "hooks": [
+    "experiment_story",
+    "pattern_interrupt"
+  ],
+  "endings": [
+    "hard_cut",
+    "loop_close"
+  ],
+  "cta": "none",
+  "truth": "Fiction is presented as fiction.",
+  "templates": [
+    "social.puppet-story"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "hook-payoff",
+  "title": "Hook and payoff",
+  "aliases": [
+    "hook payoff",
+    "tease and answer"
+  ],
+  "summary": "One promise, a short build and the thing promised. The shortest complete story there is.",
+  "beats": [
+    {
+      "role": "hook",
+      "job": "Make a promise or open a gap the viewer wants closed",
+      "share": 0.25,
+      "shot": "statement"
+    },
+    {
+      "role": "build",
+      "job": "Raise the stakes with one concrete detail",
+      "share": 0.3,
+      "shot": "object"
+    },
+    {
+      "role": "payoff",
+      "job": "Give exactly what the hook promised",
+      "share": 0.27,
+      "shot": "statement"
+    },
+    {
+      "role": "close",
+      "job": "Leave a name or a last word",
+      "share": 0.18,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "teasers",
+    "single facts",
+    "launch lines"
+  ],
+  "avoid": "When the answer needs steps or proof; use how-it-works or claim-led shapes.",
+  "hooks": [
+    "pattern_interrupt",
+    "outcome_tease",
+    "surprising_stat"
+  ],
+  "endings": [
+    "hard_cut",
+    "loop_close"
+  ],
+  "cta": "optional",
+  "truth": "The payoff must be in the brief; a hook never promises more than the brief can pay.",
+  "templates": [
+    "social.kinetic-promo"
+  ]
+}

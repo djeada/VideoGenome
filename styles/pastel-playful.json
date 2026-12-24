@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "pastel-playful",
+  "version": "0.1.0",
+  "title": "Pastel Playful",
+  "aliases": [
+    "playful pastel motion"
+  ],
+  "summary": "Wobbling pastel blobs, small toys and rounded bold type that pops.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Soft shading is painted by code; there is no real clay or plastic.",
+  "look": {
+    "materials": "soft shaded shapes",
+    "texture": "almost none",
+    "lighting": "soft from the upper left",
+    "typography": "bold rounded-feeling sans",
+    "framing": "copy in the middle, toys round the rim",
+    "palette": [
+      "#FFE3DC",
+      "#38275A",
+      "#FF7A66",
+      "#BFE3D0",
+      "#FFD479"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "springs with a bounce",
+    "poses": "words pop in",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route; an opening circle as the cut"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "pastel-playful"
+    }
+  ],
+  "fallbacks": [
+    "pastel-ui",
+    "flat-vector-cartoon"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

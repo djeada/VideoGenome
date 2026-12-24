@@ -1,0 +1,52 @@
+{
+  "style_schema": "0.1.0",
+  "id": "brutalist-mono",
+  "version": "0.1.0",
+  "title": "Brutalist Mono",
+  "aliases": [
+    "brutalist",
+    "raw grid"
+  ],
+  "summary": "Exposed grid, hazard tape, a bar code and huge capitals in two colours and acid yellow-green.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Bar codes and marks are decoration and encode nothing.",
+  "look": {
+    "materials": "flat black and white with one acid colour",
+    "texture": "none",
+    "lighting": "none, flat",
+    "typography": "very heavy capitals with mono labels, typed on",
+    "framing": "type fills the frame, structure left visible",
+    "palette": [
+      "#F1F1EC",
+      "#0A0A0A",
+      "#DDF247"
+    ]
+  },
+  "motion": {
+    "cadence": "held at 15 drawings a second, camera smooth",
+    "interpolation": "held",
+    "easing": "hard starts and stops",
+    "poses": "letters are typed",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route; mostly hard cuts"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "brutalist-mono"
+    }
+  ],
+  "fallbacks": [
+    "swiss-grid",
+    "punk-zine"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

@@ -1,0 +1,62 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "because-of-that",
+  "title": "Story spine",
+  "aliases": [
+    "story spine"
+  ],
+  "summary": "Once, every day, until one day; because of that, because of that, until finally.",
+  "beats": [
+    {
+      "role": "once",
+      "job": "Set a person and a place",
+      "share": 0.14,
+      "shot": "statement"
+    },
+    {
+      "role": "every_day",
+      "job": "Show the routine",
+      "share": 0.14,
+      "shot": "object"
+    },
+    {
+      "role": "until",
+      "job": "Break the routine with one event",
+      "share": 0.14,
+      "shot": "statement"
+    },
+    {
+      "role": "because",
+      "job": "Follow the consequences, each caused by the last",
+      "share": 0.34,
+      "shot": "journey"
+    },
+    {
+      "role": "finally",
+      "job": "Resolve what the event started",
+      "share": 0.12,
+      "shot": "statement"
+    },
+    {
+      "role": "ever_since",
+      "job": "Say what is different now",
+      "share": 0.12,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "brand fables",
+    "children's stories",
+    "culture pieces"
+  ],
+  "avoid": "When the audience needs the facts first.",
+  "hooks": [
+    "experiment_story"
+  ],
+  "endings": [
+    "loop_close"
+  ],
+  "cta": "none",
+  "truth": "Invented stories are told as stories; true ones use only the brief's events.",
+  "templates": []
+}

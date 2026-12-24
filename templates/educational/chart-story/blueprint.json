@@ -1,7 +1,7 @@
 {
   "schema_version": "0.6.0",
   "id": "educational.chart-story",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Animated chart with one takeaway (16:9)",
   "category": "educational",
   "description": "A 12-second 16:9 data story: the title and what is measured rise in, three to six labelled values grow from zero as columns (bars when labels are long) or draw as a line, the key value keeps the accent while the rest recede, and a takeaway rises in over the source line. Code-rendered (scene.chart-story) with a lo-fi bed, a riser under the growth, a click on the focus and a swell under the takeaway.",
@@ -374,7 +374,7 @@
       {
         "id": "takeaway",
         "input_ref": "swell",
-        "start_frame": 183,
+        "start_frame": 231,
         "duration_frames": 75,
         "gain_db": -8,
         "fade_out_frames": 25
@@ -393,7 +393,7 @@
       "The animation is code (recipes/scene/chart-story) rendered frame-exactly on a virtual clock; the content model writes the title and takeaway and copies labels, values, unit, measure and source from the brief.",
       "Labels, values, unit, prefix, measure and source are VERBATIM. Values 4-6 are optional: an unused slot keeps its defaults (empty label, value -1) and is dropped; a label without a value, or a value without a label, fails the render instead of drawing a made-up bar.",
       "Bars and columns always start at zero, every mark is labelled directly with its value, and negative values are refused.",
-      "Beats at 12 s (independent of the number of values): growth 1.00-3.88 s under the riser, focus click at 5.40 s, takeaway swell at 6.10 s."
+      "Beats at 12 s (independent of the number of values): growth 1.00-3.88 s under the riser, focus click at 5.40 s, then the camera goes in on the key mark and pulls back for the takeaway, swell at 7.70 s."
     ]
   },
   "quality_gates": [

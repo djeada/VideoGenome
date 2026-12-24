@@ -1,0 +1,56 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "dated-timeline",
+  "title": "Timeline",
+  "aliases": [
+    "timeline",
+    "chronology"
+  ],
+  "summary": "Dated moments in order, and what they add up to.",
+  "beats": [
+    {
+      "role": "title",
+      "job": "Say whose history this is and why it matters now",
+      "share": 0.14,
+      "shot": "statement"
+    },
+    {
+      "role": "moments",
+      "job": "Visit each date in order",
+      "share": 0.58,
+      "shot": "journey"
+    },
+    {
+      "role": "meaning",
+      "job": "Say what the line of dates adds up to",
+      "share": 0.14,
+      "shot": "statement"
+    },
+    {
+      "role": "source",
+      "job": "Name the source",
+      "share": 0.14,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "history",
+    "company milestones",
+    "project recaps"
+  ],
+  "avoid": "When only two dates matter; use before, after, bridge.",
+  "hooks": [
+    "surprising_stat",
+    "outcome_tease"
+  ],
+  "endings": [
+    "loop_close",
+    "hard_cut"
+  ],
+  "cta": "none",
+  "truth": "Every date and event is copied from the brief; gaps are not filled in.",
+  "templates": [
+    "educational.history-timeline",
+    "educational.woodcut-history"
+  ]
+}
