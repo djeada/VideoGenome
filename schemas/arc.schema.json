@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/djeada/VideoGenome/schemas/arc.schema.json",
+  "title": "VideoGenome story arc",
+  "description": "A story shape, independent of look and rendering: typed beats with a job, a share of the running time and a suggested staging.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["arc_schema", "id", "title", "aliases", "summary", "beats", "suits", "avoid", "hooks", "endings", "cta", "truth", "templates"],
+  "properties": {
+    "arc_schema": {"const": "0.1.0"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"},
+    "title": {"type": "string", "minLength": 3},
+    "aliases": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 2}},
+    "summary": {"type": "string", "minLength": 20},
+    "beats": {
+      "type": "array", "minItems": 3, "maxItems": 9,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["role", "job", "share", "shot"],
+        "properties": {
+          "role": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "What the beat is, for writers and tools"},
+          "job": {"type": "string", "minLength": 10, "description": "What the viewer must have after this beat"},
+          "share": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.6, "description": "Suggested share of the running time; the shares add up to 1"},
+          "shot": {"enum": ["statement", "question", "object", "number", "versus", "journey", "stack", "correction", "signoff"], "description": "Suggested staging in scene.directed-film"}
+        }
+      }
+    },
+    "suits": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 3}, "description": "Subjects and purposes it carries well"},
+    "avoid": {"type": "string", "minLength": 10, "description": "When another shape is better"},
+    "hooks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["mistake_callout", "pain_point", "surprising_stat", "direct_question", "urgent_warning", "secret_reveal", "experiment_story", "pattern_interrupt", "outcome_tease"]}},
+    "endings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["hard_cut", "quick_cta", "loop_close"]}},
+    "cta": {"enum": ["expected", "optional", "none"], "description": "Whether a call to action belongs to this shape"},
+    "truth": {"type": "string", "minLength": 10, "description": "What the brief must supply so that nothing is invented"},
+    "templates": {"type": "array", "uniqueItems": true, "items": {"type": "string"}, "description": "Templates that already tell this arc"}
+  }
+}

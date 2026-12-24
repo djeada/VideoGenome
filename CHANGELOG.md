@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+### A film for any brief, with any language model
+- `videogenome film --brief ...` makes a video for a brief no template tells. The
+  writer chooses the shots and what each is for (a storyboard); `videogenome.direct`
+  composes them into an ordinary template with typed slots, sound cues and gates;
+  the existing copy checks, layout checks, render and receipt do the rest. If no
+  storyboard passes, a story arc is used and the output says so. A brief without a
+  subject ends `incomplete`. `--arc`, `--storyboard` and `--storyboard-only` keep
+  the story in human hands. A composed template states that nobody has reviewed it.
+- The same for agents (MCP `design_film`) and people (Studio, *No template tells
+  your story?*, which also works from a story arc with no model connected).
+- Any model connects with `VIDEOGENOME_LLM_URL` and `VIDEOGENOME_LLM_MODEL`, or
+  `VIDEOGENOME_LLM_COMMAND`, without a pipeline file. Chat servers that reject a
+  reply schema or a temperature now work: the request is repeated with less.
+- `videogenome bench SUITE --model A --model B` compares models, and suites may hold
+  briefs without a template (`examples/briefs/any-film.json`).
+- Code settles what a brief decides (a number and the words after it, the brand, a
+  stated button or source) instead of asking a model to copy it, and sends back
+  lines that stop mid-sentence, end in part of a word or repeat the instructions.
+- Slot properties `brief_words` (a title may only use words from the brief),
+  `stated_numbers` (a written line may only use numbers the brief
+  states) and `max_chars`. Writers now also see the length limit of text inside a
+  recipe's list of objects, which was missing from their instructions.
+
+### Directed films, story arcs and a slideshow check (a slice of #18)
+- `scene.directed-film`: a film as a list of shots. Nine stagings, each with its own
+  composition and camera, one mark handed from shot to shot, eight ways to change
+  shots, and ten looks. New library `recipes/_lib/vg-film`.
+- Templates `social.directed-promo`, `educational.directed-explainer` and
+  `social.myth-buster`, each in ten looks and three shapes, with sound cues computed
+  from the shot list. Ten styles, a genome and a brief suite go with them.
+- 14 story arcs in `arcs/` (`videogenome arcs`, MCP `arcs`), each with typed beats,
+  what it suits, what the brief must supply and honest hooks.
+- `videogenome critique VIDEO` measures slideshow habits: empty frame, frozen
+  stretches, no recomposition, one layout throughout. The figures are in every
+  receipt and review page as advice; no gate depends on them.
+- `docs/direction-map.md` lists every name in #18 and what exists for it, including
+  what is partial or missing.
+
+### Older scenes get a camera
+- `scene.steps`, `scene.history-timeline`, `scene.how-it-works`, `scene.code-snippet`,
+  `scene.chart-story`, `scene.paper-popup` and `scene.painted-story` move in on what
+  matters and back out again. Param `camera` sets how far; 0 is the earlier fixed
+  view. The chart's takeaway now comes after the close view, at 7.7 s of 12.
+
 ### The style families are complete (closes #12, #13, #14, #15 and #16)
 - `docs/style-coverage.md` (built by `python -m tools.style_coverage`) maps all 110
   starter, adjacent and class names in #12 to #16 to a style, a genome or a recipe,

@@ -5,13 +5,18 @@ llama.cpp's server, vLLM, LocalAI, LM Studio and hosted APIs all accept.
 ``command`` pipes the conversation to any CLI on stdin (``llm``, ``claude -p``,
 a llama.cpp binary, a script) and reads the reply from stdout.
 
+A pipeline without a writer uses the one named by the environment, so trying
+another model needs no profile (see ``writer_from_environment``).
+
 Briefs and replies are untrusted text. They travel only in request bodies or
 on stdin, never in URLs, argv or shell strings.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
 from pathlib import Path
 
 from videogenome.plugins import PluginError, Writer, Written
@@ -55,10 +60,13 @@ class OpenAIChatWriter(Writer):
             "max_tokens": {"type": "integer", "minimum": 64, "maximum": 32768},
             # json_schema: constrained decoding where the server supports it;
             # json_object: valid JSON only; none: rely on the prompt.
-            "structured_output": {"enum": ["json_schema", "json_object", "none"]},
+            # auto (default): the strictest of these that the server accepts.
+            "structured_output": {"enum": ["auto", "json_schema", "json_object", "none"]},
             "extra": {"type": "object"},
         },
     }
+
+    _step = 0   # how far down the ladder of request shapes this server needed to go
 
     def check(self) -> list[tuple[str, str]]:
         base = self.config["base_url"].rstrip("/")
@@ -73,24 +81,21 @@ class OpenAIChatWriter(Writer):
 
     def write(self, system: str, messages: list[dict], schema: dict) -> Written:
         base = self.config["base_url"].rstrip("/")
-        mode = self.config.get("structured_output", "json_schema")
-        payload = {
-            "model": self.config["model_id"],
-            "messages": [{"role": "system", "content": system},
-                         *({"role": m["role"], "content": m["content"]} for m in messages)],
-            "temperature": self.config.get("temperature", 0.4),
-            "stream": False,
-            **({"max_tokens": self.config["max_tokens"]} if "max_tokens" in self.config else {}),
-        }
-        if mode == "json_schema":
-            payload["response_format"] = {"type": "json_schema", "json_schema": {
-                "name": "slots", "schema": schema, "strict": False}}
-        elif mode == "json_object":
-            payload["response_format"] = {"type": "json_object"}
-        payload.update(self.config.get("extra", {}))
-        reply = http_json("POST", f"{base}/chat/completions", payload=payload,
-                          headers=api_headers(self.config),
-                          timeout=self.config.get("timeout_seconds", 300))
+        mode = self.config.get("structured_output", "auto")
+        # Servers differ in what they accept: a schema, plain JSON, a temperature. In auto mode a request
+        # refused as malformed is repeated with less, and what worked is kept for the next reply.
+        ladder = [("json_schema", True), ("json_object", True), ("none", True), ("none", False)]
+        steps = ladder[self._step:] if mode == "auto" else [(mode, True)]
+        for index, (shape, tuned) in enumerate(steps):
+            try:
+                reply = self._post(base, system, messages, schema, shape, tuned)
+            except PluginError as exc:
+                if index + 1 == len(steps) or not re.search(r"HTTP (400|422)\b", str(exc)):
+                    raise
+                continue
+            if mode == "auto":
+                self._step += index
+            break
         try:
             choice = reply["choices"][0]
             text = choice["message"]["content"]
@@ -100,10 +105,31 @@ class OpenAIChatWriter(Writer):
             raise PluginError(f"{self.name}: empty reply (finish_reason={choice.get('finish_reason')!r})")
         usage = reply.get("usage", {}) if isinstance(reply.get("usage"), dict) else {}
         return Written(THINKING.sub("", text).strip(), {
-            "endpoint": f"{base}/chat/completions", "model_id": self.config["model_id"],
+            "endpoint": f"{base}/chat/completions", "model_id": self.config["model_id"], "structured_output": shape,
             "served_model": reply.get("model"), "finish_reason": choice.get("finish_reason"),
             "prompt_tokens": usage.get("prompt_tokens"), "completion_tokens": usage.get("completion_tokens"),
         })
+
+    def _post(self, base: str, system: str, messages: list[dict], schema: dict, mode: str, tuned: bool) -> dict:
+        if mode != "json_schema":   # the server cannot enforce the shape, so say it
+            system = (f"{system}\n\nYour reply must be one JSON object that matches this JSON Schema:\n"
+                      f"{json.dumps(schema, separators=(',', ':'))}")
+        payload = {
+            "model": self.config["model_id"],
+            "messages": [{"role": "system", "content": system},
+                         *({"role": m["role"], "content": m["content"]} for m in messages)],
+            **({"temperature": self.config.get("temperature", 0.4)} if tuned else {}),
+            "stream": False,
+            **({"max_tokens": self.config["max_tokens"]} if "max_tokens" in self.config else {}),
+        }
+        if mode == "json_schema":
+            payload["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "slots", "schema": schema, "strict": False}}
+        elif mode == "json_object":
+            payload["response_format"] = {"type": "json_object"}
+        payload.update(self.config.get("extra", {}))
+        return http_json("POST", f"{base}/chat/completions", payload=payload, headers=api_headers(self.config),
+                         timeout=self.config.get("timeout_seconds", 300))
 
 
 class CommandWriter(Writer):
@@ -142,3 +168,33 @@ class CommandWriter(Writer):
         if not text:
             raise PluginError(f"{self.name}: wrote nothing to stdout")
         return Written(text, {"argv0": argv[0]})
+
+
+ENV_COMMAND, ENV_URL, ENV_MODEL, ENV_KEY = (
+    "VIDEOGENOME_LLM_COMMAND", "VIDEOGENOME_LLM_URL", "VIDEOGENOME_LLM_MODEL", "VIDEOGENOME_LLM_KEY")
+
+
+def writer_from_environment(environ: dict | None = None) -> dict | None:
+    """A writer spec from the operator's environment, or None.
+
+    ``VIDEOGENOME_LLM_COMMAND="claude -p"`` pipes the prompt to a program;
+    ``VIDEOGENOME_LLM_URL`` with ``VIDEOGENOME_LLM_MODEL`` (and
+    ``VIDEOGENOME_LLM_KEY`` where a key is needed) calls a chat API.
+    """
+    environ = os.environ if environ is None else environ
+    command, url, model = (environ.get(name, "").strip() for name in (ENV_COMMAND, ENV_URL, ENV_MODEL))
+    if command and url:
+        raise PluginError(f"Set {ENV_COMMAND} or {ENV_URL}, not both")
+    if command:
+        try:
+            argv = shlex.split(command)
+        except ValueError as exc:
+            raise PluginError(f"{ENV_COMMAND} is not a valid command line: {exc}") from exc
+        return {"type": "command", "config": {"argv": argv, "model": {"name": model or argv[0]}}}
+    if url or model:
+        if not (url and model):
+            raise PluginError(f"Set both {ENV_URL} and {ENV_MODEL}")
+        return {"type": "openai-chat", "config": {
+            "base_url": url, "model_id": model, "model": {"name": model},
+            **({"api_key_env": ENV_KEY} if environ.get(ENV_KEY) else {})}}
+    return None

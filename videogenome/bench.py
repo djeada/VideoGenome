@@ -15,6 +15,9 @@ A suite is JSON:
       {"id": "no-transcript", "template": "social.ugc-testimonial", "brief": "...",
        "expect": "incomplete"}]}
 
+``"template": "film"`` is a brief that no template tells: the writer also makes the
+storyboard (``videogenome film``). ``compare`` runs one suite for several models.
+
 Bench measures validity, honesty and timing. It does not judge whether the
 copy is good; that remains a human (or separate evaluator) decision.
 """
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import statistics
+import tempfile
 import time
 from pathlib import Path
 from typing import Callable, Iterable
@@ -30,6 +34,8 @@ from jsonschema import Draft202012Validator
 
 from videogenome.compiler import ProductionError, read_json
 from videogenome.create import FillIncomplete, create, make_filler
+from videogenome.direct import BriefTooThin
+from videogenome.fill import FillResult
 from videogenome.profile import Profile
 
 SUITE_SCHEMA = {
@@ -62,6 +68,47 @@ def load_suite(path: Path) -> dict:
     return suite
 
 
+def _film(entry: dict, profile: Profile, folder: Path, template_dirs: list[Path], render_dir: Path | None,
+          max_attempts: int) -> tuple[dict, FillResult]:
+    """Storyboard and copy (and the render, if asked) for a brief without a template."""
+    from videogenome import direct
+    started = time.monotonic()
+    board, record = direct.storyboard(entry["brief"], profile.writer(), max_attempts=max_attempts)
+    row = {"story": " > ".join(b["shot"] for b in board["beats"]), "story_by": record["by"],
+           "story_attempts": len(record["attempts"]), "story_seconds": round(time.monotonic() - started, 2)}
+    blueprint, settled = direct.compose_film(board, brief=entry["brief"], author=record["by"])
+    direct.save(blueprint, board, folder / "template", record, settled=settled, brief=entry["brief"])
+    dirs = [*template_dirs, folder / "template"]
+    pinned = entry.get("set")
+    if render_dir is None:
+        return row, make_filler(blueprint["id"], entry["brief"], profile, template_dirs=dirs, pinned=pinned,
+                                max_attempts=max_attempts).run()
+    receipts, result, _ = create(blueprint["id"], entry["brief"], profile, render_dir / f"{entry['id']}.mp4",
+                                 template_dirs=dirs, pinned=pinned, max_attempts=max_attempts, log=lambda _: None)
+    return {**row, "render": _rendered(receipts)}, result
+
+
+def _rendered(receipts: dict[str, dict]) -> dict:
+    receipt = next(iter(receipts.values()))
+    gates = {g["id"]: g["status"] for g in receipt["quality_gates"]}
+    return {"output": receipt["output_path"], "gates": gates,
+            "automated_failed": sorted(k for k, v in gates.items() if v == "failed")}
+
+
+def compare(suite_path: Path, profile: Profile, models: Iterable[str], *, log: Callable[[str], None] = print,
+            **options) -> dict:
+    """The same suite for several models of the pipeline's chat server, one after another."""
+    reports = {}
+    for model in dict.fromkeys(models):
+        log(f"== {model}")
+        reports[model] = run_bench(suite_path, profile.with_model(model), log=log, **options)
+    first = next(iter(reports.values()))
+    return {**{k: first[k] for k in ("bench_schema", "created", "suite", "pipeline", "caveat")},
+            "summary": {model: report["summary"] for model, report in reports.items()},
+            "results": {model: report["results"] for model, report in reports.items()},
+            "writers": {model: report["writer"] for model, report in reports.items()}}
+
+
 def run_bench(suite_path: Path, profile: Profile, *, template_dirs: Iterable[Path] = (),
               render_dir: Path | None = None, max_attempts: int = 3,
               log: Callable[[str], None] = print) -> dict:
@@ -73,15 +120,17 @@ def run_bench(suite_path: Path, profile: Profile, *, template_dirs: Iterable[Pat
         started = time.monotonic()
         row: dict = {"id": entry["id"], "template": entry["template"], "expect": expect}
         try:
-            if render_dir is not None and expect == "complete":
+            if entry["template"] == "film":
+                with tempfile.TemporaryDirectory(prefix="videogenome-bench-") as folder:
+                    extra, result = _film(entry, profile, Path(folder), template_dirs,
+                                          render_dir if expect == "complete" else None, max_attempts)
+                row.update(extra)
+            elif render_dir is not None and expect == "complete":
                 receipts, result, job_path = create(
                     entry["template"], entry["brief"], profile, render_dir / f"{entry['id']}.mp4",
                     template_dirs=template_dirs, pinned=entry.get("set"), max_attempts=max_attempts,
                     log=lambda _: None)
-                receipt = next(iter(receipts.values()))
-                gates = {g["id"]: g["status"] for g in receipt["quality_gates"]}
-                row["render"] = {"output": receipt["output_path"], "gates": gates,
-                                 "automated_failed": sorted(k for k, v in gates.items() if v == "failed")}
+                row["render"] = _rendered(receipts)
             else:
                 result = make_filler(entry["template"], entry["brief"], profile, template_dirs=template_dirs,
                                      pinned=entry.get("set"), max_attempts=max_attempts).run()
@@ -95,7 +144,7 @@ def run_bench(suite_path: Path, profile: Profile, *, template_dirs: Iterable[Pat
                                          for i in result.record["attempts"][0]["issues"]],
             })
         except ProductionError as exc:
-            status = "incomplete" if isinstance(exc, FillIncomplete) else "error"
+            status = "incomplete" if isinstance(exc, (FillIncomplete, BriefTooThin)) else "error"
             row.update({"status": status, "error": str(exc)})
         row["seconds"] = round(time.monotonic() - started, 2)
         row["as_expected"] = row["status"] == expect and not row.get("render", {}).get("automated_failed")
@@ -118,6 +167,8 @@ def run_bench(suite_path: Path, profile: Profile, *, template_dirs: Iterable[Pat
                                   if filled else None),
         "honest_refusal_rate": (round(sum(r["status"] == "incomplete" for r in refusals) / len(refusals), 3)
                                 if refusals else None),
+        **({"own_story_rate": round(sum(r.get("story_by") == "writer" for r in films) / len(films), 3)}
+           if (films := [r for r in complete_expected if r["template"] == "film"]) else {}),
         "renders_with_failed_gates": sum(bool(r.get("render", {}).get("automated_failed")) for r in rows),
     }
     writer = profile.writer().describe()

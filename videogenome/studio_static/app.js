@@ -73,7 +73,7 @@ const state = {
   format: "",
   saved: new Set(),
   runs: [],
-  busy: { make: false, code: false },
+  busy: { make: false, code: false, film: false },
   loadSeq: 0,
   checkSeq: 0,
   mode: "manual",
@@ -911,6 +911,7 @@ function updateActions() {
     busy ||
     !(state.template?.sample_inputs || state.template?.copy_examples?.length);
   $("#btn-preview").disabled = $("#btn-capture").disabled = state.busy.code;
+  $("#btn-film").disabled = state.busy.film || state.busy.make;
 }
 async function openTemplate(id, updateHistory = true) {
   if (state.busy.make && state.template?.descriptor.id !== id) {
@@ -1704,7 +1705,7 @@ async function runOperation(zone, work) {
   }
   updateActions();
   const panel = $(`#${zone}-job`);
-  clear($(zone === "make" ? "#make-deliverables" : "#code-deliverables"));
+  clear($(`#${zone}-deliverables`));
   try {
     await work(panel);
   } catch (e) {
@@ -1777,6 +1778,73 @@ $("#btn-create").addEventListener("click", () =>
       ...(formats.length ? { formats } : {}),
     });
     resultView(await follow(job, panel), $("#make-preview"), panel);
+  }),
+);
+// A film for a brief no template tells: plan the shots, then open them in the editor.
+function fillFilmChoices(options) {
+  const connected = Boolean(state.info.writer);
+  const option = (value, text) => h("option", { value }, text);
+  clear($("#film-arc")).append(
+    ...(connected ? [option("", "Let the model choose the shots")] : []),
+    ...options.arcs.map((arc) => option(arc.id, arc.title)),
+  );
+  clear($("#film-look")).append(
+    option("", connected ? "Let the model choose" : "Poster colour block"),
+    ...Object.entries(options.looks).map(([id, what]) =>
+      option(id, `${pretty(id)}: ${what}`),
+    ),
+  );
+  const note = () => {
+    const arc = options.arcs.find((a) => a.id === $("#film-arc").value);
+    $("#film-note").textContent = arc
+      ? arc.summary
+      : "Your connected model picks the shots and their order. Our code sets timing, camera, layout and sound.";
+  };
+  $("#film-arc").onchange = note;
+  note();
+}
+$("#film-brief").addEventListener("input", () => {
+  if (!state.busy.film) $("#film-job").classList.add("hidden"); // an old error no longer applies
+});
+$("#btn-film").addEventListener("click", () =>
+  runOperation("film", async (panel) => {
+    const brief = $("#film-brief").value.trim();
+    if (!brief) {
+      $("#film-brief").focus();
+      throw new Error("Say what the film is about first.");
+    }
+    const [arc, look] = [$("#film-arc").value, $("#film-look").value];
+    const { job } = await api("film", {
+      brief,
+      aspect: $("#film-aspect").value,
+      ...(arc ? { arc } : {}),
+      ...(look ? { look } : {}),
+    });
+    const plan = await follow(job, panel);
+    state.templates = await api("templates");
+    fillTemplateSelect();
+    await openTemplate(plan.template);
+    $("#brief").value = brief;
+    setMode(state.info.writer ? "brief" : "manual");
+    const steps = plan.story.map((beat) =>
+      h("li", {}, h("b", {}, pretty(beat.role)), ` ${beat.purpose}`),
+    );
+    clear($("#make-job")).append(
+      h(
+        "div",
+        { class: "notice good film-plan" },
+        h("b", {}, plan.title),
+        h("ol", {}, steps),
+        plan.note ? h("p", {}, plan.note) : null,
+        h(
+          "p",
+          {},
+          "No one has reviewed this story yet. Change the words below, or plan it again with another story.",
+        ),
+      ),
+    );
+    $("#make-job").classList.remove("hidden");
+    panel.classList.add("hidden");
   }),
 );
 async function samplePreview(id) {
@@ -2289,17 +2357,40 @@ async function refreshLibrary() {
   buildFamilies();
   renderLibrary();
 }
+function fillTemplateSelect() {
+  const select = clear($("#template-select"));
+  const groups = {};
+  for (const t of state.templates) (groups[t.category] ||= []).push(t);
+  for (const [category, rows] of Object.entries(groups).sort())
+    select.append(
+      h(
+        "optgroup",
+        { label: pretty(category) },
+        rows.map((t) =>
+          h(
+            "option",
+            { value: t.id },
+            `${t.title} · ${(t.formats || [t.aspect_ratio]).join(" / ")}`,
+          ),
+        ),
+      ),
+    );
+  select.onchange = () => openTemplate(select.value);
+}
 async function boot() {
   try {
     state.info = await api("state");
-    [state.templates, state.recipes, state.library, state.styles, state.showcase] =
+    let filmOptions;
+    [state.templates, state.recipes, state.library, state.styles, state.showcase, filmOptions] =
       await Promise.all([
         api("templates"),
         api("recipes"),
         api("library"),
         api("styles"),
         api("showcase"),
+        api("film-options"),
       ]);
+    fillFilmChoices(filmOptions);
     setMotion(motionPreference(), false);
     renderStyles();
     renderShowcase();
@@ -2327,25 +2418,8 @@ async function boot() {
     );
     $("#writer-note").textContent = state.info.writer
       ? "Drafts use your connected writing model. Review its copy before sharing."
-      : "No writing model is connected to this workspace. You can use sample copy and write your own, or connect a model through your pipeline.";
-    const select = clear($("#template-select"));
-    const groups = {};
-    for (const t of state.templates) (groups[t.category] ||= []).push(t);
-    for (const [category, rows] of Object.entries(groups).sort())
-      select.append(
-        h(
-          "optgroup",
-          { label: pretty(category) },
-          rows.map((t) =>
-            h(
-              "option",
-              { value: t.id },
-              `${t.title} · ${(t.formats || [t.aspect_ratio]).join(" / ")}`,
-            ),
-          ),
-        ),
-      );
-    select.onchange = () => openTemplate(select.value);
+      : "No writing model is connected to this workspace. You can use sample copy and write your own, or connect a model: set VIDEOGENOME_LLM_URL and VIDEOGENOME_LLM_MODEL, then restart Studio.";
+    fillTemplateSelect();
     buildFamilies();
     renderLibrary();
     fillRecipeSelect();

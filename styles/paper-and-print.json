@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "paper-and-print",
+  "version": "0.1.0",
+  "title": "Paper and Print",
+  "aliases": [
+    "paper & print",
+    "paper print motion"
+  ],
+  "summary": "Torn sheets on fibrous stock, stamped capitals, dotted ink and printer's marks.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Paper, tears and dot screens are simulated by code; no paper was cut or printed.",
+  "look": {
+    "materials": "torn paper sheets with soft shadows",
+    "texture": "paper fibres and dot screen",
+    "lighting": "flat scan light with paper shadows",
+    "typography": "heavy capitals with a book serif",
+    "framing": "type in the middle, scraps at the edges",
+    "palette": [
+      "#EFE3CB",
+      "#22304F",
+      "#D8472F",
+      "#E5A93B",
+      "#3F7F7A"
+    ]
+  },
+  "motion": {
+    "cadence": "held at 12 drawings a second, camera smooth",
+    "interpolation": "held",
+    "easing": "slap down and settle",
+    "poses": "words are stamped on",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route; a new sheet slides over the old"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "paper-print"
+    }
+  ],
+  "fallbacks": [
+    "american-retro",
+    "paper-craft"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

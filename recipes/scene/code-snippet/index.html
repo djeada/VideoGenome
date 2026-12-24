@@ -9,6 +9,10 @@
   "runs" the file (the output is supplied text, never computed), and the title
   gives way to the takeaway. The code is displayed, never executed.
 
+  Camera (param `camera`): it leans in on the editor while the code is typed,
+  closer onto the key lines, down to the terminal, and back out for the
+  takeaway. It never crops a line that is being read. 0 is a fixed view.
+
   Beats (D = duration):
     intro      0 .. 1.0 s                  title rises, window scales in
     typing     1.0 .. typeEnd              typeEnd = D - tail, tail = 1.8 (highlight)
@@ -30,6 +34,7 @@
 <body>
 <script type="module">
 import * as vg from "../../_lib/vg-scene/vg-scene.js";
+import { blend, layer, path, rest } from "../../_lib/vg-film/camera.js";
 
 const { P, W, H, D, unit, portrait: tallFrame, seed } = vg.setup({
   title: "Count words in one line",
@@ -43,7 +48,7 @@ const { P, W, H, D, unit, portrait: tallFrame, seed } = vg.setup({
   takeaway: "Counter tallies anything iterable for you",
   palette: ["#0D1017", "#161B24", "#E6EAF2", "#7AA2FF", "#6B7385"],
   syntax: ["#C792EA", "#C3E88D", "#F78C6C", "#5C6773", "#82AAFF", "#FFCB6B", "#89DDFF"],
-  pace: 0.9, grain: 0.03,
+  pace: 0.9, grain: 0.03, camera: 1,
 });
 // Square and taller frames use the stacked (portrait) layout; wide frames the side-by-side one.
 const portrait = tallFrame || W / H < 1.25;
@@ -454,12 +459,26 @@ function drawTerminal(t) {
   ctx.textBaseline = "alphabetic";
 }
 
+// ---- camera -----------------------------------------------------------------------------
+const wide = rest(W, H), stations = [{ at: 0, ...wide }];
+{
+  const eye = tallFrame ? 0.45 : 0.5;                       // 9:16 keeps the subject clear of the platform's bar
+  const close = (box, most) => { const z = clamp(Math.min(W * 0.94 / box.w, H * (tallFrame ? 0.66 : 0.9) / box.h), 1, most); return { x: box.x + box.w / 2, y: box.y + box.h / 2 + (0.5 - eye) * H / z, z }; };
+  const editor = close(win, 1.7);
+  stations.push({ at: B.typeStart + 0.5, move: 1.0, ...editor }, { at: B.typeEnd, ...editor, z: editor.z * 1.03, ease: ease.linear });
+  if (hl.size) {
+    const rows = [...hl], first = Math.min(...rows), count = Math.max(...rows) - first + 1, chars = Math.max(...rows.map((i) => lines[i].length));
+    const key = { x: win.x, y: win.y + BAR * fs + padF * fs + (first - 1.2) * LH * fs, w: (gutterCols + chars + 1) * ADV * fs + 2 * padF * fs, h: (count + 2.4) * LH * fs };
+    stations.push({ at: B.hlAt + 0.7, move: 0.8, ...close(key, Math.max(1.15, editor.z * 1.45)) });
+  }
+  if (term) stations.push({ at: B.termAt + 0.7, move: 0.8, ...close({ ...term, y: term.y - fs, h: term.h + 2 * fs }, Math.max(1.1, editor.z * 1.15)) });
+  stations.push({ at: B.takeAt + 0.75, move: 0.95, ...wide });
+}
+
 vg.loop((t) => {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   background(t);
-  drawEditor(t);
-  drawTerminal(t);
-  drawHead(t);
+  layer(ctx, blend(wide, path(stations, t), clamp(P.camera)), W, H, 1, () => { drawEditor(t); drawTerminal(t); drawHead(t); });
   vg.vignette(ctx, vg.luminance(BG) > 0.5 ? 0.06 : 0.25);
   vg.grain(ctx, t, P.grain);
 });

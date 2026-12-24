@@ -2,7 +2,7 @@
   "job_schema": "0.1.0",
   "id": "sample.painted-story",
   "template": "social.painted-story",
-  "template_version": "0.1.0",
+  "template_version": "0.2.0",
   "inputs": {
     "title": "The morning crossing",
     "line_1": "Mist lifts off the far ridge.",

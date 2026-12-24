@@ -24,9 +24,10 @@ from typing import Any, Callable, TextIO
 
 from videogenome import __version__, styles
 from videogenome.compiler import ProductionError
+from videogenome.direct import STORYBOARD
 from videogenome.service import Service
 from videogenome.requests import (
-    BRIEF, CAPTURE_PROPERTIES, COPY_PROPERTIES, FORMATS, IDENTIFIER, NAME, PREVIEW_PROPERTIES,
+    ASPECT, BRIEF, CAPTURE_PROPERTIES, COPY_PROPERTIES, FILM_SECONDS, FORMATS, IDENTIFIER, NAME, PREVIEW_PROPERTIES,
     object_schema, parse_request, validate_request,
 )
 
@@ -36,6 +37,9 @@ INSTRUCTIONS = """VideoGenome turns briefs into finished, measured videos from e
 Workflow: `library` (what can be made, by readiness) -> `template` (slot contracts and examples) ->
 write copy for the slots yourself -> `check_inputs` (fix every issue it reports; pass the brief so
 names, quotes and numbers are matched against it) -> `render` -> look at the returned contact sheet.
+When no template tells the story the brief needs, do not force one: call `design_film` with a storyboard
+(which shots, in what order, what each is for; `arcs` has story shapes to start from). It returns a new
+template id; write its slots, `check_inputs` and `render` as usual.
 When the person names a look, call `styles` or `style` and set exactly the inputs it lists on that
 template. If a style is described only or does not fit the template, say so and offer its fallbacks;
 never substitute another look silently, and keep its truthfulness note (a simulated craft is not a
@@ -67,6 +71,17 @@ TOOLS = [
            "aspect": {"enum": ["16:9", "9:16", "1:1"]}}),
     _tool("style", "One style by id, title or alias: look and motion tokens, truthfulness note, limits, nearest "
           "alternatives and the template inputs that select it.", {"name": IDENTIFIER}, ["name"]),
+    _tool("arcs", "Story arcs (problem-agitate-solve, before-after-bridge, myth-buster...): typed beats, what each "
+          "suits, what the brief must supply and the templates that tell it. With a name, one arc in full; with "
+          "seconds too, a shot list for the scene.directed-film recipe whose copy you still have to write.",
+          {"name": IDENTIFIER, "seconds": {"type": "number", "minimum": 10, "maximum": 90}}),
+    _tool("design_film", "Make a new template for a story no existing one tells, from a storyboard: 3 to 9 shots, each "
+          "a kind of staging, its role and its purpose. No code, copy or timing. Kinds: statement (one line), question, "
+          "object (a drawn prop, named), number (one the brief states), versus (two sides), journey (2-4 ordered "
+          "stages), stack (2-5 short items), correction (claim struck out, fact), signoff (last shot, once). Returns "
+          "the template id and its slots, or what to change.",
+          {"storyboard": STORYBOARD, "brief": {**BRIEF, "minLength": 1}, "seconds": FILM_SECONDS, "aspect": ASPECT},
+          ["storyboard", "brief"]),
     _tool("templates", "List ready-to-fill templates with format, duration and whether text alone renders them.", {}),
     _tool("template", "Slot contracts for one template: every text slot, its limits (characters, spoken words, "
           "enum choices), whether it is VERBATIM, worked copy examples, media inputs and quality gates.",
@@ -110,6 +125,9 @@ class Server:
             "genome": lambda a: self.service.genome(a["id"]),
             "styles": lambda a: self.service.styles(**a),
             "style": lambda a: self.service.style(a["name"]),
+            "arcs": lambda a: self.service.arcs(a.get("name"), a.get("seconds")),
+            "design_film": lambda a: self.service.design_film(
+                a["storyboard"], a["brief"], seconds=a.get("seconds"), aspect=a.get("aspect", "9x16"), author="agent (MCP)"),
             "templates": lambda a: self.service.templates(),
             "template": lambda a: self.service.template(a["id"]),
             "check_inputs": lambda a: self.service.check_inputs(a["template"], a["inputs"], a.get("brief"),

@@ -1,0 +1,53 @@
+{
+  "style_schema": "0.1.0",
+  "id": "editorial-light",
+  "version": "0.1.0",
+  "title": "Editorial Light",
+  "aliases": [
+    "light editorial motion",
+    "magazine page"
+  ],
+  "summary": "A calm printed page: serif headlines, hairline columns, one red and an oversized chapter numeral.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "A page layout drawn by code; not a real publication and carries no real masthead.",
+  "look": {
+    "materials": "paper white and ink",
+    "texture": "a trace of grain",
+    "lighting": "even, flat",
+    "typography": "book serif with small sans labels",
+    "framing": "columns and margins, much open space",
+    "palette": [
+      "#F5F1E8",
+      "#17181A",
+      "#C0182B",
+      "#D9D2C3"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "long gentle settle",
+    "poses": "lines rise into place",
+    "camera": "small moves; the full stop carries over the cut"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "editorial-light"
+    }
+  ],
+  "fallbacks": [
+    "editorial-typography",
+    "swiss-grid"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

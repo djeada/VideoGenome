@@ -2,7 +2,7 @@
   "job_schema": "0.1.0",
   "id": "sample.paper-popup",
   "template": "educational.paper-popup",
-  "template_version": "0.1.0",
+  "template_version": "0.2.0",
   "inputs": {
     "title": "How rain becomes a river",
     "step_1": "Clouds gather",

@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "retro-analog",
+  "version": "0.1.0",
+  "title": "Retro Analog",
+  "aliases": [
+    "retro analogue",
+    "seventies bands"
+  ],
+  "summary": "Broad seventies bands, warm cream and burnt orange, a slow roll of light as on an old tube.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Tube roll, grain and slipped lines are drawn effects; it is not a recording from an old device.",
+  "look": {
+    "materials": "flat bands of colour",
+    "texture": "strong grain",
+    "lighting": "warm, slightly dim at the edges",
+    "typography": "heavy tight sans with mono labels",
+    "framing": "bands bending round the copy",
+    "palette": [
+      "#2A1712",
+      "#F8E6C4",
+      "#F2682C",
+      "#E9B23C",
+      "#2F8F83"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "soft overshoot",
+    "poses": "words rise from behind their line",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route; cuts slip sideways in lines"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "retro-analog"
+    }
+  ],
+  "fallbacks": [
+    "seventies-groovy",
+    "american-retro"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

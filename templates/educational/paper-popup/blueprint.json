@@ -1,10 +1,10 @@
 {
   "schema_version": "0.6.0",
   "id": "educational.paper-popup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Paper pop-up explainer: three steps rise from a book (9:16)",
   "category": "educational",
-  "description": "A 20-second explainer in a pop-up book: a title spread, then for each step a page turns and layered paper pieces fold up from their hinges under a cut-paper label and note, and finally all three figures stand together above the summary and source. Looks: storybook, kraft, origami pastel or midnight. Code-rendered (scene.paper-popup) with a procedural pad and cued page sounds. The paper is simulated.",
+  "description": "A 20-second explainer in a pop-up book: a title spread, then for each step a page turns and layered paper pieces fold up from their hinges under a cut-paper label and note while the camera leans in and walks round them, and finally all three figures stand together above the summary and source. Looks: storybook, kraft, origami pastel or midnight. Code-rendered (scene.paper-popup) with a procedural pad and cued page sounds. The paper is simulated.",
   "tags": [
     "educational",
     "explainer",

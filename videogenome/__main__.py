@@ -155,7 +155,9 @@ def _render_recipe(args: argparse.Namespace) -> int:
     media = {".mp4": "video", ".png": "image", ".wav": "audio"}.get(suffix)
     if media is None:
         raise ProductionError("Output must end in .mp4, .png or .wav")
-    params = {}
+    params = read_json(args.params) if args.params else {}
+    if not isinstance(params, dict):
+        raise ProductionError(f"{args.params} must hold a JSON object of params")
     for item in args.set:
         key, _, raw = item.partition("=")
         try:
@@ -167,6 +169,10 @@ def _render_recipe(args: argparse.Namespace) -> int:
                "fps": args.fps, "duration_seconds": args.duration, "seed": args.seed, "params": params}
     if args.preset:
         request["preset"] = args.preset
+    if isinstance(params.get("shots"), list):
+        from videogenome.critique import plan_findings
+        for finding in plan_findings(params["shots"]):
+            print(f"ADVICE:   {finding['problem']} {finding['suggestion']}")
     provider = ProceduralProvider("procedural", {})
     with tempfile.TemporaryDirectory(prefix="videogenome-recipe-") as directory:
         result = provider.generate("procedural", request, Path(directory))
@@ -221,6 +227,104 @@ def _styles(args: argparse.Namespace) -> int:
     counts = {level: sum(r["level"] == level for r in rows) for level in styles.LEVELS}
     print(f"\n{counts['template']} ready to fill, {counts['code']} ready code, {counts['prompt']} prompt only")
     return 0
+
+
+def _arcs(args: argparse.Namespace) -> int:
+    from videogenome import arcs
+    if args.film is not None:
+        if not args.name:
+            raise ProductionError("Name the arc to stage, e.g. `videogenome arcs pas --film 24`")
+        print(json.dumps({"shots": arcs.skeleton(args.name, args.film)}, indent=2, ensure_ascii=False))
+        return 0
+    if args.name:
+        arc = arcs.detail(args.name)
+        if args.json:
+            print(json.dumps(arc, indent=2, ensure_ascii=False))
+            return 0
+        print(f"{arc['title']} ({arc['id']})\n{arc['summary']}\n")
+        for beat in arc["beats"]:
+            print(f"  {beat['share']:>4.0%}  {beat['role']:<14} {beat['shot']:<11} {beat['job']}")
+        print(f"\nSuits:     {', '.join(arc['suits'])}\nNot when:  {arc['avoid']}\nTruth:     {arc['truth']}"
+              f"\nCTA:       {arc['cta']}")
+        for label, menu in (("Opening:", arc["hooks"]), ("Ending:", arc["endings"])):
+            for index, (key, what) in enumerate(menu.items()):
+                print(f"{label if not index else '':<10} {key}: {what}")
+        print(f"Templates: {', '.join(arc['templates']) or 'none yet; stage it with --film SECONDS'}")
+        return 0
+    rows = arcs.library()
+    if args.json:
+        print(json.dumps(rows, indent=2, ensure_ascii=False))
+        return 0
+    for row in rows:
+        print(f"{row['id']:<34} {' > '.join(row['beats'])}\n{'':<34} -> "
+              f"{', '.join(row['templates']) or 'no template yet; videogenome arcs ' + row['id'] + ' --film 24'}")
+    return 0
+
+
+def _report_created(receipts: dict[str, dict], args: argparse.Namespace) -> int:
+    failed = False
+    for format_id, receipt in receipts.items():
+        if len(receipts) > 1:
+            print(f"Format:   {label(format_id)}")
+        if args.receipt:
+            path = output_path(args.receipt, format_id, len(receipts) > 1)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        _print_receipt_summary(receipt)
+        failed |= any(gate["status"] == "failed" for gate in receipt["quality_gates"])
+    writer = receipt["fill"]["writer"]
+    print(f"Copy:     written by {writer.get('model', {}).get('name') or writer['name']}"
+          " from the brief; review claims before publishing")
+    if failed:
+        print("ERROR: an automated quality gate failed; output kept for inspection", file=sys.stderr)
+        return EXIT_GATE_FAILED
+    return 0
+
+
+def _film(args: argparse.Namespace) -> int:
+    from videogenome import direct
+    from videogenome.create import FillIncomplete
+    if args.output.suffix.lower() != ".mp4":
+        raise ProductionError("Output must be an .mp4 file")
+    if args.seconds is not None and not 8 <= args.seconds <= 90:
+        raise ProductionError("--seconds must be 8 to 90")
+    if args.storyboard and args.arc:
+        raise ProductionError("Give a storyboard or an arc, not both")
+    for option, value, allowed in (("--look", args.look, direct.LOOKS), ("--energy", args.energy, direct.ENERGIES)):
+        if value and value not in allowed:
+            raise ProductionError(f"{option} must be one of {', '.join(allowed)}")
+    brief, aspect = _brief(args), args.aspect.replace(":", "x")
+    choices = {"look": args.look, "energy": args.energy}
+    board = None
+    if args.storyboard:
+        data = read_json(args.storyboard)
+        board = {**data.get("storyboard", data), **{k: v for k, v in choices.items() if v}}
+    elif args.arc:
+        board = direct.from_arc(args.arc, brief=brief, **{k: v for k, v in choices.items() if v})
+    profile = Profile.load(args.pipeline, search=args.pipelines)
+    if args.storyboard_only:
+        record = None
+        if board is None:
+            board, record = direct.storyboard(brief, profile.writer(), seconds=args.seconds, pinned=choices,
+                                              max_attempts=args.max_attempts)
+        blueprint, settled = direct.compose_film(board, seconds=args.seconds, aspect=aspect, brief=brief,
+                                                 author=record["by"] if record else "a person or agent")
+        folder = (args.workdir or args.output.parent / f"{args.output.stem}.job") / "template"
+        path = direct.save(blueprint, board, folder, record, settled=settled, brief=brief)
+        for beat in board["beats"]:
+            print(f"{beat['role']:<16} {beat['shot']:<11} {beat['purpose']}")
+        print(f"Wrote {path.with_name('storyboard.json')} and {path}\nEdit the storyboard, then: "
+              f"videogenome film --storyboard {path.with_name('storyboard.json')} ...")
+        return 0
+    try:
+        receipts, _, _, _ = direct.make_film(
+            brief, profile, args.output, board=board, seconds=args.seconds, aspect=aspect, choices=choices,
+            max_attempts=args.max_attempts, workdir=args.workdir, template_dirs=args.templates, pinned=_pairs(args.set),
+            formats=args.format, write_deliverables=not args.no_deliverables)
+    except (direct.BriefTooThin, FillIncomplete) as exc:
+        print(f"INCOMPLETE: {exc}", file=sys.stderr)
+        return EXIT_INCOMPLETE
+    return _report_created(receipts, args)
 
 
 def _style(args: argparse.Namespace) -> int:
@@ -318,6 +422,8 @@ def main(argv: list[str] | None = None) -> int:
     recipe.add_argument("--preset")
     recipe.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                         help="Override a param; VALUE is parsed as JSON when possible (repeatable)")
+    recipe.add_argument("--params", type=Path, metavar="FILE",
+                        help="JSON object of params, e.g. a film from `videogenome arcs ID --film 24` (--set wins)")
     recipe.add_argument("--duration", type=float, default=6.0)
     recipe.add_argument("--size", default="1280x720")
     recipe.add_argument("--fps", type=int, default=24)
@@ -366,11 +472,29 @@ def main(argv: list[str] | None = None) -> int:
     _format_option(create)
     _style_option(create)
     _pipeline_option(create)
+    any_film = commands.add_parser("film", help="Any brief to a finished film: the writer directs, code composes a template")
+    _brief_options(any_film)
+    any_film.add_argument("-o", "--output", type=Path, required=True, help="Programme .mp4 to write")
+    any_film.add_argument("--seconds", type=float, help="Wanted length, 8 to 90 (default: what the shots need)")
+    any_film.add_argument("--aspect", default="9x16", metavar="ID", help="Main shape: 9x16 (default), 16x9 or 1x1")
+    any_film.add_argument("--look", help="Use this look instead of letting the writer choose")
+    any_film.add_argument("--energy", help="Use this music energy instead of letting the writer choose")
+    any_film.add_argument("--arc", help="Tell it with this story arc (see `videogenome arcs`); the writer only writes copy")
+    any_film.add_argument("--storyboard", type=Path, metavar="FILE", help="Use this storyboard JSON instead of the writer's")
+    any_film.add_argument("--storyboard-only", action="store_true", help="Write the storyboard and template, then stop")
+    any_film.add_argument("--workdir", type=Path, help="Job directory (default: <output>.job next to the output)")
+    any_film.add_argument("--receipt", type=Path, help="Write QA/provenance receipt JSON")
+    any_film.add_argument("--no-deliverables", action="store_true", help="Skip sidecar exporters")
+    _template_option(any_film)
+    _format_option(any_film)
+    _pipeline_option(any_film)
     bench = commands.add_parser("bench", help="Measure how reliably the pipeline's writer fills templates")
     bench.add_argument("suite", type=Path, help="Brief suite JSON (see examples/briefs/smoke.json)")
     bench.add_argument("-o", "--output", type=Path, help="Write the full report JSON")
     bench.add_argument("--render", type=Path, metavar="DIR", help="Also produce, render and gate each video into DIR")
     bench.add_argument("--max-attempts", type=int, default=3)
+    bench.add_argument("--model", action="append", default=[], metavar="ID",
+                       help="Compare models of the pipeline's chat server: repeat for each one")
     _template_option(bench)
     _pipeline_option(bench)
     lib = commands.add_parser("library", help="Every class of video, by readiness: template, code or prompt")
@@ -380,6 +504,14 @@ def main(argv: list[str] | None = None) -> int:
     genome = commands.add_parser("genome", help="Show one class: its templates, recipes and authoring prompt")
     genome.add_argument("genome_id")
     genome.add_argument("--prompt", action="store_true", help="Print only the authoring prompt")
+    story = commands.add_parser("arcs", help="Story arcs: typed beats, what they suit, the templates that tell them")
+    story.add_argument("name", nargs="?", help="One arc by id, title or alias (e.g. pas, listicle)")
+    story.add_argument("--film", type=float, metavar="SECONDS",
+                       help="Print params for scene.directed-film in this arc's order; the copy is yours to write")
+    story.add_argument("--json", action="store_true", help="Full machine-readable descriptions")
+    critic = commands.add_parser("critique", help="Measure slideshow habits in a video: stillness, one layout, no moves")
+    critic.add_argument("video", type=Path)
+    critic.add_argument("--json", action="store_true", help="Metrics, times and findings as JSON")
     looks = commands.add_parser("styles", help="Named looks and motion treatments, searchable, with a gallery")
     looks.add_argument("--search", help="Words that must all appear (look, medium, motion, narrative)")
     looks.add_argument("--level", choices=["template", "code", "prompt"])
@@ -528,6 +660,19 @@ def main(argv: list[str] | None = None) -> int:
             counts = {level: sum(r["level"] == level for r in rows) for level in badge}
             print(f"\n{counts['template']} ready to fill, {counts['code']} ready code, {counts['prompt']} prompt only")
             return 0
+        if args.command == "arcs":
+            return _arcs(args)
+        if args.command == "critique":
+            from videogenome.critique import critique
+            report = critique(args.video)
+            if args.json:
+                print(json.dumps(report, indent=2))
+                return 0
+            print("  ".join(f"{k} {v}" for k, v in report["metrics"].items()))
+            for finding in report["findings"]:
+                print(f"- {finding['id']}: {finding['problem']}\n  {finding['suggestion']}")
+            print(report["caveat"] if report["findings"] else f"No slideshow habits measured. {report['caveat']}")
+            return 0
         if args.command == "styles":
             return _styles(args)
         if args.command == "style":
@@ -556,15 +701,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Preview: videogenome capture {args.output / 'index.html'} -o preview.mp4 --duration 6")
             return 0
         if args.command == "bench":
-            from videogenome.bench import run_bench
+            from videogenome.bench import compare, run_bench
             profile = Profile.load(args.pipeline, search=args.pipelines)
-            report = run_bench(args.suite, profile, template_dirs=args.templates, render_dir=args.render,
-                               max_attempts=args.max_attempts)
+            options = {"template_dirs": args.templates, "render_dir": args.render, "max_attempts": args.max_attempts}
+            report = (compare(args.suite, profile, args.model, **options) if args.model
+                      else run_bench(args.suite, profile, **options))
             if args.output:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            print("Summary:  " + ", ".join(f"{k}={v}" for k, v in report["summary"].items()))
-            return 0 if report["summary"]["as_expected"] == report["summary"]["briefs"] else 1
+            summaries = report["summary"] if args.model else {profile.id: report["summary"]}
+            for name, summary in summaries.items():
+                print(f"Summary:  {name}: " + ", ".join(f"{k}={v}" for k, v in summary.items()))
+            return 0 if all(s["as_expected"] == s["briefs"] for s in summaries.values()) else 1
         if args.command == "fill":
             from videogenome.create import make_filler, save_fill
             if args.output.exists() and not args.force:
@@ -584,6 +732,8 @@ def main(argv: list[str] | None = None) -> int:
                       file=sys.stderr)
                 return 1
             return 0
+        if args.command == "film":
+            return _film(args)
         if args.command == "create":
             from videogenome.create import FillIncomplete, create as create_video
             if args.output.suffix.lower() != ".mp4":
@@ -597,23 +747,7 @@ def main(argv: list[str] | None = None) -> int:
             except ProductionError as exc:
                 print(f"ERROR: {exc}", file=sys.stderr)
                 return EXIT_INCOMPLETE if isinstance(exc, FillIncomplete) else 1
-            failed = False
-            for format_id, receipt in receipts.items():
-                if len(receipts) > 1:
-                    print(f"Format:   {label(format_id)}")
-                if args.receipt:
-                    path = output_path(args.receipt, format_id, len(receipts) > 1)
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-                _print_receipt_summary(receipt)
-                failed |= any(gate["status"] == "failed" for gate in receipt["quality_gates"])
-            writer = receipt["fill"]["writer"]
-            print(f"Copy:     written by {writer.get('model', {}).get('name') or writer['name']}"
-                  " from the brief; review claims before publishing")
-            if failed:
-                print("ERROR: an automated quality gate failed; output kept for inspection", file=sys.stderr)
-                return EXIT_GATE_FAILED
-            return 0
+            return _report_created(receipts, args)
         if args.command == "catalog":
             entries = discover(category=args.category, tag=args.tag,
                                orientation=args.orientation, engine=args.engine,

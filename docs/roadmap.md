@@ -78,6 +78,12 @@ Copy is checked against every format before rendering, including a real
 layout pass over code-rendered scenes. Subject-aware reframing of filmed
 media is still missing.
 
+Directed films add a shot list as data, a camera with parallax, ten looks, 14
+story arcs and an advisory slideshow check ([directed films](directed-films.md),
+[what #18 names and what exists](direction-map.md)). Still missing from #18:
+layered collage from a supplied poster, match cuts between objects, presenter
+restyling and host modes, a concept-approval flow in Studio, After Effects export.
+
 Next:
 - **Quality evaluators**: a second model or human panel scoring copy against the
   brief (faithfulness, specificity), fed into `bench`.

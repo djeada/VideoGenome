@@ -1,0 +1,58 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "origin-story",
+  "title": "Origin story",
+  "aliases": [
+    "origin"
+  ],
+  "summary": "Why someone started, what the first attempt was like and what it became.",
+  "beats": [
+    {
+      "role": "spark",
+      "job": "Show the moment or annoyance that started it",
+      "share": 0.18,
+      "shot": "statement"
+    },
+    {
+      "role": "first",
+      "job": "Show the first, small attempt",
+      "share": 0.18,
+      "shot": "object"
+    },
+    {
+      "role": "path",
+      "job": "Follow the steps that followed",
+      "share": 0.32,
+      "shot": "journey"
+    },
+    {
+      "role": "today",
+      "job": "Say what it is today, with one fact",
+      "share": 0.16,
+      "shot": "number"
+    },
+    {
+      "role": "name",
+      "job": "End on the name",
+      "share": 0.16,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "founders and makers",
+    "products with a past",
+    "institutions"
+  ],
+  "avoid": "When the brief has no real beginning to tell.",
+  "hooks": [
+    "secret_reveal",
+    "experiment_story"
+  ],
+  "endings": [
+    "quick_cta",
+    "hard_cut"
+  ],
+  "cta": "optional",
+  "truth": "People, dates and firsts are copied from the brief; no invented garage.",
+  "templates": []
+}

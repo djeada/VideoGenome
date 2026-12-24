@@ -7,6 +7,7 @@ does it. Jobs can choose neither.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -33,7 +34,7 @@ DEFAULT = {
     "providers": {"procedural": {"type": "procedural"}},
     "routes": {"procedural": "procedural"},
     "renderer": {"type": "ffmpeg"},
-    "analyzers": [{"type": "ffmpeg"}],
+    "analyzers": [{"type": "ffmpeg"}, {"type": "picture"}],
     "exporters": [{"type": "subtitles"}, {"type": "poster"}, {"type": "contact_sheet"}, {"type": "silent_cut"},
                   {"type": "review"}],
 }
@@ -182,11 +183,28 @@ class Profile:
         return [self._plugin("analyzer", f"analyzer{i}", spec, self.base_dir)  # type: ignore[misc]
                 for i, spec in enumerate(self.data.get("analyzers", []))]
 
+    def writer_spec(self) -> dict | None:
+        """The profile's own writer, else the one the operator's environment names."""
+        from videogenome.writers import writer_from_environment
+        return self.data.get("writer") or writer_from_environment()
+
+    def with_model(self, model_id: str) -> "Profile":
+        """This profile with another model of the same chat server (to compare models)."""
+        spec = self.writer_spec()
+        if not spec or "model_id" not in spec.get("config", {}):
+            raise PluginError("Comparing models needs a pipeline whose writer is a chat server")
+        other = copy.copy(self)
+        other._instances = {}   # a copy must not reuse this profile's writer
+        config = {k: v for k, v in spec["config"].items() if k != "notes"}
+        other.data = {**self.data, "writer": {**spec, "config": {**config, "model_id": model_id, "model": {"name": model_id}}}}
+        return other
+
     def writer(self) -> Writer:
-        spec = self.data.get("writer")
+        spec = self.writer_spec()
         if spec is None:
-            raise PluginError(f"Pipeline {self.id!r} has no writer; choose a profile with one "
-                              "(see `videogenome pipelines`) or fill the job's text inputs yourself")
+            raise PluginError(f"Pipeline {self.id!r} has no writer. Choose a profile with one (see `videogenome "
+                              "pipelines`), set VIDEOGENOME_LLM_URL and VIDEOGENOME_LLM_MODEL (or "
+                              "VIDEOGENOME_LLM_COMMAND), or fill the job's text inputs yourself")
         plugin = self._plugin("writer", "writer", spec, Path(spec.get("_base_dir", ".")))
         assert isinstance(plugin, Writer)
         return plugin
@@ -214,7 +232,7 @@ class Profile:
             "analyzers": [a["type"] for a in self.data.get("analyzers", [])],
             "exporters": [e["type"] for e in self.data.get("exporters", [])],
             "routes": self.data.get("routes", {}),
-            **({"writer": self.data["writer"]["type"]} if "writer" in self.data else {}),
+            **({"writer": spec["type"]} if (spec := self.writer_spec()) else {}),
         }
 
     def check(self) -> list[tuple[str, str, str]]:
@@ -236,7 +254,12 @@ class Profile:
                 for provider_name, step_capability in chain:
                     if provider_name not in self.data.get("providers", {}):
                         rows.append(("FAIL", f"route {capability}", f"unknown provider {provider_name!r}"))
-        if "writer" in self.data:
+        try:
+            has_writer = self.writer_spec() is not None
+        except PluginError as exc:
+            has_writer = False
+            rows.append(("FAIL", "writer", str(exc)))
+        if has_writer:
             try:
                 writer = self.writer()
                 rows += [(status, "writer", detail)

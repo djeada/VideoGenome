@@ -131,6 +131,13 @@ def review_html(receipt: dict, page: Path) -> str:
     out.append("<section><h2>Quality gates</h2><div class=\"wrap\"><table><tr><th>Gate</th><th>Mode</th>"
                "<th>Status</th><th>What it checks</th></tr>" + "".join(rows) + "</table></div></section>")
 
+    critique = ((measured.get("details") or {}).get("PictureAnalyzer") or {}).get("critique")
+    if critique:
+        notes = "".join(f"<li><strong>{_e(f['problem'])}</strong> {_e(f['suggestion'])}</li>" for f in critique["findings"])
+        out.append("<section><h2>Pace and staging</h2>"
+                   + (f"<ul>{notes}</ul>" if notes else "<p>No slideshow habits measured. That is not a judgement of quality.</p>")
+                   + f"<p class=\"sub\" style=\"margin:10px 0 0\">{_e(critique['caveat'])}</p></section>")
+
     fill = receipt.get("fill")
     if fill:
         writer = fill.get("writer") or {}

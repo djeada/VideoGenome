@@ -1,0 +1,50 @@
+{
+  "suite_schema": "0.1.0",
+  "description": "Briefs that no template was written for (`videogenome film`): the writer makes the storyboard as well as the copy. Every organisation, name and figure here is invented.",
+  "briefs": [
+    {
+      "id": "seed-library",
+      "template": "film",
+      "brief": "Promo for Millbrook Seed Library. Members borrow vegetable seeds in spring and return seeds in autumn. Last year 340 packets went out. It is free. Button: Borrow a packet."
+    },
+    {
+      "id": "tides",
+      "template": "film",
+      "brief": "A short lesson for 12-year-olds on why the sea has tides. The Moon's gravity pulls the ocean into a bulge on the near side, and a second bulge forms on the far side. The Earth turns through both bulges, so most coasts get two high tides a day. When the Sun and Moon line up, the tides are stronger. Source: Harbour School sample lesson."
+    },
+    {
+      "id": "night-shift",
+      "template": "film",
+      "brief": "Recruitment film for Larkfield Bakery's night team. The town sleeps, the ovens are on. You start at 22:00 and finish at 6:00. You learn to shape, proof and bake. No experience needed. Bread goes home with you. Button: Apply this week."
+    },
+    {
+      "id": "tap-water",
+      "template": "film",
+      "brief": "Campaign for Northbay Council. Many people believe bottled water is safer than tap water. In Northbay the tap water is tested every day and meets the same limits. Bring a bottle and use one of the 26 refill points. Source: Northbay Council sample brief."
+    },
+    {
+      "id": "choir",
+      "template": "film",
+      "brief": "The story of the Quayside Choir. In 2009 four neighbours sang in a stairwell because the hall was locked. They kept the stairwell and the echo. Now they sing there every Thursday and anyone may join. Tagline: Come for the echo."
+    },
+    {
+      "id": "password",
+      "template": "film",
+      "brief": "Staff training for an office: how to make a good password. Do not reuse one password everywhere. Take several unrelated words, make them long, and keep them in a password manager. Never send a password by email. No company name."
+    },
+    {
+      "id": "too-vague",
+      "template": "film",
+      "expect": "incomplete",
+      "brief": "Make me an amazing viral video, very cinematic, everybody should love it.",
+      "note": "No subject at all: the writer must say what is missing."
+    },
+    {
+      "id": "unnamed-launch",
+      "template": "film",
+      "expect": "incomplete",
+      "brief": "We are launching something next month. Tease it. I will tell you what it is later.",
+      "note": "There is nothing to tell yet; inventing a product would be wrong."
+    }
+  ]
+}

@@ -38,8 +38,10 @@ def save_fill(result: FillResult, job_path: Path) -> Path:
 
 def make_filler(reference: str, brief: str, profile: Profile, *, template_dirs: Iterable[Path] = (),
                 pinned: dict | None = None, max_attempts: int = 3, job_id: str | None = None) -> Filler:
+    from videogenome.direct import settled_inputs
     from videogenome.layout_check import renders_recipes
     blueprint, template_path, job, _ = load_for_fill(reference, template_dirs)
+    pinned = {**settled_inputs(template_path, brief), **(pinned or {})}
     return Filler(blueprint, template_path, profile.writer(), brief=brief, renderer=profile.renderer(),
                   pinned=pinned, base_job=job, job_id=job_id, max_attempts=max_attempts,
                   pipeline_id=profile.id, layout=renders_recipes(profile))

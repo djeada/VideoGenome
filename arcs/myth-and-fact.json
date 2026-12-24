@@ -1,0 +1,61 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "myth-and-fact",
+  "title": "Myth-buster",
+  "aliases": [
+    "myth buster",
+    "myth_buster"
+  ],
+  "summary": "What people say, why it is not so, and what is true instead.",
+  "beats": [
+    {
+      "role": "question",
+      "job": "Ask it the way people do",
+      "share": 0.13,
+      "shot": "question"
+    },
+    {
+      "role": "correction",
+      "job": "State the claim, strike it, state the fact",
+      "share": 0.23,
+      "shot": "correction"
+    },
+    {
+      "role": "reasons",
+      "job": "Give the reasons",
+      "share": 0.38,
+      "shot": "journey"
+    },
+    {
+      "role": "takeaway",
+      "job": "Say what to do with this",
+      "share": 0.13,
+      "shot": "statement"
+    },
+    {
+      "role": "source",
+      "job": "Name who says so",
+      "share": 0.13,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "health and science communication",
+    "product misconceptions",
+    "policy explainers"
+  ],
+  "avoid": "When the matter is disputed rather than settled.",
+  "hooks": [
+    "mistake_callout",
+    "direct_question"
+  ],
+  "endings": [
+    "hard_cut",
+    "loop_close"
+  ],
+  "cta": "optional",
+  "truth": "The correction is never stronger than its source, and the source is named.",
+  "templates": [
+    "social.myth-buster"
+  ]
+}

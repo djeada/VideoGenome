@@ -29,7 +29,7 @@ from videogenome import __version__, previews
 from videogenome.compiler import ProductionError, read_json
 from videogenome.service import Service, contact_sheet
 from videogenome.requests import (
-    BRIEF, CAPTURE_PROPERTIES, COPY_PROPERTIES, FORMATS, IDENTIFIER, NAME, PREVIEW_PROPERTIES,
+    ASPECT, BRIEF, CAPTURE_PROPERTIES, COPY_PROPERTIES, FILM_SECONDS, FORMATS, IDENTIFIER, NAME, PREVIEW_PROPERTIES,
     object_schema, parse_request, validate_request,
 )
 
@@ -45,6 +45,8 @@ POST_SCHEMAS = {
     "create": object_schema({"template": IDENTIFIER, "brief": {**BRIEF, "minLength": 1}, "name": NAME,
                              "formats": FORMATS},
                             ("template", "brief")),
+    "film": object_schema({"brief": {**BRIEF, "minLength": 1}, "arc": IDENTIFIER, "look": IDENTIFIER,
+                           "energy": IDENTIFIER, "aspect": ASPECT, "seconds": FILM_SECONDS}, ("brief",)),
     "preview-recipe": object_schema(PREVIEW_PROPERTIES, ("recipe",)),
     "capture": object_schema(CAPTURE_PROPERTIES, ("html",)),
     "preview-template": object_schema({}),
@@ -111,8 +113,7 @@ class Studio:
     # ---- API --------------------------------------------------------------------
     def state(self) -> dict:
         writer = None
-        if "writer" in self.service.profile.data:
-            spec = self.service.profile.data["writer"]
+        if spec := self.service.profile.writer_spec():
             writer = (spec.get("config", {}).get("model") or {}).get("name") or spec["type"]
         return {"version": __version__, "pipeline": self.service.profile.id,
                 "pipeline_description": self.service.profile.data.get("description"),
@@ -208,6 +209,8 @@ class Studio:
                 info["sample_inputs"] = read_json(sample)["inputs"] if sample else None
                 info["preview"] = self.preview_paths(parts[1])
                 return 200, info
+            if head == "film-options":
+                return 200, s.film_options()
             if head == "recipes":
                 return 200, s.recipes()
             if head == "runs":
@@ -230,6 +233,9 @@ class Studio:
             if head == "fill":
                 return 202, {"job": self.jobs.submit(f"write copy for {body['template']}",
                                                      lambda log: s.fill(body["template"], body["brief"]))}
+            if head == "film":
+                return 202, {"job": self.jobs.submit("plan the story of your film",
+                                                     lambda log: s.plan_film(**body, log=log))}
             if head == "render":
                 return 202, {"job": self.jobs.submit(
                     f"render {body['template']}",

@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "grainy-gradient",
+  "version": "0.1.0",
+  "title": "Grainy Gradient",
+  "aliases": [
+    "gradient mesh with grain",
+    "grain gradient"
+  ],
+  "summary": "Slow pools of saturated colour under heavy grain, with one large shaded sphere.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Gradients and the sphere are painted by code; the sphere is not a 3D render.",
+  "look": {
+    "materials": "soft colour pools and one shaded sphere",
+    "texture": "heavy grain",
+    "lighting": "colour as light",
+    "typography": "bold tight sans",
+    "framing": "large type over an open ground",
+    "palette": [
+      "#2B1457",
+      "#FFF6EC",
+      "#FFB36B",
+      "#F0476F",
+      "#4F6BFF"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "smooth ease",
+    "poses": "words rise from behind their line",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route; a push through as the cut"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "grainy-gradient"
+    }
+  ],
+  "fallbacks": [
+    "aurora-glass",
+    "cinematic-dark"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

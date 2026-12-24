@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="docs/media/showcase.gif" width="960" alt="Nine VideoGenome scenes playing at once: kinetic type, a comic-panel story, a shadow-puppet story, a low-poly 3D world, a whiteboard counter, a route map, a chalkboard explainer, a 3D product hero and a cardboard diorama">
-  <br><sub>Nine of 37 ready-to-fill video classes, rendered from code with invented sample copy. No footage, no API keys.</sub>
+  <br><sub>Nine of 38 ready-to-fill video classes, rendered from code with invented sample copy. No footage, no API keys.</sub>
 </p>
 
 Frontier models can write striking videos as code: kinetic type, data stories,
@@ -62,6 +62,7 @@ exists, so it is always clear what you are getting:
 ~~~bash
 videogenome library            # every class by level
 videogenome styles             # named looks (pixel art, paper craft...), see docs/styles.md
+videogenome arcs               # story arcs, and a film shot list from one
 videogenome genome route-map   # one class: templates, recipes, what you bring, limits
 videogenome genome physics-sim --prompt   # the authoring prompt for an agent
 ~~~
@@ -74,7 +75,7 @@ videogenome genome physics-sim --prompt   # the authoring prompt for an agent
 | Brand | Title sting · motion-design showreel |
 | Product | 3D product hero (three.js stand-in: bottle, can, jar, box, device) · app launch with stylised UI · product turntable (your .glb) · cinematic reveal (your footage) |
 | 3D | Cinematic title over a generated valley flyover or orbital sunrise · low-poly world explainer |
-| Social | Event teaser (3-2-1 and days-to-go) · editorial paper collage · vertical tips listicle · beat-the-clock quiz challenge · UGC testimonial (your footage) |
+| Social | Directed film: promo, explainer or myth-buster told in shots with a moving camera, ten looks · event teaser (3-2-1 and days-to-go) · editorial paper collage · vertical tips listicle · beat-the-clock quiz challenge · UGC testimonial (your footage) |
 | Story | Character micro-story · picture that draws itself · puppet and craft story · diorama story in 3D (HD pixel, cardboard) · route map on Natural Earth coastlines |
 | Generative / music | Quote or lyric loop over generative art · tempo-locked beat visualizer |
 | Code | Browser code reveal with syntax highlighting · typing reel (Type-Simulator) |
@@ -113,7 +114,7 @@ collage in eight design languages:
 </p>
 
 ~~~bash
-videogenome styles --search chalk                    # 57 renderable looks, 15 described only
+videogenome styles --search chalk                    # 76 renderable looks, 79 described only
 videogenome create social.character-story --style "Rubber Hose" \
   --brief brief.txt --pipeline procedural-writer -o out/story.mp4
 ~~~
@@ -122,6 +123,37 @@ Every look says what it simulates: clay, paper, puppets, film and chalk here are
 code, never claimed as photographed craft or archival footage. Looks that need a
 real shoot or an artist stay described only and name their nearest renderable
 alternatives. See [styles](docs/styles.md).
+
+## Films, not slides
+
+Cards that fade into the next card are what gives code-made video away. A
+**directed film** is written as a list of shots instead: a line read close that
+pulls back, two sides of an edge, a route that is walked, a claim that is struck
+out. Each shot has its own camera, one small mark travels through all of them,
+and ten looks change colour, type, background and cuts together. Start from one
+of 14 story arcs, or fill a template:
+
+~~~bash
+videogenome arcs before-after-bridge --film 20     # a shot list to write into
+videogenome create social.directed-promo --style "Luxury Dark" \
+  --brief brief.txt --pipeline procedural-writer -o out/promo.mp4
+videogenome critique out/promo.mp4                 # still stretches, empty frames, repeated layouts
+~~~
+
+No template for your idea? `film` lets the model choose the shots as well, and
+composes a checked template from them. Any model behind an OpenAI-style chat API or
+a command-line program can be connected, and any agent over MCP. Small models still
+fail on some briefs and write clumsy lines
+([measured results](docs/briefs-and-writers.md#films-without-a-template-2026-12-24-ollama-procedural)):
+
+~~~bash
+export VIDEOGENOME_LLM_URL=http://127.0.0.1:11434/v1 VIDEOGENOME_LLM_MODEL=qwen2.5:7b
+videogenome film --pipeline procedural --format all -o out/seeds.mp4 \
+  --brief "Promo for Millbrook Seed Library. Members borrow vegetable seeds in spring and return seeds in autumn. It is free."
+~~~
+
+`critique` works on any video file. Its findings are advice for a reviewer, not a
+score of quality. See [directed films](docs/directed-films.md).
 
 ## Four ways in
 
@@ -182,6 +214,9 @@ ollama pull qwen2.5:3b                      # optional: the local writer in `pro
   [briefs and writers](docs/briefs-and-writers.md). Slots a writer composes
   (code, system diagrams) can still be invented, and a stated number can be
   reused for the wrong slot, which is why templates keep human review gates.
+* `videogenome critique` measures slideshow habits in the finished picture, and
+  every receipt and review page carries the figures. They inform a reviewer and
+  fail nothing by themselves.
 * Automated gates measure loudness, true peak, blank picture and silence. Every
   aesthetic and factual judgement stays `not_evaluated` until a person approves
   it. Rights are self-attested. A successful render is not publication approval.

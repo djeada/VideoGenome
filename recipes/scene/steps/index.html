@@ -6,6 +6,10 @@
   numbers turn into check marks; the last beat brings every step back as a
   recap. Portrait puts the title above the steps, landscape beside them.
 
+  Camera (param `camera`): it opens close on the title, walks to each step as
+  it lands, pushes in slowly while the step holds and pulls back to the whole
+  list for the recap. 0 keeps the whole list in view from the start.
+
   Timing: clock (requestAnimationFrame + performance.now on VideoGenome's
   virtual clock). Parameters arrive in window.vgSpec.params. Copy is drawn with
   fillText (never parsed as HTML) and fitted with measured glyph widths.
@@ -17,15 +21,16 @@
 </head>
 <body>
 <canvas id="vg"></canvas>
-<script>
-"use strict";
+<script type="module">
+import { blend, layer, path, rest } from "../../_lib/vg-film/camera.js";
+
 const spec = window.vgSpec || { params: {}, width: 1920, height: 1080, duration_seconds: 12, seed: 1 };
 const P = Object.assign({
   title: "How a blueprint becomes a video",
   steps: ["Pick a template", "Fill the text slots", "Produce the media", "Render and review"],
   notes: [],
   palette: ["#0E1116", "#F2F4F7", "#3DDC97", "#8B93A1"],
-  grid: 0.3, grain: 0.03, recap: true,
+  grid: 0.3, grain: 0.03, recap: true, camera: 1,
 }, spec.params || {});
 const W = spec.width, H = spec.height, D = spec.duration_seconds;
 const canvas = document.getElementById("vg");
@@ -132,6 +137,44 @@ const recap = P.recap ? Math.min(1.6, D * 0.14) : 0;
 const beat = (D - intro - recap) / N;
 const stepStart = (i) => intro + i * beat;
 
+// ---- camera -------------------------------------------------------------------------
+const wide = rest(W, H);
+const measureLines = (block, weight) => { ctx.font = `${weight} ${block.size}px ${FONT}`; return Math.max(...block.lines.map((l) => ctx.measureText(l).width)); };
+const eyeLine = portrait && H > W * 1.2 ? 0.44 : 0.5;            // 9:16 keeps copy clear of the platform's bar
+const stations = [];
+{
+  const look = (x, y, z) => ({ x, y: y + (0.5 - eyeLine) * H / z, z });
+  const titleW = measureLines(T, 800), titleZ = clamp(Math.min(W * 0.84 / titleW, H * 0.6 / titleH), 1, 2.1);
+  const titleAt = look(titleBox.x + titleW / 2, titleTop - T.size * 0.74 + titleH / 2, titleZ);
+  // One zoom for every step, so the walk is steady: the widest step still fits.
+  const right = Math.max(...rows.map((row) => textX + Math.max(measureLines(row.L, 700), row.note ? measureLines(row.note, 500) : 0)));
+  const rowZ = clamp(Math.min(W * 0.84 / (right - area.x), H * 0.5 / rowH), 1, 2.4);
+  stations.push({ at: 0, ...titleAt, z: titleZ * 1.06 }, { at: intro - 0.35, ...titleAt, ease: outCubic });
+  rows.forEach((row, i) => {
+    const at = look((area.x + right) / 2, row.cy, rowZ), last = i === N - 1, end = last ? D - recap - 0.15 : stepStart(i + 1) - 0.4;
+    stations.push({ at: stepStart(i) + 0.25, move: 0.7, ...at });
+    if (end > stepStart(i) + 0.3) stations.push({ at: end, ...at, z: rowZ * 1.07, ease: (x) => x });
+  });
+  if (recap) stations.push({ at: D - recap + 0.6, move: 0.75, ...wide });
+}
+const cameraAt = (t) => blend(wide, path(stations, t), clamp(P.camera));
+// Copy that leaves over the top fades before the edge can cut a line in half: 1 well inside the frame, 0 at the edge.
+let eye = wide;
+const inside = (top) => (P.camera > 0 ? clamp(((top - eye.y) * eye.z + H / 2) / (H * 0.05)) : 1);
+
+// The step's number, very large and faint, behind everything: scale without another line of copy.
+function ghost(t) {
+  if (P.camera <= 0) return;
+  ctx.font = `800 ${unit * 0.95}px ${FONT}`; ctx.textAlign = "right"; ctx.fillStyle = INK;
+  for (let i = 0; i < N; i++) {
+    const enter = inOutCubic(clamp((t - stepStart(i) + 0.3) / 0.8)), leave = inOutCubic(clamp((t - (i < N - 1 ? stepStart(i + 1) : D - recap) + 0.3) / 0.8));
+    if (enter <= 0 || leave >= 1) continue;
+    ctx.globalAlpha = 0.055 * P.camera * enter * (1 - leave);
+    ctx.fillText(String(i + 1), W * 0.98, H * (portrait ? 0.8 : 0.86) + ((1 - enter) - leave) * H * 0.5 - (t - stepStart(i)) * unit * 0.008);
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = "left";
+}
+
 function background(t) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
@@ -153,15 +196,17 @@ function drawTitle(t) {
     const p = outExpo(clamp((t - 0.05 - i * 0.08) / 0.7));
     const y = titleTop + i * titleLead;
     ctx.save();
-    ctx.beginPath(); ctx.rect(0, y - T.size * 0.98, W, T.size * 1.25); ctx.clip();
-    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.rect(-W, y - T.size * 0.98, W * 3, T.size * 1.25); ctx.clip();
+    ctx.fillStyle = INK; ctx.globalAlpha = inside(titleTop - T.size * 0.74);
     ctx.fillText(line, titleBox.x, y + (1 - p) * T.size);
     ctx.restore();
   });
   const rule = outExpo(clamp((t - 0.35) / 0.8));
   const ry = titleTop + (T.lines.length - 1) * titleLead + T.size * 0.5;
   ctx.fillStyle = ACCENT;
+  ctx.globalAlpha = inside(titleTop - T.size * 0.74);
   ctx.fillRect(titleBox.x, ry, T.size * 1.6 * rule, Math.max(4, T.size * 0.08));
+  ctx.globalAlpha = 1;
 }
 
 function check(x, y, size, progress, color) {
@@ -194,7 +239,9 @@ function drawSteps(t) {
     if (pop <= 0) return;
     const done = clamp((t - stepStart(i + 1) + 0.1) / 0.45) * (i < N - 1 || recapOn > 0 ? 1 : 0);
     const active = local >= 0 && done < 1;
-    const focus = Math.max(recapOn, active ? 1 : 0.42 + 0.58 * (1 - outCubic(done)));
+    const kept = inside(Math.min(row.top, row.cy - r));
+    if (kept <= 0) return;
+    const focus = kept * Math.max(recapOn, active ? 1 : 0.42 + 0.58 * (1 - outCubic(done)));
     // Node.
     if (active && recapOn === 0) {
       const ring = (local % 1.2) / 1.2;
@@ -202,6 +249,7 @@ function drawSteps(t) {
       ctx.beginPath(); ctx.arc(nodeX, row.cy, r * (1 + ring * 0.8), 0, 6.2832); ctx.stroke();
       ctx.globalAlpha = 1;
     }
+    ctx.globalAlpha = kept;
     ctx.fillStyle = done > 0 ? ACCENT : BG;
     ctx.strokeStyle = ACCENT; ctx.lineWidth = Math.max(2, r * 0.1);
     ctx.beginPath(); ctx.arc(nodeX, row.cy, r * pop, 0, 6.2832); ctx.fill(); ctx.stroke();
@@ -252,8 +300,9 @@ function grain(t) {
 function frame(now) {
   const t = now / 1000;
   background(t);
-  drawTitle(t);
-  drawSteps(t);
+  ghost(t);
+  eye = cameraAt(t);
+  layer(ctx, eye, W, H, 1, () => { drawTitle(t); drawSteps(t); });
   grain(t);
   requestAnimationFrame(frame);
 }

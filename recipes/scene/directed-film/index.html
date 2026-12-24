@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  Directed film: a shot list played as one film. Nine kinds of shot (statement, question,
+  object, number, versus, journey, stack, correction, signoff) each have their own
+  composition and camera; ten looks supply colour, type, background, props and motion; one
+  small object travels through every shot (a full stop, a needle, a marker, a button).
+
+  Shot i starts at D * (seconds before it) / (all seconds), and transitions are centred on
+  those cuts, so templates can cue sound to them. The code is in _lib/vg-film. Every
+  prop is drawn by code and illustrates; nothing here is footage or evidence.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="vg"></canvas>
+<script type="module">
+import { film } from "../../_lib/vg-film/film.js";
+import { setup } from "../../_lib/vg-scene/vg-scene.js";
+
+const { P } = setup({ look: "color-block", brand_colour: "", shots: [
+  { kind: "statement", seconds: 4, text: "Every film starts with a cut", emphasis: "cut" },
+  { kind: "signoff", seconds: 4, text: "VideoGenome", detail: "Directed, not decorated" },
+] });
+window.vgFilm = film(P);   // its cut and beat times, for tools and tests
+</script>
+</body>
+</html>

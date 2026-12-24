@@ -25,6 +25,12 @@ Templates requiring unavailable providers may be contributed **as blueprints**, 
 - A look is not a template: name it in `styles/<id>.json` pointing at a recipe preset, and expose that preset through an existing template's enum where the story fits (docs/styles.md).
 - State what is simulated in `emulation`. Never attach a code recipe to a physical technique, and never substitute one style for another: offer its fallbacks.
 
+## Films told in shots
+
+- Start from a story arc (`videogenome arcs`, MCP `arcs`), then stage each beat; do not start from a layout. Give neighbouring shots different stagings (docs/directed-films.md).
+- When no template tells the brief's story, make one with `design_film` (MCP) or `videogenome film`: choose shots and their purpose, never code. Do not force a brief into a template that tells another story, and say that nobody has reviewed a composed one.
+- Run `videogenome critique` on a render and answer each finding. It is advice: never report it as a quality score, and never attach a check to a pace metric unless the limit follows from the template's own design.
+
 ## Cockpits
 
 - Agents connect through `videogenome mcp` (started by the operator with a pipeline and a workspace). Use `template` for slot contracts, write the copy yourself, call `check_inputs` with the brief until it reports no issues (it also lays the copy out in every format), then `render` (with `formats` for several aspect ratios) and inspect each returned contact sheet. Never ask for a different pipeline.

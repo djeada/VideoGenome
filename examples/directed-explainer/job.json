@@ -1,0 +1,30 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.directed-explainer",
+  "template": "educational.directed-explainer",
+  "template_version": "0.1.0",
+  "inputs": {
+    "question": "Where does your parcel go at night?",
+    "object": "parcel",
+    "part": "One box, four hands",
+    "part_detail": "Every handover is scanned, so it is never lost for long.",
+    "stop_1": "Collected",
+    "stop_1_detail": "A van picks it up before six",
+    "stop_2": "Sorted",
+    "stop_2_detail": "Belts read the label on five sides",
+    "stop_3": "Delivered",
+    "stop_3_detail": "Your street, before lunch",
+    "number": 98,
+    "number_unit": "%",
+    "number_label": "of parcels arrive on the first try",
+    "takeaway": "It never really sleeps",
+    "emphasis": "never",
+    "name": "How parcels move",
+    "source": "Invented sample figures",
+    "look": "color-block",
+    "energy": "product"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

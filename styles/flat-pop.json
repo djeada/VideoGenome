@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "flat-pop",
+  "version": "0.1.0",
+  "title": "Flat Pop",
+  "aliases": [
+    "comic pop",
+    "rays and halftone"
+  ],
+  "summary": "Turning rays, a halftone fade and shouting capitals in primary pop colours.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Halftone dots are drawn by code, not printed. The variant with cut-out photographs that some references use needs supplied, cleared photos and is not included.",
+  "look": {
+    "materials": "flat primaries",
+    "texture": "halftone dots in one corner",
+    "lighting": "none, flat",
+    "typography": "very heavy capitals",
+    "framing": "type across the rays",
+    "palette": [
+      "#FFD400",
+      "#141414",
+      "#FF2F6D",
+      "#19B5FE"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "hard hit, small overshoot",
+    "poses": "words are stamped on",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route; circles and slabs as cuts"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "flat-pop"
+    }
+  ],
+  "fallbacks": [
+    "pop-silkscreen",
+    "poster-colour-block"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws",
+    "No photographs"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

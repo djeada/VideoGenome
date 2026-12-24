@@ -317,7 +317,7 @@ BUILTINS: dict[str, dict[str, str]] = {
         "placeholder": "videogenome.providers.placeholder:PlaceholderProvider",
     },
     "renderer": {"ffmpeg": "videogenome.render:FFmpegRenderer"},
-    "analyzer": {"ffmpeg": "videogenome.qa:FFmpegAnalyzer"},
+    "analyzer": {"ffmpeg": "videogenome.qa:FFmpegAnalyzer", "picture": "videogenome.critique:PictureAnalyzer"},
     "exporter": {
         "subtitles": "videogenome.deliverables:SubtitleExporter",
         "poster": "videogenome.deliverables:PosterExporter",

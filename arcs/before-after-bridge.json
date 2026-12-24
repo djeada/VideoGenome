@@ -1,0 +1,61 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "before-after-bridge",
+  "title": "Before, after, bridge",
+  "aliases": [
+    "bab",
+    "before and after"
+  ],
+  "summary": "Life as it is, life as it could be, and the one thing that connects the two.",
+  "beats": [
+    {
+      "role": "hook",
+      "job": "Put the viewer inside the old way",
+      "share": 0.16,
+      "shot": "statement"
+    },
+    {
+      "role": "contrast",
+      "job": "Set the old way against the new one",
+      "share": 0.27,
+      "shot": "versus"
+    },
+    {
+      "role": "bridge",
+      "job": "Name the one thing that makes the change",
+      "share": 0.2,
+      "shot": "object"
+    },
+    {
+      "role": "reasons",
+      "job": "List what comes with it",
+      "share": 0.22,
+      "shot": "stack"
+    },
+    {
+      "role": "close",
+      "job": "Name and next step",
+      "share": 0.15,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "product promos",
+    "renovations and redesigns",
+    "process improvements"
+  ],
+  "avoid": "When there is no honest 'after' yet.",
+  "hooks": [
+    "pain_point",
+    "outcome_tease"
+  ],
+  "endings": [
+    "quick_cta",
+    "hard_cut"
+  ],
+  "cta": "expected",
+  "truth": "Both sides come from the brief, and the old way is described fairly.",
+  "templates": [
+    "social.directed-promo"
+  ]
+}

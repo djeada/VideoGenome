@@ -251,6 +251,11 @@ def _fill_errors(data: dict) -> list[str]:
             errors.append(f"input {name}: verbatim fill applies to string and number inputs only")
         if spec.get("whole_quote") and (spec.get("fill") != "verbatim" or spec["type"] != "string"):
             errors.append(f"input {name}: whole_quote applies to verbatim string inputs only")
+        if "max_chars" in spec and spec["type"] != "string":
+            errors.append(f"input {name}: max_chars applies to string inputs only")
+        for key in ("stated_numbers", "brief_words"):
+            if spec.get(key) and (spec.get("fill", "write") != "write" or spec["type"] != "string"):
+                errors.append(f"input {name}: {key} applies to written string inputs only")
         partner = spec.get("grounded_with")
         if partner is not None:
             other = data["inputs"].get(partner, {})
@@ -264,6 +269,8 @@ def _version_errors(data: dict, shots: list[dict]) -> list[str]:
     errors = []
     if _version(data) < (0, 6, 0) and "formats" in data["output"]:
         errors.append("output.formats requires schema_version 0.6.0")
+    if _version(data) < (0, 6, 0) and any({"stated_numbers", "brief_words", "max_chars"} & set(spec) for spec in data["inputs"].values()):
+        errors.append("stated_numbers, brief_words and max_chars require schema_version 0.6.0")
     for key in ("review_frames", "silent_cut"):
         if _version(data) < (0, 6, 0) and key in data["output"]:
             errors.append(f"output.{key} requires schema_version 0.6.0")

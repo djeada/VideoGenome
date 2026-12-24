@@ -113,6 +113,14 @@ class McpTests(unittest.TestCase):
         self.assertIn("fixed-timestep", text)
         self.assertEqual(self.rpc("nope")["error"]["code"], -32601)
 
+    def test_agents_can_start_from_a_story_arc(self) -> None:
+        _, rows = self.tool("arcs")
+        self.assertIn("myth-and-fact", {row["id"] for row in rows})
+        _, arc = self.tool("arcs", name="pas", seconds=24)
+        self.assertEqual(arc["id"], "problem-agitate-solve")
+        self.assertAlmostEqual(sum(shot["seconds"] for shot in arc["film"]), 24, delta=0.1)
+        self.assertTrue(self.tool("arcs", name="nonsense")[0]["isError"])
+
     def test_agent_writes_checks_and_renders(self) -> None:
         _, info = self.tool("template", id="test.card")
         self.assertIn("title", info["slots"])

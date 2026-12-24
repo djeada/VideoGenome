@@ -301,6 +301,34 @@
         ],
         "signoff": "Invented sample promo"
       }
+    },
+    "scene.directed-film": {
+      "contract": "promo",
+      "duration_seconds": 12,
+      "still_seconds": 3.4,
+      "sample": {
+        "shots": [
+          {
+            "kind": "statement",
+            "seconds": 4,
+            "text": "Plan a small garden",
+            "emphasis": "small"
+          },
+          {
+            "kind": "object",
+            "seconds": 4,
+            "object": "leaf",
+            "text": "Start with easy herbs",
+            "detail": "Learn each season"
+          },
+          {
+            "kind": "signoff",
+            "seconds": 4,
+            "text": "Small Garden",
+            "detail": "Invented sample"
+          }
+        ]
+      }
     }
   }
 }

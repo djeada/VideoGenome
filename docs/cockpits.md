@@ -12,6 +12,11 @@ gates and receipt.
 | Power users and scripts | **CLI** | `videogenome --help` |
 | Anyone with an animation already written | **Run code directly** | `videogenome capture page.html -o page.mp4` |
 
+Story arcs and the slideshow check: `videogenome arcs` and `videogenome critique`
+on the command line, the `arcs` tool for agents over MCP, and the "Pace and
+staging" section of every review page, whichever cockpit rendered it
+([directed films](directed-films.md)).
+
 ## The library: what is a prompt, what is code, what is ready
 
 `videogenome library` lists every class of video (a *genome*) with a level
@@ -37,6 +42,8 @@ videogenome previews --pipeline procedural --workspace ~/vg-runs   # optional: y
 
 * **Showcase** (the landing page): real renders playing, one story in many
   looks, one job in three shapes, and the ready backdrops and sounds.
+* **No template tells your story?** (on the front page): describe the film, choose a
+  story arc or let the connected model pick the shots, and edit it as a template.
 * **Library**: every class as a card with its level, formats and what you must bring.
 * **Make a video**: pick a template, then either write the copy in a form with
   live limits (characters, spoken words, VERBATIM tags) and press *Check*, or
@@ -120,7 +127,8 @@ or, for other clients:
 ~~~
 
 Tools: `library`, `genome`, `templates`, `template` (slot contracts, copy
-examples, gates), `check_inputs`, `render`, `fill_from_brief` (only if the
+examples, gates), `arcs`, `design_film` (a new template from a storyboard, when
+none tells the story), `check_inputs`, `render`, `fill_from_brief` (only if the
 pipeline has a writer), `recipes`, `preview_recipe`, `capture_html`, `runs`.
 Prompts: `author-<genome>` for every class.
 
@@ -134,7 +142,10 @@ The intended loop has the agent acting as the writer:
    sheet returned as an image so the agent can judge the result. Pass
    `formats: ["all"]` (or e.g. `["16x9", "9x16"]`) for one video per delivery
    format, each with its own gates and contact sheet.
-4. For something no template covers, write a self-contained HTML animation and
+4. When no template tells the story, `design_film` with a list of shots and their
+   purpose returns a new template id for steps 2 and 3
+   ([directed films](directed-films.md#any-brief-without-a-template)).
+5. For something shots cannot express, write a self-contained HTML animation and
    call `capture_html`; the page runs unmodified on the virtual clock.
 
 No tool accepts a pipeline, provider, command, endpoint or a path outside the

@@ -34,6 +34,7 @@ from videogenome.compiler import (
     ProductionError, _check_input, copy_issues, read_json, sha256_file,
 )
 from videogenome.formats import label, variants
+from videogenome.grounding import FUNCTION_WORDS, cut_word, english, foreign_words, shares_subject, stops_short
 from videogenome.layout import WEIGHTS, block_height, resolve_title_card, text_width_px
 from videogenome.plugins import PluginError, Renderer, Writer
 from videogenome.produce import timing_needs
@@ -112,6 +113,11 @@ def _recipe_text_param(produce: dict, field_path: str) -> tuple[int, str] | None
     if not schema:
         return None
     item = schema.get("items", {}) if schema.get("type") == "array" else schema
+    for part in parts[2:]:   # a field of an object in a list, e.g. params.shots.items.label
+        schema = item.get("properties", {}).get(part)
+        if not schema:
+            return None
+        item = schema.get("items", {}) if schema.get("type") == "array" else schema
     if item.get("type") != "string" or "maxLength" not in item:
         return None
     return item["maxLength"], schema["description"]
@@ -155,7 +161,7 @@ def _slot_contracts(blueprint: dict) -> dict[str, dict]:
                            "description": spec["description"], "mode": mode,
                            **({"enum": spec["enum"]} if "enum" in spec else {}),
                            **({"default": spec["default"]} if "default" in spec else {}),
-                           "uses": [], "max_chars": None, "max_words": None, "on_screen": False}
+                           "uses": [], "max_chars": spec.get("max_chars"), "max_words": None, "on_screen": False}
 
     def use(slot: str, text: str, *, chars: int | None = None, words: int | None = None,
             on_screen: bool = False) -> None:
@@ -229,6 +235,8 @@ def _slot_contracts(blueprint: dict) -> dict[str, dict]:
                 limit, description = text_param
                 literal = _literal_length(template)
                 budget = min(limit, max(4, limit - literal))   # never more than the recipe accepts
+                budget = min([budget, *(blueprint["inputs"][slot].get("max_chars", budget) for slot in set(slots)
+                                        if slot in blueprint["inputs"])])
                 for slot in set(slots):
                     use(slot, f"on-screen text in the {produce['request']['recipe']} animation ({description}; "
                               f"at most {budget} characters)", chars=budget, on_screen=True)
@@ -288,7 +296,9 @@ def response_schema(contracts: dict[str, dict]) -> dict:
         else:
             schema = {"type": "string"}
             if contract["max_chars"]:
-                schema["maxLength"] = contract["max_chars"]
+                # Servers enforce this by cutting the text off, so leave room to finish the sentence:
+                # check_values holds the reply to the real limit and asks for a shorter line.
+                schema["maxLength"] = contract["max_chars"] + max(16, contract["max_chars"] // 2)
         properties[name] = schema
     # Slots the writer composes must always be present; verbatim ones may be
     # left out (and reported missing) when the brief has nothing to copy.
@@ -462,6 +472,22 @@ def _undrawable(text: str) -> list[str]:
                    or ord(char) > 0xFFFF})
 
 
+def _not_copy(text: str, blueprint: dict, name: str, contract: dict, brief: str) -> str | None:
+    """Why a written line is no copy at all: it breaks off, or repeats what the writer was told."""
+    judge = english(brief)
+    if judge and stops_short(text, contract["max_chars"]):
+        return "stops in the middle of a sentence; write a complete, shorter line"
+    if judge and (whole := cut_word(text, brief)):
+        return f"ends in part of a word; the brief writes {whole}"
+    if judge and blueprint["inputs"][name].get("brief_words") and text.split()[-1:] and text.split()[-1].lower() in FUNCTION_WORDS:
+        return "is not a finished title; end it on the thing it names"
+    plain = _normalise(text).strip(" .,!?;:\"'")
+    told = _normalise(f"{blueprint['inputs'][name]['description']} | {blueprint['description']}")
+    if blueprint["id"] in text or (len(plain.split()) > 2 and plain in told and not shares_subject(text, brief)):
+        return "repeats the instructions; write the line the viewer reads, about the subject of the brief"
+    return None
+
+
 def check_values(blueprint: dict, contracts: dict[str, dict], values: dict, brief: str, *,
                  pinned: dict | None = None, renderer: Renderer | None = None,
                  layout: bool = False, formats: list[str] | None = None) -> list[dict]:
@@ -497,6 +523,21 @@ def check_values(blueprint: dict, contracts: dict[str, dict], values: dict, brie
                 issues.append({"slots": [name], "kind": "verbatim", "value": text, "problem": (
                     f"{name} must be a whole quotation from the brief, not part of one: copy the entire "
                     "quoted text (between the quotation marks)")})
+            if brief and blueprint["inputs"][name].get("stated_numbers"):
+                stated = numbers_in(brief)
+                made_up = [m.group(0) for m in NUMERAL.finditer(text)
+                           if not any(abs(n - s) <= 1e-9 * max(1.0, abs(s)) for n in numbers_in(m.group(0)) for s in stated)]
+                if made_up:
+                    issues.append({"slots": [name], "value": text, "problem": (
+                        f"{name} says {', '.join(made_up)}, which the brief does not state; "
+                        "write the line without that number")})
+            if brief and contract["mode"] == "write" and contract["on_screen"]:
+                if problem := _not_copy(text, blueprint, name, contract, brief):
+                    issues.append({"slots": [name], "value": text, "problem": f"{name} {problem}"})
+                elif blueprint["inputs"][name].get("brief_words") and english(brief) and (extra := foreign_words(text, brief)):
+                    issues.append({"slots": [name], "kind": "verbatim", "value": text, "problem": (
+                        f"{name} may only use words from the brief, which does not say {', '.join(extra)}; "
+                        "do not make up a name")})
             if contract["mode"] == "verbatim" and not _appears_in(text, brief):
                 issues.append({"slots": [name], "kind": "verbatim", "problem": (
                     f"{name} is VERBATIM but {text!r} does not appear in the brief. Copy an exact phrase "
@@ -508,12 +549,14 @@ def check_values(blueprint: dict, contracts: dict[str, dict], values: dict, brie
                     f"{contract['max_words']}. Rewrite it shorter: drop a clause, not just a word")})
             elif contract["max_chars"] and len(value) > contract["max_chars"]:
                 issues.append({"slots": [name], "value": value, "problem": (
-                    f"{name} has {len(value)} characters; rewrite it in at most {contract['max_chars']}")})
+                    f"{name} has {len(value)} characters; rewrite it in at most {contract['max_chars']}, "
+                    f"about {max(1, contract['max_chars'] // 7)} words")})
     flagged = {slot for issue in issues for slot in issue["slots"]}
-    every = {**(pinned or {}), **values}
+    # An untouched partner keeps its default, so the pair on screen is checked, not the pair written.
+    every = {**{k: v["default"] for k, v in blueprint["inputs"].items() if v.get("default")}, **(pinned or {}), **values}
     for name, spec in blueprint["inputs"].items():
         partner = spec.get("grounded_with")
-        if not partner or name in flagged or partner in flagged or name not in values:
+        if not partner or name in flagged or partner in flagged or not {name, partner} & set(values):
             continue
         if name not in every or partner not in every or not brief:
             continue
@@ -779,7 +822,11 @@ class Filler:
         unground = [i for i in issues if i.get("kind") == "verbatim"]
         if unground:
             issues = [i for i in issues if i.get("kind") != "verbatim"]
-            for slot in dict.fromkeys(s for i in unground for s in i["slots"]):
+            dropped = list(dict.fromkeys(s for i in unground for s in i["slots"]))
+            for name, spec in self.blueprint["inputs"].items():   # a number never stays beside another number's words
+                pair = {name, spec.get("grounded_with")}
+                dropped += [s for s in pair if pair & set(dropped) and s not in dropped and s in self.contracts]
+            for slot in dropped:
                 self.values.pop(slot, None)
                 missing.append({"input": slot, "reason": "no exact phrase for it in the brief "
                                 "(the writer's proposals did not appear there)"})

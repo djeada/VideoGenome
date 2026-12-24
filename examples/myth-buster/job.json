@@ -1,0 +1,26 @@
+{
+  "job_schema": "0.1.0",
+  "id": "sample.myth-buster",
+  "template": "social.myth-buster",
+  "template_version": "0.1.0",
+  "inputs": {
+    "question": "Does the cold give you a cold?",
+    "myth": "Going out with wet hair makes you ill",
+    "fact": "Viruses cause colds, not the weather",
+    "reason_1": "A virus has to reach you",
+    "reason_1_detail": "It travels in droplets and on hands",
+    "reason_2": "Winter brings us indoors",
+    "reason_2_detail": "Closer together, it spreads more easily",
+    "reason_3": "Clean hands break the chain",
+    "reason_3_detail": "Soap and water, for twenty seconds",
+    "takeaway": "Wear the hat for comfort",
+    "emphasis": "comfort",
+    "name": "Myth, corrected",
+    "source": "Sample copy: name the brief's source here",
+    "look": "flat-pop",
+    "energy": "upbeat"
+  },
+  "assets": {},
+  "shot_assets": {},
+  "approved_gates": []
+}

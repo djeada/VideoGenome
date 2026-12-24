@@ -1,0 +1,58 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "numbered-list",
+  "title": "Listicle",
+  "aliases": [
+    "listicle",
+    "tips"
+  ],
+  "summary": "A promise with a number in it, then exactly that many items.",
+  "beats": [
+    {
+      "role": "promise",
+      "job": "Say what the list is for",
+      "share": 0.2,
+      "shot": "statement"
+    },
+    {
+      "role": "items",
+      "job": "Give the items, one at a time",
+      "share": 0.5,
+      "shot": "stack"
+    },
+    {
+      "role": "best",
+      "job": "Point at the one to start with",
+      "share": 0.15,
+      "shot": "statement"
+    },
+    {
+      "role": "close",
+      "job": "Name and next step",
+      "share": 0.15,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "tips",
+    "round-ups",
+    "checklists"
+  ],
+  "avoid": "When the items depend on each other; use how-it-works.",
+  "hooks": [
+    "mistake_callout",
+    "outcome_tease",
+    "urgent_warning"
+  ],
+  "endings": [
+    "quick_cta",
+    "loop_close"
+  ],
+  "cta": "optional",
+  "truth": "The items are the brief's; the count in the promise matches the items shown.",
+  "templates": [
+    "social.vertical-tips",
+    "social.collage-story",
+    "commercial.stat-highlights"
+  ]
+}

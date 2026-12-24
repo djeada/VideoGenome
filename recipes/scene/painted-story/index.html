@@ -11,6 +11,9 @@
   laying it down (washes, pencil hatching, contact print, tesserae, leaded
   glass, thread, thick oil, matte gouache, oil pastel). All of it is a simulation drawn by code: not paint, thread,
   glass or a photographic process, and not a picture of a real place.
+
+  The camera (param `camera`) works close to the passage being painted, far then
+  middle then near, and steps back for the finished picture.
 -->
 <html>
 <head>
@@ -26,7 +29,7 @@ const { P, W, H, D, unit, seed } = vg.setup({
   title: "The morning crossing",
   captions: ["Mist lifts off the far ridge.", "The water holds every colour.", "One boat is already out."],
   signoff: "", scene: "mountain-lake", medium: "watercolour",
-  palette: ["#f4efe2", "#2c3340", "#b4472f"],
+  palette: ["#f4efe2", "#2c3340", "#b4472f"], camera: 1,
 });
 const ctx = vg.canvas2d();
 const SERIF = 'Georgia, "Liberation Serif", "DejaVu Serif", serif';
@@ -796,11 +799,16 @@ vg.loop((t) => {
   const finished = at >= 3;
   // Painting fills the first 82% of each beat; the rest is a breath to read.
   const k = vg.ease.inOutSine(vg.clamp((at - group) / 0.82));
-  const push = 1 + 0.035 * vg.ease.inOutSine(vg.clamp(t / D));
+  // Close to the passage being painted, then a step back. The view never leaves the sheet.
+  const e = vg.ease.inOutSine, off = vg.clamp(P.camera);
+  const near = 0.24 * off * e(vg.clamp((t - intro * 0.4) / 1.6)) * (1 - e(vg.clamp((t - (D - outro)) / 1.7)));
+  const push = 1 + near + 0.03 * vg.clamp(t / (D - outro)) + (finished ? 0.035 * off * e(vg.clamp((t - (D - outro)) / outro)) : 0);
+  const spots = [[0.42, 0.3], [0.6, 0.5], [0.42, 0.72]], shift01 = e(vg.clamp((at - 0.85) / 0.3)), shift12 = e(vg.clamp((at - 1.85) / 0.3));
+  const room = 0.5 / push, spot = [0, 1].map((axis) => vg.clamp(vg.lerp(vg.lerp(spots[0][axis], spots[1][axis], shift01), spots[2][axis], shift12), room, 1 - room));
 
   ctx.save();
   ctx.beginPath(); ctx.rect(AX, AY, AW, AH); ctx.clip();
-  ctx.translate(AX + AW / 2, AY + AH / 2); ctx.scale(push, push); ctx.translate(-AW / 2, -AH / 2);
+  ctx.translate(AX + AW / 2, AY + AH / 2); ctx.scale(push, push); ctx.translate(-AW * spot[0], -AH * spot[1]);
   ctx.drawImage(ground, 0, 0);
   ctx.drawImage(sketch, 0, 0);
   if (tiled) {

@@ -1,0 +1,54 @@
+{
+  "style_schema": "0.1.0",
+  "id": "cinematic-dark",
+  "version": "0.1.0",
+  "title": "Cinematic Dark",
+  "aliases": [
+    "dark cinematic motion design",
+    "dusk ridges"
+  ],
+  "summary": "Pale type over a dark valley at last light: ridges, haze and dust in a warm glow.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Ridges, haze and light are drawn by code; it is not footage of a landscape and no lens or film stock is recreated.",
+  "look": {
+    "materials": "glowing outlines and soft gradients",
+    "texture": "fine grain and drifting dust",
+    "lighting": "one warm band behind dark ridges",
+    "typography": "bold sans, letters fading up in a cascade",
+    "framing": "wide, subject over the horizon",
+    "palette": [
+      "#080B10",
+      "#F4EFE6",
+      "#F0A348",
+      "#27495C",
+      "#B5492F"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "slow ease in and out",
+    "poses": "letters arrive in reading order",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "cinematic-dark"
+    }
+  ],
+  "fallbacks": [
+    "luxury-dark",
+    "grainy-gradient"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}

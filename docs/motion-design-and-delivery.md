@@ -130,6 +130,12 @@ Gate statuses in the receipt:
 output and receipt for inspection. Checks only allow `min` and `max` on these
 metrics; nothing in a blueprint is executed as code.
 
+The `picture` analyzer adds advisory metrics about pace and staging
+(`mean_occupied_share`, `still_share`, `longest_still_seconds`, `recompositions`,
+`longest_take_seconds`, `layout_variety`). Attach a check only where the limit
+follows from the template's own design; see
+[directed films](directed-films.md#the-slideshow-check).
+
 ## Review sidecars
 
 Unless `--no-deliverables` is passed, the renderer writes next to `OUTPUT.mp4`:

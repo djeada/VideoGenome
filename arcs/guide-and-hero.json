@@ -1,0 +1,63 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "guide-and-hero",
+  "title": "The customer is the hero",
+  "aliases": [
+    "storybrand"
+  ],
+  "summary": "Someone wants something, a problem is in the way, a guide gives them a plan and they succeed.",
+  "beats": [
+    {
+      "role": "want",
+      "job": "Say what the viewer wants",
+      "share": 0.14,
+      "shot": "question"
+    },
+    {
+      "role": "obstacle",
+      "job": "Name what stands in the way",
+      "share": 0.16,
+      "shot": "statement"
+    },
+    {
+      "role": "guide",
+      "job": "Introduce who helps, briefly",
+      "share": 0.16,
+      "shot": "object"
+    },
+    {
+      "role": "plan",
+      "job": "Give a plan of a few plain steps",
+      "share": 0.3,
+      "shot": "journey"
+    },
+    {
+      "role": "success",
+      "job": "Show what it looks like when it works",
+      "share": 0.12,
+      "shot": "statement"
+    },
+    {
+      "role": "call",
+      "job": "Ask them to start",
+      "share": 0.12,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "services with a process",
+    "non-profits",
+    "onboarding"
+  ],
+  "avoid": "When the brand itself is the story; use origin.",
+  "hooks": [
+    "direct_question",
+    "pain_point"
+  ],
+  "endings": [
+    "quick_cta"
+  ],
+  "cta": "expected",
+  "truth": "The plan and the result are the brief's; success is not a guarantee.",
+  "templates": []
+}

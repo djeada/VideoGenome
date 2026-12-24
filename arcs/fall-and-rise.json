@@ -1,0 +1,62 @@
+{
+  "arc_schema": "0.1.0",
+  "id": "fall-and-rise",
+  "title": "Fall and rise",
+  "aliases": [
+    "man in hole",
+    "man_in_hole"
+  ],
+  "summary": "Things are fine, something goes wrong, and someone climbs out changed.",
+  "beats": [
+    {
+      "role": "comfort",
+      "job": "Show someone who wants something",
+      "share": 0.18,
+      "shot": "object"
+    },
+    {
+      "role": "fall",
+      "job": "Let it go wrong",
+      "share": 0.22,
+      "shot": "statement"
+    },
+    {
+      "role": "struggle",
+      "job": "Show the first idea that helps",
+      "share": 0.2,
+      "shot": "versus"
+    },
+    {
+      "role": "rise",
+      "job": "Let them reach it",
+      "share": 0.22,
+      "shot": "statement"
+    },
+    {
+      "role": "after",
+      "job": "Leave the feeling",
+      "share": 0.18,
+      "shot": "signoff"
+    }
+  ],
+  "suits": [
+    "character shorts",
+    "case studies with a setback",
+    "recovery stories"
+  ],
+  "avoid": "When the setback belongs to a real person who has not agreed to tell it.",
+  "hooks": [
+    "experiment_story",
+    "pattern_interrupt"
+  ],
+  "endings": [
+    "loop_close",
+    "hard_cut"
+  ],
+  "cta": "optional",
+  "truth": "A real person's setback needs their words and consent; otherwise the character is invented and looks it.",
+  "templates": [
+    "social.character-story",
+    "social.diorama-story"
+  ]
+}

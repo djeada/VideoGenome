@@ -1,0 +1,55 @@
+{
+  "style_schema": "0.1.0",
+  "id": "poster-colour-block",
+  "version": "0.1.0",
+  "title": "Poster Colour Block",
+  "aliases": [
+    "colour block",
+    "color block",
+    "poster color-block"
+  ],
+  "summary": "Flat, saturated grounds with cut geometry at the edges and very heavy type.",
+  "family": "motion-design",
+  "production": "code-2d",
+  "emulation": "Flat vector shapes; no printing process is simulated.",
+  "look": {
+    "materials": "flat colour",
+    "texture": "almost none",
+    "lighting": "none, flat",
+    "typography": "heavy tight sans set as a poster lockup",
+    "framing": "large type, shapes bleeding off the edges",
+    "palette": [
+      "#F4471F",
+      "#16130F",
+      "#FFF4DC",
+      "#FFC21A",
+      "#1F3FE0"
+    ]
+  },
+  "motion": {
+    "cadence": "output frame rate",
+    "interpolation": "continuous",
+    "easing": "fast out, long settle",
+    "poses": "words rise from behind their line",
+    "camera": "one camera per shot: close reading that pulls back, dives and walks along a route; slabs of colour and an opening circle as cuts"
+  },
+  "narratives": [
+    "promo",
+    "explainer"
+  ],
+  "implementations": [
+    {
+      "recipe": "scene.directed-film",
+      "preset": "color-block"
+    }
+  ],
+  "fallbacks": [
+    "swiss-grid",
+    "kinetic-typography"
+  ],
+  "limits": [
+    "Nine kinds of shot; sixteen drawn props",
+    "Copy must fit and be readable within its shot or the page throws"
+  ],
+  "rights": "Original code and description by VideoGenome contributors (MIT). No third-party artwork, footage or fonts are copied."
+}
