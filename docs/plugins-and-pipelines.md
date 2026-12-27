@@ -233,7 +233,8 @@ server instead.
 | Composition | Profile | Evidence |
 |---|---|---|
 | Placeholders for every capability | `animatic` | CI renders the narrated, typing and turntable examples |
-| Procedural scenes, music and SFX | `procedural` | CI renders the kinetic-promo, steps-explainer and title-sting examples |
+| Procedural scenes, music and SFX | `procedural` | CI renders the three-card and vertical-tips programmes and every sound and background recipe; the *Render full samples* workflow renders every scene sample in every format |
+| Quick drafts of code-animated scenes | `procedural-draft` | CI drafts every scene sample job. Exact size, length and sound, but only every 12th frame is drawn, so receipts flag it as placeholder media |
 | Local writer + procedural media | `procedural-writer` | Manual 2026-10-18: Qwen2.5-3B on Ollama 0.30.8; `bench examples/briefs/smoke.json` met 12/12 expectations twice; `create` rendered vertical-tips and kinetic-promo from briefs with all automated gates passing |
 | Piper narration + placeholder pictures | `open-source-local` | Manual run 2026-10-11: 3 lines, 4.0–4.25 s each, conformed to 5.5 s slots, −16 LUFS master |
 | Type-Simulator typing reel | `open-source-local` | Manual run 2026-10-11: 9-line Python snippet, highlighted, `--no-run` |

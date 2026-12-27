@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.sharing import share, splits
 from tools.validate import validate_blueprint
 from videogenome.catalog import discover
 from videogenome.compiler import ROOT, ProductionError, compile_job, find_template, read_json
@@ -249,6 +250,7 @@ class LayoutCheckTests(unittest.TestCase):
                             for i in issues))
         self.assertEqual(layout_issues(blueprint, inputs, ["16x9", "9x16"]), [])
 
+    @splits(4)
     def test_every_template_format_fits_its_sample_and_examples(self) -> None:
         """A template may list a format only if its sample job and copy examples fit it."""
         from videogenome.layout_check import layout_issues_many
@@ -266,7 +268,7 @@ class LayoutCheckTests(unittest.TestCase):
                 cases.append((blueprint, inputs, None))
                 names.append(f"{blueprint['id']} {name}")
         self.assertGreater(len(cases), 20)
-        for name, issues in zip(names, layout_issues_many(cases)):
+        for name, issues in zip(share(names), layout_issues_many(share(cases))):
             with self.subTest(case=name):
                 self.assertEqual(issues, [])
 

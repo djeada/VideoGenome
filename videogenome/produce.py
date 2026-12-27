@@ -228,6 +228,7 @@ def _rights(chain: list, steps: list[dict]) -> tuple[dict, bool, str]:
             rights = PLACEHOLDER_RIGHTS
             origins.append("rendered")
         else:
+            placeholder = placeholder or bool(step["metadata"].get("placeholder"))  # e.g. a draft render
             rights = step["metadata"].get("rights") or provider.config.get("output_rights")
             if not rights:
                 raise PluginError(f"Provider {provider.name!r} returned media without rights information")

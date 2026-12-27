@@ -1,0 +1,18 @@
+{
+  "pipeline_schema": "0.1.0",
+  "id": "procedural-draft",
+  "extends": "procedural",
+  "description": "The procedural pipeline with browser scenes drafted: delivery size, exact length and full sound, but only every 12th frame is drawn and held. For checking a job end to end quickly; its output is flagged as placeholder media.",
+  "verification": "CI (every scene sample job on every push)",
+  "providers": {
+    "procedural-draft": {
+      "type": "procedural",
+      "config": {
+        "draft_frame_step": 12
+      }
+    }
+  },
+  "routes": {
+    "procedural": "procedural-draft"
+  }
+}

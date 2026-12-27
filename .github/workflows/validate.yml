@@ -1,9 +1,19 @@
 name: Validate and render blueprints
 
+# Every job is meant to finish in under five minutes. Work that loops over the
+# library is split over runners by tools/run_tests.py and tools/render_samples.py;
+# add parts there when a job grows. Full-quality renders of every sample in every
+# format run on request: see full-samples.yml.
+
 on:
   push:
     branches: [main]
   pull_request:
+
+# A newer push to a pull request replaces the run it makes pointless.
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   studio:
@@ -32,21 +42,20 @@ jobs:
           path: /tmp/vg-studio-ui/
           if-no-files-found: warn
 
-  test:
+  package:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install FFmpeg and fonts
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install FFmpeg, fonts and the browser runtime
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-inter fontconfig
-          ffmpeg -version | head -n 1
-      - name: Install development requirements
-        run: |
           python -m pip install -r requirements-dev.txt
           python -m playwright install --with-deps chromium-headless-shell
       - name: Build and install the wheel
@@ -60,62 +69,81 @@ jobs:
         run: cd /tmp && python "$GITHUB_WORKSPACE/tools/check_install.py"
       - name: Validate all blueprints
         run: python -m tools.validate
-      - name: Run unit and media integration tests
-        run: python -m unittest discover -s tests -v
 
-  examples:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install example rendering dependencies
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install FFmpeg, fonts and the browser runtime
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-inter fontconfig
           python -m pip install -r requirements-dev.txt
           python -m playwright install --with-deps chromium-headless-shell
-          python -m pip install .
-      - name: Compile documented example
-        run: python -m videogenome compile examples/three-card-explainer/job.json -o /tmp/vg-plan.json
-      - name: Render documented example
-        run: python -m videogenome render examples/three-card-explainer/job.json -o /tmp/vg-demo.mp4 --receipt /tmp/vg-receipt.json
+      - name: Run this part of the unit and media integration tests
+        run: python -m tools.run_tests --part ${{ matrix.part }}/${{ strategy.job-total }} --skip tests.test_studio_ui
+
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install FFmpeg, fonts and the browser runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-inter fontconfig
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium-headless-shell
+      - name: Install VideoGenome
+        run: python -m pip install .
+      - name: Compile and render the documented example
+        run: |
+          python -m videogenome compile examples/three-card-explainer/job.json -o /tmp/vg-plan.json
+          python -m videogenome render examples/three-card-explainer/job.json -o /tmp/vg-demo.mp4 --receipt /tmp/vg-receipt.json
       - name: Render the vertical social example from outside the repository
         run: |
           mkdir -p /tmp/vg-vertical && cp examples/vertical-tips/job.json /tmp/vg-vertical/
           cd /tmp/vg-vertical && videogenome render job.json -o tips.mp4 --receipt receipt.json
+      # xargs runs the renders side by side and fails the step if any of them fails.
       - name: Produce and render producible templates through the animatic pipeline
         run: |
           videogenome pipelines
-          for example in narrated-slides code-typing-reel product-turntable; do
-            directory="/tmp/vg-animatic-$example"
-            mkdir -p "$directory" && cp examples/$example/job.json "$directory/"
-            if [ "$example" = product-turntable ]; then
-              python -m tools.create_product_model -o "$directory/bottle.glb"
-            fi
+          mkdir -p /tmp/vg-animatic-product-turntable
+          python -m tools.create_product_model -o /tmp/vg-animatic-product-turntable/bottle.glb
+          printf '%s\n' narrated-slides code-typing-reel product-turntable | xargs -P 3 -I NAME sh -ec '
+            directory=/tmp/vg-animatic-NAME
+            mkdir -p "$directory" && cp examples/NAME/job.json "$directory/"
             videogenome make "$directory/job.json" --pipeline animatic \
-              -o "$directory/animatic.mp4" --receipt "$directory/receipt.json"
-          done
-      - name: Render procedural programmes and recipe previews
+              -o "$directory/animatic.mp4" --receipt "$directory/receipt.json"'
+      - name: Render procedural programmes and the sound and background recipes
         run: |
-          for example in three-card-explainer vertical-tips; do
-            directory="/tmp/vg-procedural-$example"
-            mkdir -p "$directory" && cp examples/$example/job.json "$directory/"
-            videogenome make "$directory/job.json" --pipeline procedural \
-              -o "$directory/procedural.mp4" --receipt "$directory/receipt.json"
-          done
           mkdir -p /tmp/vg-recipes
-          for recipe in $(videogenome recipes --json | python -c "import json,sys; print(' '.join(r['id'] for r in json.load(sys.stdin)))"); do
-            # Complete scenes need time for their intro, beats and closing hold.
-            case "$recipe" in
-              audio.*) ext=wav; duration=4 ;;
-              scene.*) ext=mp4; duration=12 ;;
-              *) ext=mp4; duration=4 ;;
-            esac
-            videogenome recipe "$recipe" --duration "$duration" --size 640x360 -o "/tmp/vg-recipes/$recipe.$ext"
-          done
+          printf '%s\n' three-card-explainer vertical-tips | xargs -P 2 -I NAME sh -ec '
+            directory=/tmp/vg-procedural-NAME
+            mkdir -p "$directory" && cp examples/NAME/job.json "$directory/"
+            videogenome make "$directory/job.json" --pipeline procedural \
+              -o "$directory/procedural.mp4" --receipt "$directory/receipt.json"'
+          # The scenes job renders the scene.* recipes through their sample jobs.
+          videogenome recipes --json \
+            | python -c "import json,sys; print(*(r['id'] for r in json.load(sys.stdin) if not r['id'].startswith('scene.')), sep='\n')" \
+            | xargs -P 4 -I NAME sh -ec '
+              case NAME in audio.*) ext=wav ;; *) ext=mp4 ;; esac
+              videogenome recipe NAME --duration 4 --size 640x360 -o "/tmp/vg-recipes/NAME.$ext"'
       - name: Library, validation of pending jobs and the MCP handshake
         run: |
           videogenome library
@@ -171,49 +199,32 @@ jobs:
 
   scenes:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
-    env:
-      SCENE_SHARD: ${{ matrix.shard }}
-      SCENE_SHARDS: ${{ strategy.job-total }}
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
       - name: Install FFmpeg, fonts and the browser runtime
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-inter fontconfig
           python -m pip install -r requirements-dev.txt
           python -m playwright install --with-deps chromium-headless-shell
-          python -m pip install .
-      - name: Render every code-animated sample job in every delivery format
-        run: |
-          index=0
-          for job in examples/*/job.json; do
-            template=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['template'])" "$job")
-            recipe=$(python -c "import json,sys; from videogenome.compiler import find_template, read_json; b=read_json(find_template(sys.argv[1])); print(next((s['produce']['request'].get('recipe','') for s in b['inputs'].values() if s.get('produce',{}).get('request',{}).get('recipe','').startswith('scene.')), ''))" "$template")
-            [ -n "$recipe" ] || continue
-            shard=$((index % SCENE_SHARDS))
-            index=$((index + 1))
-            [ "$shard" -eq "$SCENE_SHARD" ] || continue
-            name=$(basename "$(dirname "$job")")
-            mkdir -p "/tmp/vg-scene-$name" && cp "$job" "/tmp/vg-scene-$name/"
-            echo "::group::$name ($recipe)"
-            videogenome make "/tmp/vg-scene-$name/job.json" --pipeline procedural --format all \
-              -o "/tmp/vg-scene-$name/scene.mp4" --receipt "/tmp/vg-scene-$name/receipt.json"
-            echo "::endgroup::"
-          done
-      - name: Upload scene renders for visual review
+      - name: Draft every code-animated sample job end to end
+        run: python -m tools.render_samples -o /tmp/vg-scenes --part ${{ matrix.part }}/${{ strategy.job-total }}
+      - name: Upload drafts for visual review
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: videogenome-scenes-${{ matrix.shard }}
+          name: videogenome-scene-drafts-${{ matrix.part }}
           path: |
-            /tmp/vg-scene-*/scene.*
-            /tmp/vg-scene-*/receipt*.json
+            /tmp/vg-scenes/*/scene.*
+            /tmp/vg-scenes/*/receipt*.json
           if-no-files-found: error

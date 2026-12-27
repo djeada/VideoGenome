@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.sharing import share, splits
 from videogenome.bench import load_suite
 from videogenome.compiler import ROOT, compile_job, read_json
 from videogenome.genomes import discover as genomes
@@ -104,17 +105,17 @@ class SceneSmokeTests(unittest.TestCase):
                 provider.generate("procedural", {**request, "params": {"distance": 99999.99, "distance_unit": "nmi"}},
                                   Path(directory))
 
+    @splits(4)
     def test_every_scene_recipe_renders_a_still_in_two_formats(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         provider = ProceduralProvider("procedural", {})
-        for recipe in catalog.discover().values():
-            if not recipe.id.startswith("scene."):
-                continue
+        for recipe in share(r for r in catalog.discover().values() if r.id.startswith("scene.")):
             for width, height in ((1280, 720), (720, 1280)):
                 with self.subTest(recipe=recipe.id, size=f"{width}x{height}"), \
                         tempfile.TemporaryDirectory() as directory:
                     result = provider.generate("procedural", {
-                        "recipe": recipe.id, "media": "image", "width": width, "height": height, "fps": 24,
+                        # A still draws every frame up to its moment; a low rate is enough to get there.
+                        "recipe": recipe.id, "media": "image", "width": width, "height": height, "fps": 6,
                         "duration_seconds": 12.0, "seed": 2}, Path(directory))
                     self.assertGreater(result.path.stat().st_size, 2000)
 

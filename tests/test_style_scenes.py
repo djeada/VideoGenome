@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.sharing import share, splits
 from videogenome.compiler import find_template, read_json
 from videogenome.procedural import catalog
 from videogenome.style_gallery import content, still_request
@@ -222,6 +223,7 @@ class StyleSceneTests(unittest.TestCase):
                 recap = set(page.evaluate("window.vgText"))
                 self.assertTrue({"860,000", "92%", "410", "volunteers every month"} <= recap, recap)
 
+    @splits(3)
     def test_every_style_template_fits_its_longest_copy_in_every_format(self) -> None:
         from videogenome.fill import slot_contracts
         from videogenome.layout_check import layout_issues_many
@@ -234,7 +236,7 @@ class StyleSceneTests(unittest.TestCase):
             for look in blueprint["inputs"]["look"]["enum"]:
                 cases.append((blueprint, {**copy, "look": look}, None))
                 names.append(f"{template_id} {look}")
-        for name, issues in zip(names, layout_issues_many(cases)):
+        for name, issues in zip(share(names), layout_issues_many(share(cases))):
             with self.subTest(case=name):
                 self.assertEqual([i["problem"] for i in issues], [])
 
@@ -264,39 +266,42 @@ class StyleSceneTests(unittest.TestCase):
             with self.subTest(look=inputs["look"]):
                 self.assertEqual([i["problem"] for i in issues], [])
 
+    @splits(2)
     def test_style_stills_repeat_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         from videogenome.styles import library
         provider = ProceduralProvider("procedural", {})
-        seen = set()
+        first = {}
         for row in library():
             for impl in row["implementations"]:
-                if impl["recipe"] in seen:
-                    continue
-                seen.add(impl["recipe"])
-                _, request = still_request(content(), impl, "16x9")
-                request |= {"width": 640, "height": 360}
-                with self.subTest(recipe=impl["recipe"]):
-                    takes = []
-                    for _ in range(2):
-                        with tempfile.TemporaryDirectory() as directory:
-                            takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
-                    self.assertEqual(takes[0], takes[1])
-        self.assertEqual(len(seen), 18)
+                first.setdefault(impl["recipe"], impl)
+        self.assertEqual(len(first), 18)
+        for impl in share(first.values()):
+            _, request = still_request(content(), impl, "16x9")
+            request |= {"width": 640, "height": 360, "fps": 6}   # few frames to draw on the way to the still
+            with self.subTest(recipe=impl["recipe"]):
+                takes = []
+                for _ in range(2):
+                    with tempfile.TemporaryDirectory() as directory:
+                        takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
+                self.assertEqual(takes[0], takes[1])
 
+    @splits(2)
     def test_every_story_look_repeats_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         provider = ProceduralProvider("procedural", {})
-        for recipe_id in ("scene.character-story", "scene.puppet-story", "scene.painted-story", "scene.motion-comic"):
-            for preset in catalog.get(recipe_id).data["presets"]:
-                _, request = still_request(content(), {"recipe": recipe_id, "preset": preset}, "16x9")
-                request |= {"width": 640, "height": 360}   # the smallest size the pixel looks fit
-                with self.subTest(recipe=recipe_id, preset=preset):
-                    takes = []
-                    for _ in range(2):
-                        with tempfile.TemporaryDirectory() as directory:
-                            takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
-                    self.assertEqual(takes[0], takes[1])
+        looks = [(recipe_id, preset) for recipe_id in ("scene.character-story", "scene.puppet-story",
+                                                       "scene.painted-story", "scene.motion-comic")
+                 for preset in catalog.get(recipe_id).data["presets"]]
+        for recipe_id, preset in share(looks):
+            _, request = still_request(content(), {"recipe": recipe_id, "preset": preset}, "16x9")
+            request |= {"width": 640, "height": 360, "fps": 6}   # the smallest size the pixel looks fit
+            with self.subTest(recipe=recipe_id, preset=preset):
+                takes = []
+                for _ in range(2):
+                    with tempfile.TemporaryDirectory() as directory:
+                        takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
+                self.assertEqual(takes[0], takes[1])
 
     def test_gallery_writes_an_offline_page(self) -> None:
         from videogenome.style_gallery import build

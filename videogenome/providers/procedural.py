@@ -42,6 +42,8 @@ class ProceduralProvider(Provider):
         "runtimes": {"type": "object", "additionalProperties": False,
                      "properties": {"python": {"type": "string"}, "browser": {"type": "string"}}},
         "recipe_dirs": {"type": "array", "items": {"type": "string"}},
+        # Browser video only: capture every Nth frame and hold it. Flagged as placeholder media.
+        "draft_frame_step": {"type": "integer", "minimum": 2, "maximum": 30},
         "defaults": {"type": "object", "additionalProperties": DEFAULT_SPEC},
     })
 
@@ -103,6 +105,10 @@ class ProceduralProvider(Provider):
             raise PluginError(f"recipe {recipe_id} cannot produce {media} (only {recipe.data['media']})")
         spec = recipe_spec(recipe, request, media, preset, params)
         resolved = spec["params"]
+        step = self.config.get("draft_frame_step")
+        draft = bool(step) and media == "video" and recipe.data["runtime"] == "browser"
+        if draft:
+            spec["frame_step"] = step
         spec_path = workdir / "spec.json"
         spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
         output = workdir / f"procedural{EXTENSIONS[media]}"
@@ -123,6 +129,7 @@ class ProceduralProvider(Provider):
         licence = recipe.data["license"]
         return Generated(output, {
             "origin_type": "rendered",
+            **({"placeholder": True, "draft_frame_step": step} if draft else {}),
             "rights": {"license": licence,
                        "evidence": f"Procedurally rendered by recipe {recipe_id} {recipe.data['version']} "
                                    f"({licence}, sha256 {digest[:16]}); no third-party material."},

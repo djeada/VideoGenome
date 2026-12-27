@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Faster checks
+
+- CI is split into short parallel jobs. `python -m tools.run_tests` runs the
+  test suite in parallel locally too. `unittest discover` still works.
+- The `procedural-draft` pipeline draws every 12th frame of a browser scene and
+  holds it: same size, length and sound in a fraction of the time. Receipts and
+  review pages flag the result as placeholder media. CI drafts every scene
+  sample this way with `python -m tools.render_samples`.
+- Rendering every sample at full quality in every format is now a workflow to
+  start by hand, *Render full samples*, instead of part of every push.
+
 ### Compare stories before production
 
 - Studio, `videogenome concepts` and MCP `compare_films` show up to three

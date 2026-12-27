@@ -1,0 +1,43 @@
+name: Render full samples
+
+# Every frame of every code-animated sample in every delivery format, for visual
+# review before a release or after a change to the renderer. Takes about 40 minutes.
+# Start it from the Actions tab or with: gh workflow run full-samples.yml
+
+on:
+  workflow_dispatch:
+
+jobs:
+  scenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install FFmpeg, fonts and the browser runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-inter fontconfig
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium-headless-shell
+      - name: Render every sample in every delivery format
+        run: >-
+          python -m tools.render_samples -o /tmp/vg-scenes --pipeline procedural --format all
+          --jobs 2 --part ${{ matrix.part }}/${{ strategy.job-total }}
+      - name: Upload scene renders for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: videogenome-scenes-${{ matrix.part }}
+          path: |
+            /tmp/vg-scenes/*/scene.*
+            /tmp/vg-scenes/*/receipt*.json
+          if-no-files-found: error

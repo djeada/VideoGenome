@@ -334,6 +334,8 @@ def main() -> None:
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
     width, height, fps = spec["width"], spec["height"], spec["fps"]
     frames = 1 if spec["media"] == "image" else max(1, round(spec["duration_seconds"] * fps))
+    # A draft captures every Nth frame and holds it, so length and timing stay exact.
+    step = spec.get("frame_step", 1) if spec["media"] == "video" else 1
     clock = spec.get("mode") == "clock"
     record_audio = clock and spec["media"] == "video" and spec.get("audio", False)
     # A still from a clock-driven page is taken at still_seconds (default: two thirds in).
@@ -352,7 +354,9 @@ def main() -> None:
     if spec["media"] == "image":
         encode = ["-f", "image2pipe", "-c:v", "mjpeg", "-i", "-", "-frames:v", "1", str(args.out)]
     else:
-        encode = ["-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(fps), "-i", "-",
+        encode = ["-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(fps) if step == 1 else f"{fps}/{step}", "-i", "-",
+                  *(["-vf", f"fps={fps},tpad=stop_mode=clone:stop={step}", "-frames:v", str(frames)]
+                    if step > 1 else []),
                   "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p",
                   "-movflags", "+faststart", str(video_out)]
     captured = None
@@ -372,15 +376,15 @@ def main() -> None:
         try:
             if clock and spec["media"] == "image":
                 # Step up to the still's time so stateful animations evolve normally.
-                step = 1000 / fps
+                tick = 1000 / fps
                 position = 0.0
                 while position < still_ms:
                     page.evaluate(advance, position)
-                    position += step
-                times = [still_ms]
+                    position += tick
+                moments = [(0, still_ms)]
             else:
-                times = [1000 * frame / fps for frame in range(frames)]
-            for frame, ms in enumerate(times):
+                moments = [(frame, 1000 * frame / fps) for frame in range(0, frames, step)]
+            for frame, ms in moments:
                 if clock:
                     page.evaluate(advance, ms)
                 else:

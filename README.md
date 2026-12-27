@@ -268,14 +268,18 @@ ollama pull qwen2.5:3b                      # optional: the local writer in `pro
 ~~~bash
 python -m pip install -r requirements-dev.txt && python -m playwright install chromium-headless-shell
 python -m tools.validate                      # blueprints, copy examples, recipes, genomes
-python -m unittest discover -s tests -v
+python -m tools.run_tests                     # the test suite, in parallel
+python -m tools.render_samples -o out/samples # quick drafts of every code-animated sample
 videogenome recipe-new scene.my-scene -o recipes/scene/my-scene [--three]
 python -m tools.studio_media                  # re-render stale Studio previews (previews/)
 python -m tools.readme_media                  # re-render the GIFs in this README (docs/media/)
 ~~~
 
-CI validates everything, renders the reference examples, and renders every
-code-animated sample job for visual review.
+CI validates everything, renders the reference examples, and drafts every
+code-animated sample job end to end (delivery size, full sound, every 12th frame
+drawn). The *Render full samples* workflow renders every frame in every format;
+start it with `gh workflow run full-samples.yml` before a release or after a
+change to the renderer.
 
 ## Documentation
 
