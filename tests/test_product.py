@@ -218,6 +218,16 @@ class GateAndSidecarUnitTests(unittest.TestCase):
         self.assertIn("intro\n00:00:00.500 --> 00:00:03.000", vtt)
         self.assertIsNone(subtitles({"output": {"fps": 24}}))
 
+    def test_webvtt_escapes_literal_cue_text(self) -> None:
+        plan = {"output": {"fps": 24}, "timeline": {"captions": {"cues": [
+            {"id": "cue-1", "start_frame": 12, "end_frame": 72,
+             "lines": ["A < B & C --> D", "Literal &amp; and <b>"]},
+        ]}}}
+        srt, vtt = subtitles(plan)
+        self.assertEqual(srt, "1\n00:00:00,500 --> 00:00:03,000\nA < B & C --> D\nLiteral &amp; and <b>\n")
+        self.assertEqual(vtt, "WEBVTT\n\ncue-1\n00:00:00.500 --> 00:00:03.000\n"
+                              "A &lt; B &amp; C --&gt; D\nLiteral &amp;amp; and &lt;b&gt;\n")
+
     def test_review_frames_sample_long_shots_or_follow_the_template(self) -> None:
         segments = [{"start_frame": 0, "duration_frames": 90}, {"start_frame": 90, "duration_frames": 648}]
         plan = {"output": {"fps": 30}, "segments": segments}

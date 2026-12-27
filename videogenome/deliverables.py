@@ -5,6 +5,7 @@ sheets are frames decoded from the verified output, not separate renders.
 """
 from __future__ import annotations
 
+from html import escape
 import math
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def subtitles(plan: dict) -> tuple[str, str] | None:
         srt += [str(number), f"{_timestamp(cue['start_frame'], fps, ',')} --> "
                 f"{_timestamp(cue['end_frame'], fps, ',')}", body, ""]
         vtt += [cue["id"], f"{_timestamp(cue['start_frame'], fps, '.')} --> "
-                f"{_timestamp(cue['end_frame'], fps, '.')}", body, ""]
+                f"{_timestamp(cue['end_frame'], fps, '.')}", escape(body, quote=False), ""]
     return "\n".join(srt), "\n".join(vtt)
 
 
