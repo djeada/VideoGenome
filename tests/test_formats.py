@@ -250,7 +250,7 @@ class LayoutCheckTests(unittest.TestCase):
                             for i in issues))
         self.assertEqual(layout_issues(blueprint, inputs, ["16x9", "9x16"]), [])
 
-    @splits(4)
+    @splits(8)
     def test_every_template_format_fits_its_sample_and_examples(self) -> None:
         """A template may list a format only if its sample job and copy examples fit it."""
         from videogenome.layout_check import layout_issues_many

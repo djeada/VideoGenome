@@ -223,7 +223,7 @@ class StyleSceneTests(unittest.TestCase):
                 recap = set(page.evaluate("window.vgText"))
                 self.assertTrue({"860,000", "92%", "410", "volunteers every month"} <= recap, recap)
 
-    @splits(3)
+    @splits(6)
     def test_every_style_template_fits_its_longest_copy_in_every_format(self) -> None:
         from videogenome.fill import slot_contracts
         from videogenome.layout_check import layout_issues_many
@@ -266,7 +266,7 @@ class StyleSceneTests(unittest.TestCase):
             with self.subTest(look=inputs["look"]):
                 self.assertEqual([i["problem"] for i in issues], [])
 
-    @splits(3)
+    @splits(6)
     def test_style_stills_repeat_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         from videogenome.styles import library
@@ -286,7 +286,7 @@ class StyleSceneTests(unittest.TestCase):
                         takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
                 self.assertEqual(takes[0], takes[1])
 
-    @splits(3)
+    @splits(6)
     def test_every_story_look_repeats_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         provider = ProceduralProvider("procedural", {})

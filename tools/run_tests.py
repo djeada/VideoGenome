@@ -24,14 +24,14 @@ from videogenome.compiler import ROOT
 
 # Seconds on a CI runner with four processes at once, only to balance the work. Anything unlisted is quick.
 SECONDS = {
-    "LayoutCheckTests.test_every_template_format_fits_its_sample_and_examples": 540,
-    "SceneSmokeTests.test_every_scene_recipe_renders_a_still_in_two_formats": 420,
-    "StyleSceneTests.test_every_style_template_fits_its_longest_copy_in_every_format": 360,
-    "StyleSceneTests.test_every_story_look_repeats_exactly": 300,
-    "StyleSceneTests.test_style_stills_repeat_exactly": 200,
-    "ProductRenderTests": 127, "FormatJobTests": 78, "StyleSceneTests": 77, "ProduceTests": 54,
-    "RecipeRenderTests": 40, "StyleRegistryTests": 31, "StagingTests": 28, "ComposeTests": 28,
-    "MixAndPictureTests": 28, "StudioBrowserTests": 27, "FFmpegIntegrationTests": 21, "ComicSceneTests": 11,
+    "LayoutCheckTests.test_every_template_format_fits_its_sample_and_examples": 520,
+    "SceneSmokeTests.test_every_scene_recipe_renders_a_still_in_two_formats": 385,
+    "StyleSceneTests.test_every_style_template_fits_its_longest_copy_in_every_format": 350,
+    "StyleSceneTests.test_style_stills_repeat_exactly": 260,
+    "StyleSceneTests.test_every_story_look_repeats_exactly": 245,
+    "ProductRenderTests": 105, "StyleSceneTests": 75, "FormatJobTests": 61, "ProduceTests": 48,
+    "MixAndPictureTests": 35, "StudioBrowserTests": 27, "RecipeRenderTests": 24, "StagingTests": 23,
+    "FFmpegIntegrationTests": 21, "ComposeTests": 20, "FilmChoiceTests": 15, "StudioTests": 13,
 }
 
 

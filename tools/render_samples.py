@@ -22,8 +22,10 @@ from pathlib import Path
 from tools.run_tests import part
 from videogenome.compiler import ROOT, find_template, read_json
 
-# Time follows the length of the programme; these scenes also draw slowly in software GL.
-FRAME_COST = {"scene.cutaway-explainer": 1.5, "scene.cinematic-3d": 2, "scene.product-3d": 2, "scene.diorama-story": 1.3}
+# Time follows the length of the programme, measured on CI. The cutaway counts double because its one long
+# process outlasts everything else, so its runner should have little more to do.
+FRAME_COST = {"scene.cutaway-explainer": 2, "scene.cinematic-3d": 2.6, "scene.product-3d": 1.7, "scene.lowpoly-world": 1.4,
+              "scene.kinetic-type": 0.7, "scene.event-countdown": 0.6, "scene.title-sting": 0.6}
 
 
 def samples() -> list[tuple[float, Path, str]]:
