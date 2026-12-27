@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from videogenome.deliverables import _guard
 from videogenome.plugins import Exporter
@@ -64,6 +65,11 @@ def _local(path: str | None, page: Path) -> str | None:
     return candidate.name if candidate.parent.resolve() == page.parent.resolve() else None
 
 
+def _link(filename: str) -> str:
+    """Escape one relative filename for an HTML URL attribute."""
+    return _e(quote(filename, safe=""))
+
+
 def review_html(receipt: dict, page: Path) -> str:
     gates = receipt.get("quality_gates", [])
     failed = [g for g in gates if g["status"] == "failed"]
@@ -104,12 +110,12 @@ def review_html(receipt: dict, page: Path) -> str:
         "<div class=\"grid\"><div>",
     ]
     if video:
-        poster_attr = f' poster="{_e(poster)}"' if poster else ""
-        out.append(f"<section><video controls preload=\"metadata\" src=\"{_e(video)}\"{poster_attr}></video></section>")
+        poster_attr = f' poster="{_link(poster)}"' if poster else ""
+        out.append(f"<section><video controls preload=\"metadata\" src=\"{_link(video)}\"{poster_attr}></video></section>")
     if silent:
-        out.append(f"<p class=\"sub\">Silent cut for in-app sound: <a href=\"{_e(silent)}\">{_e(Path(silent).name)}</a></p>")
+        out.append(f"<p class=\"sub\">Silent cut for in-app sound: <a href=\"{_link(silent)}\">{_e(Path(silent).name)}</a></p>")
     if contact:
-        out.append(f"<section><h2>Contact sheet</h2><img src=\"{_e(contact)}\" alt=\"Review frames\"></section>")
+        out.append(f"<section><h2>Contact sheet</h2><img src=\"{_link(contact)}\" alt=\"Review frames\"></section>")
     out.append("</div><div>")
     out.append("<section><h2>Measured</h2><dl class=\"facts\">"
                + "".join(f"<div><dt>{_e(k)}</dt><dd>{_e(v)}</dd></div>" for k, v in facts) + "</dl></section>")

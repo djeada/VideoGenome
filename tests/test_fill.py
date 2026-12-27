@@ -9,8 +9,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from tests.test_plugins import FAKE_TTS, RIGHTS, _Server, write
 from videogenome import plugins
@@ -392,6 +394,45 @@ class ReviewPageTests(unittest.TestCase):
         self.assertIn("Automated gate failed: loud", page)
         self.assertIn('src="out.mp4"', page)
         self.assertIn("Waiting for a human decision", page)
+
+
+    def test_media_links_encode_each_filename_as_one_url_segment(self) -> None:
+        class Links(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__()
+                self.urls = []
+
+            def handle_starttag(self, tag, attrs) -> None:
+                self.urls.extend(value for name, value in attrs if name in {"src", "poster", "href"})
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = ["Ocean #1.mp4", "Café 100%.jpg", "Frames #2%.jpg", "Silent #1 100%.mp4"]
+            receipt = {
+                "output_path": str(root / names[0]),
+                "deliverables": {
+                    key: {"path": str(root / name)}
+                    for key, name in zip(("poster", "contact_sheet", "silent_cut"), names[1:])
+                },
+            }
+            page = root / "review.html"
+            rendered = review_html(receipt, page)
+            links = Links()
+            links.feed(rendered)
+            self.assertCountEqual([unquote(urlsplit(url).path) for url in links.urls], names)
+            for url in links.urls:
+                parsed = urlsplit(url)
+                self.assertFalse(parsed.scheme or parsed.netloc or parsed.query or parsed.fragment)
+                self.assertNotIn(" ", url)
+                self.assertNotIn("é", url)
+                self.assertNotIn("/", url)
+            self.assertIn(f">{names[3]}</a>", rendered)
+
+            receipt["deliverables"]["silent_cut"]["path"] = str(root / "outside" / names[3])
+            rendered = review_html(receipt, page)
+            links = Links()
+            links.feed(rendered)
+            self.assertCountEqual([unquote(urlsplit(url).path) for url in links.urls], names[:3])
 
 
 CLOCK_PAGE = """<!doctype html><html><body style="margin:0"><canvas id="c" width="64" height="64"></canvas>
