@@ -105,7 +105,7 @@ class SceneSmokeTests(unittest.TestCase):
                 provider.generate("procedural", {**request, "params": {"distance": 99999.99, "distance_unit": "nmi"}},
                                   Path(directory))
 
-    @splits(4)
+    @splits(6)
     def test_every_scene_recipe_renders_a_still_in_two_formats(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         provider = ProceduralProvider("procedural", {})

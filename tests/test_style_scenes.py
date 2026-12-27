@@ -266,7 +266,7 @@ class StyleSceneTests(unittest.TestCase):
             with self.subTest(look=inputs["look"]):
                 self.assertEqual([i["problem"] for i in issues], [])
 
-    @splits(2)
+    @splits(3)
     def test_style_stills_repeat_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         from videogenome.styles import library
@@ -286,7 +286,7 @@ class StyleSceneTests(unittest.TestCase):
                         takes.append(provider.generate("procedural", request, Path(directory)).path.read_bytes())
                 self.assertEqual(takes[0], takes[1])
 
-    @splits(2)
+    @splits(3)
     def test_every_story_look_repeats_exactly(self) -> None:
         from videogenome.providers.procedural import ProceduralProvider
         provider = ProceduralProvider("procedural", {})

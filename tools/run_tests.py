@@ -22,16 +22,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from tests.sharing import SHARE_ENV
 from videogenome.compiler import ROOT
 
-# Rough seconds on a CI runner, only to balance the work. Anything unlisted is quick.
+# Seconds on a CI runner with four processes at once, only to balance the work. Anything unlisted is quick.
 SECONDS = {
-    "SceneSmokeTests.test_every_scene_recipe_renders_a_still_in_two_formats": 110,
-    "LayoutCheckTests.test_every_template_format_fits_its_sample_and_examples": 149,
-    "StyleSceneTests.test_every_story_look_repeats_exactly": 60,
-    "StyleSceneTests.test_style_stills_repeat_exactly": 45,
-    "StyleSceneTests.test_every_style_template_fits_its_longest_copy_in_every_format": 100,
-    "ProductRenderTests": 34, "FormatJobTests": 26, "StudioBrowserTests": 21, "ProduceTests": 19,
-    "StyleSceneTests": 18, "RecipeRenderTests": 14, "StagingTests": 9, "FFmpegIntegrationTests": 8,
-    "MixAndPictureTests": 8, "StyleRegistryTests": 8, "TimelineMediaTests": 7, "ComposeTests": 6,
+    "LayoutCheckTests.test_every_template_format_fits_its_sample_and_examples": 540,
+    "SceneSmokeTests.test_every_scene_recipe_renders_a_still_in_two_formats": 420,
+    "StyleSceneTests.test_every_style_template_fits_its_longest_copy_in_every_format": 360,
+    "StyleSceneTests.test_every_story_look_repeats_exactly": 300,
+    "StyleSceneTests.test_style_stills_repeat_exactly": 200,
+    "ProductRenderTests": 127, "FormatJobTests": 78, "StyleSceneTests": 77, "ProduceTests": 54,
+    "RecipeRenderTests": 40, "StyleRegistryTests": 31, "StagingTests": 28, "ComposeTests": 28,
+    "MixAndPictureTests": 28, "StudioBrowserTests": 27, "FFmpegIntegrationTests": 21, "ComicSceneTests": 11,
 }
 
 

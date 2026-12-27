@@ -22,8 +22,8 @@ from pathlib import Path
 from tools.run_tests import part
 from videogenome.compiler import ROOT, find_template, read_json
 
-# Drawing one frame in software GL costs this many times an ordinary canvas frame.
-FRAME_COST = {"scene.cutaway-explainer": 6, "scene.cinematic-3d": 4, "scene.product-3d": 2, "scene.diorama-story": 2}
+# Time follows the length of the programme; these scenes also draw slowly in software GL.
+FRAME_COST = {"scene.cutaway-explainer": 1.5, "scene.cinematic-3d": 2, "scene.product-3d": 2, "scene.diorama-story": 1.3}
 
 
 def samples() -> list[tuple[float, Path, str]]:

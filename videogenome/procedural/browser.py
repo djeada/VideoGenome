@@ -354,10 +354,11 @@ def main() -> None:
     if spec["media"] == "image":
         encode = ["-f", "image2pipe", "-c:v", "mjpeg", "-i", "-", "-frames:v", "1", str(args.out)]
     else:
-        encode = ["-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(fps) if step == 1 else f"{fps}/{step}", "-i", "-",
+        rate, preset = (str(fps), "medium") if step == 1 else (f"{fps}/{step}", "ultrafast")
+        encode = ["-f", "image2pipe", "-c:v", "mjpeg", "-framerate", rate, "-i", "-",
                   *(["-vf", f"fps={fps},tpad=stop_mode=clone:stop={step}", "-frames:v", str(frames)]
                     if step > 1 else []),
-                  "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p",
+                  "-c:v", "libx264", "-preset", preset, "-crf", "14", "-pix_fmt", "yuv420p",
                   "-movflags", "+faststart", str(video_out)]
     captured = None
     with sync_playwright() as playwright:
