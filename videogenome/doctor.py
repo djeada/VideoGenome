@@ -34,9 +34,14 @@ def diagnose(template_dirs: Iterable[Path] = ()) -> list[tuple[str, str, str]]:
         rows.append(("FAIL", "jsonschema", "not installed: pip install jsonschema"))
 
     for tool in ("ffmpeg", "ffprobe"):
-        path = shutil.which(tool)
-        detail = _output([tool, "-version"]).splitlines()[0] if path else "not found on PATH"
-        rows.append(("OK" if path else "FAIL", tool, detail))
+        if not shutil.which(tool):
+            rows.append(("FAIL", tool, "not found on PATH"))
+            continue
+        output = _output([tool, "-version"]).strip()
+        if not output:
+            rows.append(("FAIL", tool, "version command returned no output"))
+            continue
+        rows.append(("OK", tool, output.splitlines()[0]))
     if not shutil.which("ffmpeg"):
         return rows
 
