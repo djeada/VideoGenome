@@ -151,6 +151,7 @@ def _render_recipe(args: argparse.Namespace) -> int:
     """Preview one recipe through the same provider a pipeline would use."""
     import tempfile
     from videogenome.providers.procedural import ProceduralProvider
+    from videogenome.service import parse_size
     suffix = args.output.suffix.lower()
     media = {".mp4": "video", ".png": "image", ".wav": "audio"}.get(suffix)
     if media is None:
@@ -164,8 +165,8 @@ def _render_recipe(args: argparse.Namespace) -> int:
             params[key] = json.loads(raw)
         except json.JSONDecodeError:
             params[key] = raw
-    width, _, height = args.size.partition("x")
-    request = {"recipe": args.recipe_id, "media": media, "width": int(width), "height": int(height),
+    width, height = parse_size(args.size)
+    request = {"recipe": args.recipe_id, "media": media, "width": width, "height": height,
                "fps": args.fps, "duration_seconds": args.duration, "seed": args.seed, "params": params}
     if args.preset:
         request["preset"] = args.preset
@@ -425,7 +426,8 @@ def main(argv: list[str] | None = None) -> int:
     recipe.add_argument("--params", type=Path, metavar="FILE",
                         help="JSON object of params, e.g. a film from `videogenome arcs ID --film 24` (--set wins)")
     recipe.add_argument("--duration", type=float, default=6.0)
-    recipe.add_argument("--size", default="1280x720")
+    recipe.add_argument("--size", default="1280x720",
+                        help="WIDTHxHEIGHT in even pixels, 16 to 4096 per side (default 1280x720)")
     recipe.add_argument("--fps", type=int, default=24)
     recipe.add_argument("--seed", type=int, default=1)
     capture = commands.add_parser("capture", help="Render a self-contained HTML animation frame-exactly to MP4")

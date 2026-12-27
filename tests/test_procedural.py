@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import importlib.util
+import io
 import json
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from videogenome.__main__ import main
 from videogenome.blueprint import validate_blueprint
 from videogenome.compiler import ROOT, ProductionError, compile_job
 from videogenome.plugins import PluginError
@@ -90,6 +92,33 @@ class CatalogTests(unittest.TestCase):
                 broken = copy.deepcopy(data)
                 broken["inputs"]["backdrop"]["produce"]["request"] = {**request, **patch}
                 self.assertTrue(any(message in e for e in validate_blueprint(broken)))
+
+
+class RecipeCliTests(unittest.TestCase):
+    @mock.patch("videogenome.providers.procedural.ProceduralProvider.generate")
+    def test_bad_size_stops_before_generation(self, generate) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "preview.png"
+            for size in ("square", "720", "720x", "²x720", "1279x720"):
+                with self.subTest(size=size), mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+                    code = main(["recipe", "scene.motion-comic", "--size", size, "-o", str(output)])
+                    self.assertEqual(code, 1)
+                    self.assertIn("ERROR: size must be WIDTHxHEIGHT", err.getvalue())
+                    generate.assert_not_called()
+                    self.assertFalse(output.exists())
+
+    @mock.patch("videogenome.providers.procedural.ProceduralProvider.generate")
+    def test_valid_size_reaches_provider_as_pixels(self, generate) -> None:
+        with tempfile.TemporaryDirectory() as directory, mock.patch("sys.stdout", new_callable=io.StringIO):
+            source = Path(directory) / "source.png"
+            source.write_bytes(b"preview")
+            generate.return_value.path = source
+            generate.return_value.metadata = {"recipe": {"params": {}}}
+            output = Path(directory) / "preview.png"
+            self.assertEqual(main(["recipe", "scene.motion-comic", "--size", "1280x720", "-o", str(output)]), 0)
+            request = generate.call_args.args[1]
+            self.assertEqual((request["width"], request["height"]), (1280, 720))
+            self.assertEqual(output.read_bytes(), b"preview")
 
 
 @unittest.skipUnless(HAS_FFMPEG and HAS_SCIENCE, "FFmpeg, numpy and scipy required")

@@ -443,7 +443,7 @@ class Service:
                           "params": params if params is not None else {},
                           **({"preset": preset} if preset is not None else {})},
                          object_schema(PREVIEW_PROPERTIES, ("recipe",)))
-        width, height = _size(size)
+        width, height = parse_size(size)
         run = self.workspace.new_run(recipe_id)
         media = "image" if still else ("audio" if recipe_id.startswith("audio.") else "video")
         request = {"recipe": recipe_id, "media": media, "width": width, "height": height, "fps": fps,
@@ -487,11 +487,15 @@ class Service:
         return summary
 
 
-def _size(size: str) -> tuple[int, int]:
+def parse_size(size: str) -> tuple[int, int]:
     width, _, height = str(size).partition("x")
-    if not (width.isdigit() and height.isdigit()) or int(width) % 2 or int(height) % 2:
-        raise ProductionError("size must be WIDTHxHEIGHT with even numbers, e.g. 1080x1920")
-    width_px, height_px = int(width), int(height)
+    message = "size must be WIDTHxHEIGHT with even numbers, e.g. 1080x1920"
+    try:
+        width_px, height_px = int(width), int(height)
+    except ValueError:
+        raise ProductionError(message) from None
+    if not (width.isdigit() and height.isdigit()) or width_px % 2 or height_px % 2:
+        raise ProductionError(message)
     if not (16 <= width_px <= 4096 and 16 <= height_px <= 4096):
         raise ProductionError("size must be between 16 and 4096 pixels per side")
     return width_px, height_px
@@ -500,7 +504,7 @@ def _size(size: str) -> tuple[int, int]:
 def _capture_settings(size: str, fps: int, duration: float, seed: int, params: dict | None) -> tuple[int, int]:
     validate_request({"size": size, "fps": fps, "duration": duration, "seed": seed,
                       "params": params if params is not None else {}}, object_schema(RENDER_PROPERTIES))
-    return _size(size)
+    return parse_size(size)
 
 
 def capture_page(page: Path, output: Path, *, size: str = "1920x1080", fps: int = 30, duration: float = 10.0,
