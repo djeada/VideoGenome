@@ -75,6 +75,27 @@ class NarrationSplitTests(unittest.TestCase):
 
         self.assertGreater(peak_at("4.88"), 0.9 * peak_at("1.00"))
 
+    def test_short_pauses_do_not_leak_neighbouring_paragraphs(self) -> None:
+        # Forty milliseconds of silence is shorter than either padding limit.
+        spans = [(1 + 1.04 * i, 2 + 1.04 * i) for i in range(len(self.slots))]
+        recording = reading(self.directory / "take.wav", spans, spans[-1][1] + 1)
+        split(recording, self.job, min_gap=0.03, **RIGHTS)
+
+        def peak_at(name: str, start: str, duration: str = "0.02") -> int:
+            clip = self.directory / "narration" / f"{name}.wav"
+            result = subprocess.run(["ffmpeg", "-v", "error", "-ss", start, "-i", str(clip),
+                                     "-t", duration, "-ac", "1", "-f", "s16le", "-"],
+                                    capture_output=True, check=True)
+            return max(abs(sample) for sample in unpack(f"<{len(result.stdout) // 2}h", result.stdout))
+
+        normal = peak_at("hook_voice", "0.5")
+        self.assertGreater(normal, 100)
+        # The following paragraph used to be audible in the first clip's tail,
+        # and the preceding paragraph in the second clip's lead-in.
+        self.assertLess(peak_at("hook_voice", "1.12"), normal * 0.01)
+        self.assertLess(peak_at("wax_voice", "0.004", "0.012"), normal * 0.01)
+        self.assertGreater(peak_at("wax_voice", "0.99"), normal * 0.9)
+
     def test_a_missing_pause_is_refused(self) -> None:
         recording = reading(self.directory / "take.wav", self.spans(len(self.slots) - 1), 5 * len(self.slots))
         with self.assertRaisesRegex(ProductionError, f"Heard {len(self.slots) - 1} paragraphs"):

@@ -117,8 +117,14 @@ def split(recording: Path, job_path: Path, *, speaker: str, license: str, eviden
     for index, ((name, frames), (a, b)) in enumerate(zip(slots, paragraphs), 1):
         track_length = frames / fps
         # Spend any spare time on padding only after the whole paragraph fits.
-        start = max(0.0, a - LEAD, b - track_length)
-        length = min(b + TAIL - start, track_length)
+        # Share each detected pause between its neighbours. With a short
+        # --min-gap, the full lead or tail could reach into another paragraph.
+        previous_end = paragraphs[index - 2][1] if index > 1 else None
+        next_start = paragraphs[index][0] if index < len(paragraphs) else None
+        earliest = (previous_end + a) / 2 if previous_end is not None else 0.0
+        latest = (b + next_start) / 2 if next_start is not None else b + TAIL
+        start = max(earliest, a - LEAD, b - track_length)
+        length = min(b + TAIL - start, latest - start, track_length)
         lead = min(FADE_IN, a - start)
         tail = min(FADE_OUT, max(0.0, start + length - b))
         filters = ["aresample=48000", f"volume={gain:.2f}dB"]
