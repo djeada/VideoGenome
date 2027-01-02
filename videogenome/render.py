@@ -46,8 +46,8 @@ def _run(command: list[str], *, cwd: Path | None = None) -> str:
 def probe(path: Path, *, count_frames: bool = False) -> dict[str, Any]:
     completed = subprocess.run(
         ["ffprobe", "-v", "error", *(["-count_frames"] if count_frames else []), "-show_entries",
-         "format=duration:stream=index,codec_type,width,height,avg_frame_rate,duration,nb_read_frames,"
-         "duration_ts,time_base",
+         "format=duration,start_time:stream=index,codec_type,width,height,avg_frame_rate,duration,nb_read_frames,"
+         "duration_ts,time_base,start_time",
          "-of", "json", str(path)],
         capture_output=True, text=True, check=False
     )
@@ -132,16 +132,35 @@ def _motion_filter(width: int, height: int, fps: int, frames: int, fit: str, mot
 
 def _assert_source_duration(path: Path, in_seconds: float, seconds: float) -> bool:
     metadata = probe(path)
-    if not any(stream.get("codec_type") == "video" for stream in metadata.get("streams", [])):
+    video = next((stream for stream in metadata.get("streams", []) if stream.get("codec_type") == "video"), None)
+    if video is None:
         raise ProductionError(f"Asset is not a readable video: {path}")
     try:
-        total_seconds = float(metadata["format"]["duration"])
+        # A longer audio stream can extend the container beyond the picture.
+        # Some containers (e.g. Matroska) report only a format duration.
+        duration = video.get("duration")
+        seek = in_seconds
+        if duration in (None, "N/A"):
+            duration = metadata["format"]["duration"]
+        else:
+            # Input -ss is relative to the container start, not the start of
+            # the video stream. Only the seek within the picture consumes it.
+            video_start = video.get("start_time")
+            format_start = metadata.get("format", {}).get("start_time")
+            if video_start not in (None, "N/A") and format_start not in (None, "N/A"):
+                offset = float(video_start) - float(format_start)
+                if not math.isfinite(offset):
+                    raise ValueError
+                seek = max(0.0, in_seconds - offset)
+        total_seconds = float(duration)
+        if not math.isfinite(total_seconds) or total_seconds <= 0:
+            raise ValueError
     except (KeyError, TypeError, ValueError) as exc:
         raise ProductionError(f"Cannot determine video duration: {path}") from exc
-    if total_seconds + 0.04 < in_seconds + seconds:
+    if total_seconds + 0.04 < seek + seconds:
         raise ProductionError(
-            f"Video too short: {path.name} needs {in_seconds + seconds:.3f}s "
-            f"(including any crossfade handle) but has {total_seconds:.3f}s"
+            f"Video too short: {path.name} needs {seek + seconds:.3f}s "
+            f"of picture (including any crossfade handle) but has {total_seconds:.3f}s"
         )
     return any(stream.get("codec_type") == "audio" for stream in metadata["streams"])
 

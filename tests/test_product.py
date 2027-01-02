@@ -18,7 +18,7 @@ from videogenome.compiler import ROOT, ProductionError, compile_job
 from videogenome.deliverables import review_frames, subtitles
 from videogenome.layout import balanced_wrap, fit_copy, resolve_title_card
 from videogenome.qa import evaluate_gates
-from videogenome.render import render
+from videogenome.render import _assert_source_duration, render
 
 CARDS = ROOT / "templates/educational/title-card-sequence/blueprint.json"
 VERTICAL = ROOT / "templates/social/vertical-tips/blueprint.json"
@@ -270,6 +270,41 @@ class ProductRenderTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+
+    def test_longer_audio_does_not_hide_short_video(self) -> None:
+        clip = self.root / "short-picture.mp4"
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=blue:s=64x64:r=24:d=1",
+            "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=3",
+            "-c:v", "libx264", "-c:a", "aac", str(clip),
+        ], check=True)
+        self.assertTrue(_assert_source_duration(clip, 0.25, 0.75))
+        with self.assertRaisesRegex(ProductionError, r"Video too short: .*needs 2\.000s.*has 1\.000s"):
+            _assert_source_duration(clip, 0.25, 1.75)
+
+    def test_video_without_stream_duration_uses_container_duration(self) -> None:
+        clip = self.root / "clip.mkv"
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=blue:s=64x64:r=24:d=1",
+            "-c:v", "ffv1", str(clip),
+        ], check=True)
+        self.assertFalse(_assert_source_duration(clip, 0, 1))
+        with self.assertRaisesRegex(ProductionError, "Video too short"):
+            _assert_source_duration(clip, 0, 2)
+
+    def test_video_start_offset_is_not_counted_as_picture(self) -> None:
+        clip = self.root / "delayed-picture.mp4"
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-itsoffset", "2", "-f", "lavfi", "-i", "color=c=blue:s=64x64:r=24:d=1",
+            "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=3",
+            "-c:v", "libx264", "-c:a", "aac", str(clip),
+        ], check=True)
+        # The picture occupies seconds 2–3 on the container timeline.
+        self.assertTrue(_assert_source_duration(clip, 2, 1))
+        with self.assertRaisesRegex(ProductionError, "needs 1.500s"):
+            _assert_source_duration(clip, 2.5, 1)
+        with self.assertRaisesRegex(ProductionError, "Video too short"):
+            _assert_source_duration(clip, 0, 2)
 
     def test_silent_cut_copies_the_picture_without_audio_only_when_asked(self) -> None:
         from videogenome.deliverables import SilentCutExporter
