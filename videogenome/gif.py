@@ -9,6 +9,7 @@ camera: pick a short window for sharing.
 from __future__ import annotations
 
 import subprocess
+import tempfile
 from pathlib import Path
 
 from videogenome.compiler import ProductionError
@@ -29,6 +30,9 @@ def export_gif(video: Path, output: Path, *, width: int = 480, fps: int = 12, st
         raise ProductionError(f"No video at {video}")
     if output.suffix.lower() != ".gif":
         raise ProductionError("Output must end in .gif")
+    destination = output.resolve()
+    if video.resolve() == destination:
+        raise ProductionError("GIF output must not overwrite the source video")
     duration = float(probe(video)["format"]["duration"])
     if start >= duration:
         raise ProductionError(f"GIF start {start:g}s is past the end of the {duration:.2f}s video")
@@ -37,10 +41,15 @@ def export_gif(video: Path, output: Path, *, width: int = 480, fps: int = 12, st
                "[a]palettegen=max_colors=192:stats_mode=diff[p];"
                "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle")
     output.parent.mkdir(parents=True, exist_ok=True)
-    done = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{start:.3f}",
-                           "-t", f"{length:.3f}", "-i", str(video.resolve()), "-vf", filters, "-an", "-loop", "0",
-                           str(output.resolve())], capture_output=True, text=True, check=False)
-    if done.returncode or not output.is_file():
-        raise ProductionError(f"FFmpeg could not write the GIF: {done.stderr.strip()[-600:]}")
+    # FFmpeg can leave a partial file even when encoding fails. Keep that file
+    # beside the destination until the encode succeeds, then replace atomically.
+    with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
+        pending = Path(directory) / "clip.gif"
+        done = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{start:.3f}",
+                               "-t", f"{length:.3f}", "-i", str(video.resolve()), "-vf", filters, "-an", "-loop", "0",
+                               str(pending.resolve())], capture_output=True, text=True, check=False)
+        if done.returncode or not pending.is_file() or not pending.stat().st_size:
+            raise ProductionError(f"FFmpeg could not write the GIF: {done.stderr.strip()[-600:]}")
+        pending.replace(destination)
     return {"output": str(output), "bytes": output.stat().st_size, "seconds": round(length, 2), "fps": fps,
             "truncated": seconds is None and duration - start > MAX_SECONDS}

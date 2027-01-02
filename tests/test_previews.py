@@ -174,6 +174,49 @@ class GifTests(unittest.TestCase):
         self.assertIn(b"NETSCAPE2.0", data)
         self.assertEqual((result["seconds"], result["truncated"]), (1.0, False))
 
+    def test_failed_export_preserves_existing_gif_and_leaves_no_partial_file(self) -> None:
+        output = self.root / "out.gif"
+        export_gif(self.video, output, width=240, fps=10, seconds=1.0)
+        original = output.read_bytes()
+        before = set(self.root.iterdir())
+
+        def failed_encode(command, **kwargs):
+            Path(command[-1]).write_bytes(b"incomplete GIF")
+            return subprocess.CompletedProcess(command, 1, "", "encoding failed")
+
+        with patch("videogenome.render.probe", return_value={"format": {"duration": "2"}}), \
+                patch("videogenome.gif.subprocess.run", side_effect=failed_encode):
+            for target in (output, self.root / "new.gif"):
+                with self.subTest(target=target.name), self.assertRaisesRegex(ProductionError, "encoding failed"):
+                    export_gif(self.video, target, width=240, fps=10, seconds=1.0)
+
+        self.assertEqual(output.read_bytes(), original)
+        self.assertEqual(set(self.root.iterdir()), before)
+
+    def test_successful_export_replaces_the_previous_gif(self) -> None:
+        output = self.root / "out.gif"
+        export_gif(self.video, output, width=240, fps=10, seconds=1.0)
+        result = export_gif(self.video, output, width=120, fps=10, seconds=1.0)
+        data = output.read_bytes()
+        self.assertEqual(data[:6], b"GIF89a")
+        self.assertEqual(int.from_bytes(data[6:8], "little"), 120)
+        self.assertEqual(result["bytes"], len(data))
+        self.assertEqual(set(self.root.iterdir()), {self.video, output})
+        with self.assertRaisesRegex(ProductionError, "must not overwrite the source"):
+            export_gif(output, output)
+        self.assertEqual(output.read_bytes(), data)
+
+    def test_export_to_symlink_keeps_the_link_and_replaces_its_target(self) -> None:
+        output = self.root / "out.gif"
+        target = self.root / "target.gif"
+        try:
+            output.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks are not available")
+        export_gif(self.video, output, width=120, fps=10, seconds=1.0)
+        self.assertTrue(output.is_symlink())
+        self.assertEqual(target.read_bytes()[:6], b"GIF89a")
+
     def test_unreasonable_requests_are_refused(self) -> None:
         for options in ({"width": 4000}, {"fps": 60}, {"start": 9.0}, {"seconds": 120}, {"start": -1}):
             with self.subTest(options=options), self.assertRaises(ProductionError):
